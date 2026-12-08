@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<title>Mi seguimiento de series y películas</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#e5484d;--bd:#e3e1dc;--bar:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa2;--bd:#2c2c32}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa2;--bd:#2c2c32}
+*{box-sizing:border-box}html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 10px;border-radius:8px;font:inherit}
+input{flex:1;min-width:140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:24px}.stat span{color:var(--mu);font-size:13px}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row .t{font-weight:600}.row .m{color:var(--mu);font-size:13px}
+.row a{color:inherit}
+.bars{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:16px}
+.bl{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.bl i{display:block;height:12px;background:var(--bar);border-radius:6px;min-width:2px}
+.bl span:first-child{width:130px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick{background:var(--ac);color:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:16px 0 8px}
+.eps{display:flex;flex-wrap:wrap;gap:4px}.ep{min-width:36px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:6px;cursor:pointer;font:inherit}.ep.on{background:var(--ac);border-color:var(--ac);color:#fff}
+:root{--bg:#f2f2f7;--card:#fff;--tx:#000;--mu:#8e8e93;--ac:#007aff;--bd:rgba(60,60,67,.18);--bar:#007aff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#8e8e93;--bd:rgba(84,84,88,.5);--ac:#0a84ff;--bar:#0a84ff}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#8e8e93;--bd:rgba(84,84,88,.5);--ac:#0a84ff;--bar:#0a84ff}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 14px}
+nav{flex-wrap:nowrap;overflow-x:auto;gap:2px;background:rgba(118,118,128,.14);padding:2px;border-radius:10px;scrollbar-width:none;margin-bottom:6px}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;border:0;background:transparent;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--tx)}
+nav button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.btn{border:0;background:rgba(118,118,128,.16);color:var(--ac);font-weight:600;border-radius:999px;padding:7px 14px}
+.btn:active,nav button:active,.ep:active{opacity:.75}
+input,select{border:0;background:rgba(118,118,128,.14);border-radius:10px;padding:9px 12px}
+h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--mu);margin:24px 16px 6px}
+.stat,.row,.bars{border:0;border-radius:14px}
+.stat b{font-size:28px;font-weight:700}
+.row{padding:13px 16px}
+.row .m{margin-top:2px}
+.bl i{border-radius:4px}
+.pick{border-radius:16px}
+.ep{border:0;background:rgba(118,118,128,.16);border-radius:10px}
+.ep.on{background:var(--ac);color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#app.go>*{animation:up .8s cubic-bezier(.25,.1,.25,1) both}
+#app.go>*:nth-child(2){animation-delay:.06s}#app.go>*:nth-child(3){animation-delay:.12s}#app.go>*:nth-child(4){animation-delay:.18s}#app.go>*:nth-child(5){animation-delay:.24s}#app.go>*:nth-child(6){animation-delay:.3s}#app.go>*:nth-child(n+7){animation-delay:.36s}
+.ex{animation:pop .6s cubic-bezier(.25,.1,.25,1) both;transform-origin:top}
+.btn,nav button,.ep{transition:transform .35s ease,opacity .35s ease,background-color .45s ease,color .45s ease}
+.btn:active,.ep:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.th{width:48px;height:48px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;object-fit:cover}
+.row>div:nth-child(2){flex:1;min-width:0}
+.seg{display:flex;gap:2px;background:rgba(118,118,128,.14);padding:2px;border-radius:10px;margin:22px 0 6px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:7px;font:inherit;font-size:13px;font-weight:500;color:var(--tx);cursor:pointer;transition:background-color .45s ease,box-shadow .45s ease}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin:0 0 6px;cursor:pointer;color:var(--mu)}
+.sec h2{margin:0!important}
+.bl span:first-child{width:150px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.bl span:last-child{flex:none;white-space:nowrap}
+.bl span:nth-child(2){flex:1;min-width:0;width:auto;white-space:normal}
+.bl span:last-child{min-width:58px;text-align:right}
+.sw{animation:up .7s cubic-bezier(.25,.1,.25,1) both}
+.tg{background:rgba(118,118,128,.14);color:var(--tx)}
+.tg.on{background:rgba(118,118,128,.34);color:var(--tx)}
+.sec h2{margin:0!important;font-size:22px;font-weight:700;text-transform:none;letter-spacing:-.01em;color:var(--tx)}
+.vh{display:flex;align-items:center;gap:10px;padding:0 16px;margin:0 0 10px;color:var(--mu);font-size:13px}
+.pill{background:var(--ac);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;flex:none}
+#app,#sx,#rsx{transition:opacity .45s cubic-bezier(.4,0,.2,1)}
+#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:50}
+#ld.on{opacity:1}
+.hud{background:var(--card);color:var(--ac);border-radius:26px;padding:22px;box-shadow:0 12px 44px rgba(0,0,0,.2);transform:scale(.9);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#ld.on .hud{transform:none}
+.reel{display:block;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pg{display:grid;position:relative;grid-template-rows:1fr;margin-top:-4px;transition:grid-template-rows .6s cubic-bezier(.22,.9,.3,1)}
+.pg.c{grid-template-rows:0fr}
+.pgi{overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+.pgi>*{flex:none}
+@keyframes shf{from{opacity:1}to{opacity:0}}
+.pg.mv::before,.pg.mx::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,var(--bg),transparent)}
+.pg.mv::before{animation:shf .65s ease-in-out forwards}
+
+
+#vw,#iw{margin-top:0}
+:root{--off:#ececf1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--off:#111112}}
+:root[data-theme="dark"]{--off:#111112}
+.row{transition:background-color .5s ease}
+.row.off{background:var(--off)}
+input,select{font-size:16px}
+.row .t{overflow-wrap:anywhere}
+@media(hover:hover){.btn:hover,nav button:hover,.seg button:hover,.ep:hover{opacity:.8}.sec:hover{color:var(--tx)}}
+@media(pointer:coarse){.btn,.ep,nav button,.seg button{min-height:42px}.ep{min-width:42px}}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media(max-width:520px){h1{font-size:28px}.grid{grid-template-columns:repeat(2,1fr)}.row{padding:11px 12px;flex-wrap:wrap}.th{width:42px;height:42px}.row>div:nth-child(2){flex:1 1 calc(100% - 60px)}.row:not([style])>:last-child:not(:nth-child(2)){margin-left:52px}.tools input{flex:1 1 100%}.sec h2{font-size:20px}.vh{flex-wrap:wrap}}
+@media(min-width:640px){main{max-width:780px;padding:24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px))}}
+@media(min-width:1024px){main{max-width:1000px;padding-top:32px}body{font-size:16px}h1{font-size:40px}.grid{grid-template-columns:repeat(4,1fr)}}
+.row a{text-decoration:none}
+#app>.sec:first-child{margin-top:20px}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+#lg{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:var(--bg);padding:24px}
+#lg form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+#lg h1{text-align:center}#lge{color:#ff453a;font-size:13px;min-height:18px;text-align:center}
+#lg input{width:100%}#lg button{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600}
+.ep.fut{opacity:.45}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#plus{width:44px;height:44px;border-radius:50%;font-size:24px;padding:0;line-height:1;flex:none}
+#cw{margin-top:0}
+#bs{position:fixed;inset:0;z-index:60;background:var(--bg);padding:max(16px,env(safe-area-inset-top,0px)) 16px 24px;overflow:auto;display:none}
+#bs.on{display:block}
+.bsh{display:flex;gap:8px;margin:0 auto 12px;max-width:780px}
+#br{max-width:780px;margin:0 auto}
+.btn:disabled{opacity:.5}
+#ts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--card);color:var(--tx);padding:10px 16px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:70;font-size:14px}
+#ts.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body><main>
+<div class="hd"><h1>📺 Mi seguimiento</h1><button class="btn" id="plus" aria-label="Buscar para añadir">＋</button></div>
+<nav id="nav"></nav><div id="app"></div>
+<div id="lg"><form onsubmit="return false"><h1>📺 Mi seguimiento</h1><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="lge"></div><button id="lgb">Entrar</button></form></div>
+<div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
+</main>
+<div id="bs"><div class="bsh"><input id="bq" placeholder="Buscar serie o película…" autocomplete="off"><button class="btn" id="bx">Cerrar</button></div><div id="br"></div></div>
+<div id="ts" role="status"></div>
+<script>
+const IMG="https://image.tmdb.org/t/p/w154";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const col=t=>`hsl(${[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 46%)`;
+const ini=t=>t.replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const fmt=h=>h>=48?Math.round(h/24*10)/10+" días":Math.round(h)+" h";
+const hoy=new Date().toISOString().slice(0,10);
+const fechaES=f=>new Date(f+"T00:00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});
+const sb=window.supabase.createClient(window.SB.url,window.SB.key);
+let U=null,CAT={},EB={},VIS=new Map(),PEN=new Set(),RES={};
+let tab="res",sub="ser",q="",op=null,rs="ser",ST={vw:true,cw:false,iw:true},tb=null;
+const TABS=[["res","Resumen"],["pen","Pendiente"],["vis","Visto"]];
+
+async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
+async function cargar(){
+ const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,fecha_emision,duracion",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])]);
+ CAT={};c.forEach(x=>CAT[x.tipo+":"+x.tmdb_id]=x);EB={};e.forEach(x=>(EB[x.serie_id]=EB[x.serie_id]||[]).push(x));
+ Object.values(EB).forEach(a=>a.sort((x,y)=>x.temporada-y.temporada||x.episodio-y.episodio));
+ VIS=new Map(v.map(x=>[x.tipo+":"+x.tmdb_id,x.visto_en]));PEN=new Set(p.map(x=>x.tipo+":"+x.tmdb_id));
+}
+function info(c){const a=EB[c.tmdb_id]||[],em=a.filter(e=>e.fecha_emision&&e.fecha_emision<=hoy),v=a.filter(e=>VIS.has("episode:"+e.tmdb_id));
+ let ult="";v.forEach(e=>{const d=VIS.get("episode:"+e.tmdb_id)||"";if(d>ult)ult=d});
+ return{a,em,v,ult,rest:em.filter(e=>!VIS.has("episode:"+e.tmdb_id)).length}}
+const series=()=>Object.values(CAT).filter(c=>c.tipo=="tv"),pelis=()=>Object.values(CAT).filter(c=>c.tipo=="movie");
+const metaS=(c,i)=>`${c.anio||""} · ${i.v.length}/${i.em.length} episodios${i.rest?` · faltan ${i.rest}`:""}`;
+const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
+
+function fila(c,extra,btns,off){const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
+ return `<div class="row${off?" off":""}">${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${esc(extra)}</div></div>${btns||""}</div>`}
+function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
+ const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>`<div class="m" style="margin:8px 0 4px">Temporada ${n}: ${g[n].filter(e=>VIS.has("episode:"+e.tmdb_id)).length}/${g[n].length}</div><div class="eps">${g[n].map(e=>`<button class="ep${VIS.has("episode:"+e.tmdb_id)?" on":""}${e.fecha_emision&&e.fecha_emision>hoy?" fut":""}" data-ep="${e.tmdb_id}" title="${esc(e.titulo||"")}">${e.episodio}</button>`).join("")}</div>`).join("");
+ return `<div class="pg${cerrado?" c":""}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
+function serie(c,extra,mas){const i=info(c),ab=op===c.tmdb_id;
+ return fila(c,extra||metaS(c,i),`<div style="display:flex;gap:6px"><button class="btn tg${ab?" on":""}" data-op="${c.tmdb_id}">${ab?"▲":"▼"} Episodios</button>${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
+const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
+const quitar=k=>`<button class="btn" data-qp="${k}" aria-label="Quitar de pendientes">✕</button>`;
+
+function proximos(){const lim=new Date(Date.now()+90*864e5).toISOString().slice(0,10),o=[];
+ series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.filter(e=>e.fecha_emision&&e.fecha_emision>hoy&&e.fecha_emision<=lim).forEach(e=>o.push({f:e.fecha_emision,c,t:`T${e.temporada}E${e.episodio}${e.titulo?" · "+e.titulo:""}`}))});
+ pelis().forEach(c=>{if(PEN.has("movie:"+c.tmdb_id)&&c.fecha_estreno&&c.fecha_estreno>hoy&&c.fecha_estreno<=lim)o.push({f:c.fecha_estreno,c,t:"Estreno de la película"})});
+ return o.sort((a,b)=>a.f.localeCompare(b.f)).slice(0,40)}
+const grid=a=>`<div class="grid" style="margin-top:12px">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+function stats(){
+ if(rs=="ser"){const S=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length),eps=S.reduce((a,x)=>a+x.i.v.length,0),ts=S.reduce((a,x)=>a+new Set(x.i.v.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.i.v.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
+  return grid([[S.length,"series"],[ts,"temporadas"],[eps,"episodios"],[fmt(h),"tiempo viendo series"]])}
+ const M=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)),h=M.reduce((a,c)=>a+(c.duracion||0),0)/60;
+ return grid([[M.length,"películas"],[fmt(h),"tiempo viendo películas"],[M.length?Math.round(h*60/M.length)+" min":"—","duración media"],[pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)).length,"pendientes"]])}
+const seg=(act,key)=>`<div class="seg" style="margin:0 0 12px">${[["ser","Series"],["pel","Películas"]].map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
+const sec=(k,t,h)=>`<div class="sec" data-sec="${k}" style="margin:22px 0 6px"><h2>${t}</h2><span>${ST[k]?"▲":"▼"}</span></div><div id="${k}" class="pg${ST[k]?"":" c"}"><div class="pgi">${h}</div></div>`;
+function resumen(){
+ const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
+ const pr=proximos();
+ return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${v.length} ${v.length==1?"serie":"series"}</b><span>Con episodios pendientes de ver</span></div>`+v.map(x=>serie(x.c)).join(""):vacio("Nada en curso. Marca un episodio en Pendiente."))
+  +sec("cw","Próximos estrenos",pr.length?pr.map(p=>fila(p.c,`${fechaES(p.f)} · ${p.t}`)).join(""):vacio("Sin estrenos conocidos en los próximos 90 días."))
+  +sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)
+  +`<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`}
+function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase());let L,h;
+ if(tab=="pen"&&sub=="ser"){L=series().filter(c=>PEN.has("tv:"+c.tmdb_id)&&!info(c).v.length&&f(c)).sort(porT);h=L.map(c=>serie(c,null,quitar("tv:"+c.tmdb_id))).join("")}
+ else if(tab=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${c.fecha_estreno>hoy?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div style="display:flex;gap:6px"><button class="btn" data-mv="${c.tmdb_id}">✓ Vista</button>${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
+ else if(sub=="ser"){L=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&f(x.c)).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));h=L.map(x=>serie(x.c)).join("")}
+ else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<button class="btn" data-um="${c.tmdb_id}" aria-label="Quitar de vistas">↩</button>`)).join("")}
+ return `${L.length} resultados${h}`}
+const cuerpo=()=>`<div class="tools"><input id="q" placeholder="Buscar en tu lista…" value="${esc(q)}"></div><div id="lst">${listado()}</div>`;
+function draw(){$("nav").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
+ $("app").innerHTML=tab=="res"?resumen():seg(sub,"sub")+`<div id="sx">${cuerpo()}</div>`}
+
+function swap(el,fn){window._busy=true;const l=$("ld");el.style.opacity=0;l.classList.add("on");setTimeout(()=>{fn();requestAnimationFrame(()=>{el.style.opacity=1;l.classList.remove("on");setTimeout(()=>{window._busy=false},500)})},450)}
+function anim(){const a=$("app");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");setTimeout(()=>a.classList.remove("go"),1500)}
+function aviso(m){const t=$("ts");t.textContent=m;t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),2600)}
+function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector(".tg");if(h)h.classList.add("off");if(t){t.classList.remove("on");t.textContent="▼ Episodios"}pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
+function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElementSibling,c=CAT["tv:"+k];
+ if(op===k){op=null;if(nx&&nx.classList.contains("pg"))shut(nx);return}
+ const prev=document.querySelector(".pg:not(#vw):not(#cw):not(#iw):not(.c)");if(prev)shut(prev);
+ if(nx&&nx.classList.contains("pg"))nx.remove();
+ op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("on");b.textContent="▲ Episodios";
+ void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
+function togSec(t){const k=t.dataset.sec,w=$(k);ST[k]=!ST[k];w.classList.remove("mv","mx");void w.offsetHeight;w.classList.add(ST[k]?"mv":"mx");w.classList.toggle("c",!ST[k]);setTimeout(()=>w.classList.remove("mv","mx"),850);t.querySelector("span").textContent=ST[k]?"▲":"▼"}
+const guardar=(tipo,id)=>sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"});
+async function togEp(b){const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
+ b.classList.toggle("on",!on);if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+ const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
+ if(r.error){b.classList.toggle("on",on);if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);aviso("No se pudo guardar. Revisa tu conexión.");return}
+ const pg=b.closest(".pg"),h=pg.previousElementSibling,c=CAT["tv:"+op],i=info(c);h.querySelector(".m").textContent=metaS(c,i);
+ const g=b.closest(".eps");if(g){const n=g.previousElementSibling;n.textContent=n.textContent.replace(/: \d+\//,": "+g.querySelectorAll(".ep.on").length+"/")}}
+async function peliVista(id){const r=await guardar("movie",id);if(r.error)return aviso("No se pudo guardar");VIS.set("movie:"+id,new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);draw()}
+async function quitarPend(k){const[t,id]=k.split(":");const r=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",+id);if(r.error)return aviso("No se pudo quitar");PEN.delete(k);draw()}
+async function quitarVista(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return aviso("No se pudo quitar");VIS.delete("movie:"+id);draw()}
+
+let bt=null;
+function abrirBuscar(){$("bs").classList.add("on");$("bq").focus()}
+function cerrarBuscar(){$("bs").classList.remove("on")}
+async function buscar(){const t=$("bq").value.trim();if(t.length<2){$("br").innerHTML="";return}
+ $("br").innerHTML=vacio("Buscando…");const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t}});
+ if(error||!data){$("br").innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
+ RES={};$("br").innerHTML=data.resultados.length?data.resultados.map(r=>{const k=r.tipo+":"+r.id;RES[k]=r;const ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
+  return fila({titulo:r.titulo,poster:r.poster},`${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}`,`<button class="btn" data-add="${k}" ${ya?"disabled":""}>${ya?"Añadido":"＋ Pendiente"}</button>`)}).join(""):vacio("Sin resultados.")}
+async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textContent="Añadiendo…";
+ const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
+ if(error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo añadir")}
+ const r=await sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:+id},{onConflict:"user_id,tipo,tmdb_id"});
+ if(r.error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo guardar")}
+ await cargar();b.textContent="Añadido";aviso("Añadido a Pendiente");draw()}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
+ if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;q="";sub="ser";op=null;draw();anim()})}
+ if(d.sub){if(window._busy||sub==d.sub)return;document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub=d.sub;q="";op=null;$("sx").innerHTML=cuerpo()})}
+ if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
+ if(d.sec)return togSec(t);if(d.op)return togP(t);if(d.ep)return togEp(t);if(d.qp)return quitarPend(d.qp);
+ if(d.mv)return peliVista(+d.mv);if(d.um)return quitarVista(+d.um);if(d.add)return anadir(d.add,t);
+ if(t.id=="plus")return abrirBuscar();if(t.id=="bx")return cerrarBuscar();
+ if(t.id=="out")return sb.auth.signOut().then(()=>location.reload())});
+document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value;$("lst").innerHTML=listado()}
+ if(e.target.id=="bq"){clearTimeout(bt);bt=setTimeout(buscar,450)}});
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+
+async function entrar(session){U=session.user.id;$("ld").classList.add("on");
+ try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").style.display="flex";$("lge").textContent="No se pudieron cargar los datos";return}
+ $("lg").style.display="none";draw();anim();$("ld").classList.remove("on")}
+$("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="Email o contraseña incorrectos";return}await entrar(data.session)};
+(async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").style.display="flex"})();
+</script>
+
+</body></html>
