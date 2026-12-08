@@ -1,0 +1,21 @@
+name: Novedades diarias
+
+on:
+  schedule:
+    - cron: "0 6 * * *"    # todos los días a las 06:00 UTC
+  workflow_dispatch:        # y a mano desde la pestaña Actions
+
+jobs:
+  novedades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pedir a la función que actualice series en emisión
+        env:
+          FUNCTION_URL: ${{ secrets.FUNCTION_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body -sS -X POST "$FUNCTION_URL" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -d '{"accion":"novedades"}'
