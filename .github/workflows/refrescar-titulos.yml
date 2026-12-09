@@ -1,0 +1,24 @@
+name: Refrescar títulos de capítulos
+
+on:
+  workflow_dispatch:        # solo a mano desde la pestaña Actions
+
+jobs:
+  refrescar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Volver a sincronizar todas las series, por lotes
+        env:
+          FUNCTION_URL: ${{ secrets.FUNCTION_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          offset=0
+          while [ "$offset" != "null" ]; do
+            resp=$(curl --fail-with-body -sS -X POST "$FUNCTION_URL" \
+              -H "Content-Type: application/json" \
+              -H "x-cron-secret: $CRON_SECRET" \
+              -d "{\"accion\":\"refrescar\",\"offset\":$offset,\"limite\":10}")
+            echo "$resp"
+            offset=$(echo "$resp" | jq -r '.siguiente')
+          done
