@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Frame">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <title>Mi seguimiento de series y películas</title>
@@ -84,8 +92,8 @@ h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;
 #ld.on .hud{transform:none}
 .reel{display:block;animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.pg{display:grid;position:relative;grid-template-rows:1fr;margin-top:-4px;transition:grid-template-rows .6s cubic-bezier(.22,.9,.3,1)}
-.pg.c{grid-template-rows:0fr}
+.pg{display:grid;position:relative;grid-template-rows:1fr;margin-top:-4px;transition:grid-template-rows .6s cubic-bezier(.22,.9,.3,1),margin-top .6s cubic-bezier(.22,.9,.3,1)}
+.pg.c{grid-template-rows:0fr;margin-top:0}
 .pgi{overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
 .pgi>*{flex:none}
 @keyframes shf{from{opacity:1}to{opacity:0}}
@@ -256,6 +264,7 @@ async function entrar(session){U=session.user.id;$("ld").classList.add("on");
  $("lg").style.display="none";draw();anim();$("ld").classList.remove("on")}
 $("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="Email o contraseña incorrectos";return}await entrar(data.session)};
 (async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").style.display="flex"})();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
  
 </body></html>
