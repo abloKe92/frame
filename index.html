@@ -16,7 +16,7 @@
 :root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#e5484d;--bd:#e3e1dc;--bar:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa2;--bd:#2c2c32}}
 :root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa2;--bd:#2c2c32}
-*{box-sizing:border-box}html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html{color-scheme:light dark;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:860px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0 12px}
@@ -171,6 +171,9 @@ body{padding-bottom:76px}
 .cl::after{content:"";position:absolute;inset:-10px}
 .cl.on{display:flex}
 @media(max-width:520px){.sb{flex:1 1 100%}}
+input{-webkit-appearance:none;appearance:none;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+input:focus,input:focus-visible{outline:none;box-shadow:none}
+.tools{padding-top:2px}
 </style></head><body><main>
 <div class="hd"><h1 id="ttl">Resumen</h1></div>
 <div id="app"></div>
