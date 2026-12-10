@@ -47,9 +47,25 @@ body {
 }
 
 /* ============================================================
+   DEGRADADO SUPERIOR (Efecto Apple)
+   - Cubre el notch y el título al hacer scroll
+   ============================================================ */
+#fade-top {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 80px);
+  background: linear-gradient(to bottom, var(--bg) 40%, transparent);
+  pointer-events: none;
+  z-index: 25; /* Justo debajo de la topbar y por encima del contenido */
+  transition: opacity 0.3s ease;
+  opacity: 1;
+}
+#fade-top.hidden {
+  opacity: 0;
+}
+
+/* ============================================================
    CONTENIDO PRINCIPAL
-   - padding-top grande para no solapar con notch ni topbar
-   - max-width unificado para que Resumen NO se vea estrecho
    ============================================================ */
 main {
   width: 100%;
@@ -69,8 +85,6 @@ main.con-topbar {
 
 /* ============================================================
    TÍTULO GRANDE (patrón Large Title iOS)
-   - h1 grande con fade al hacer scroll
-   - h1 pequeño aparece en topbar
    ============================================================ */
 #ttl-wrap {
   position: relative;
@@ -168,18 +182,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 #topbar.on { display: flex; }
 #topbar .seg { margin-top: 0; }
-#topbar .mini-title {
-  position: absolute;
-  left: 50%; top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
-  opacity: 0;
-  transition: opacity .2s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-#topbar .mini-title.show { opacity: 1; }
-#topbar.has-seg .mini-title { top: auto; bottom: 4px; transform: translateX(-50%); font-size: 13px; font-weight: 600; opacity: 0 !important; }
 
 /* ============================================================
    SECCIONES COLAPSABLES
@@ -265,7 +267,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ============================================================
-   LOGIN (fuera de <main>)
+   LOGIN
    ============================================================ */
 #lg { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; opacity: 0; transition: opacity 0.4s ease; }
 #lg.on { display: flex; opacity: 1; }
@@ -277,9 +279,9 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button:active { transform: scale(0.97); }
 
 /* ============================================================
-   BARRA INFERIOR (ajustada al borde)
-   - padding inferior reducido: 6px + safe-area
-   - en iPad: pill flotante centrado
+   BARRA INFERIOR (Ajustada)
+   - En vertical: flotante tipo "pill" en iPad y ancho completo en iPhone
+   - En horizontal: siempre pegada al borde inferior
    ============================================================ */
 #tbar {
   position: fixed;
@@ -292,6 +294,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   backdrop-filter: saturate(180%) blur(20px);
   border-top: 0.5px solid var(--bd);
   transition: transform 0.3s ease;
+  /* En móvil: pegada al borde inferior */
   padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
 #tbar button {
@@ -366,9 +369,9 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 
 /* ============================================================
-   DESKTOP / IPAD
+   DESKTOP / IPAD (Ajustes de la barra inferior)
    ============================================================ */
-@media (min-width: 640px) {
+@media (min-width: 640px) and (orientation: portrait) {
   :root { --content-max: 780px; }
   main { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); padding-bottom: 40px; }
   main.con-topbar { padding-top: calc(var(--top-h) + 24px); }
@@ -381,7 +384,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   #topbar .seg { margin-top: 0; }
   .seg { max-width: 780px; margin: 0 auto; }
 
-  /* Barra inferior tipo pill centrado en iPad */
+  /* Modo Burbuja (Pill flotante) en iPad Vertical */
   #tbar {
     left: 50%;
     right: auto;
@@ -397,10 +400,32 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   #hoy { bottom: 100px; right: 40px; }
   #ts { bottom: 110px; }
 }
+
+/* ============================================================
+   LANDSCAPE (Horizontal) - Barra siempre pegada abajo y ancha
+   ============================================================ */
+@media (orientation: landscape) {
+  #tbar {
+    left: 0; right: 0; bottom: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    border-radius: 0;
+    border-top: 0.5px solid var(--bd);
+    border-left: 0; border-right: 0; border-bottom: 0;
+    padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  }
+  #tbar button { max-width: none; }
+  #hoy { bottom: calc(100px + env(safe-area-inset-bottom,0px)); right: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div id="fade-top"></div>
 <div id="topbar"></div>
 
 <main id="main">
@@ -481,7 +506,7 @@ const IC={
   per:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
 };
 const circ=(ic,attrs,lbl,cls="")=>`<button class="chk${cls?" "+cls:""}" ${attrs} aria-label="${lbl}">${ic}</button>`;
-const chk=(attrs,ok,fecha,tp,lbl,ic=CHECK_ICON)=>circ(ic,attrs+(fecha?` data-lk="${fecha}" data-tp="${tp}"`:""),lbl,(ok?"ok ":"")+(fecha&&!ok?"lock":""));
+const chk=(attrs,ok,fecha,tp,lbl,ic=CHECK_ICON)=>circ(ic,attrs+(fecha?` data-lk="${fecha}" data-tp="${tp}"`:"")+(ok?" data-ok":"")+(fecha&&!ok?" data-lock":""));
 const msgLock=(tp,f)=>`${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
 const chkE=e=>{const w=VIS.has("episode:"+e.tmdb_id);return chk(`data-ep="${e.tmdb_id}"`,w,futE(e)?e.fecha_emision:"","episodio","Marcar o desmarcar como visto")};
 const chkP=c=>{const w=VIS.has("movie:"+c.tmdb_id);return chk(`data-pt="${c.tmdb_id}"`,w,futP(c)?c.fecha_estreno:"","película","Marcar o desmarcar como vista")};
@@ -847,16 +872,17 @@ document.addEventListener("input",e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
 setInterval(()=>{if(U&&!document.hidden&&!window._busy&&hoyL()!==hoy)draw()},60000);
 
-/* Título grande / pequeño (patrón iOS) */
+/* Scroll Title + Degradado Superior */
 window.addEventListener("scroll",()=>{
  if(_ltRAF)return;
  _ltRAF=requestAnimationFrame(()=>{
   _ltRAF=null;
-  const t=$("ttl"),mini=$("ttl-mini");
+  const t=$("ttl"),mini=$("ttl-mini"),fade=$("fade-top");
   if(!t||!mini)return;
   const colapsado=window.scrollY>40;
   t.classList.toggle("hide",colapsado);
   mini.classList.toggle("show",colapsado);
+  if(fade) fade.classList.toggle("hidden",colapsado); // Se desvanece el degradado al hacer scroll
  });
 },{passive:true});
 window.addEventListener("scroll",()=>{
