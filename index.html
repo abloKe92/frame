@@ -15,89 +15,71 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <title>Mi seguimiento de series y películas</title>
 <style>
-/* =========================================
-   DISEÑO DE SISTEMA (iOS / Apple HIG)
-   ========================================= */
 :root {
-  --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #8e8e93; --ac: #007aff; 
+  --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #8e8e93; --ac: #007aff;
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
   --glass: rgba(255,255,255,0.75); --blur: blur(20px);
   box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 @media(prefers-color-scheme:dark) {
   :root {
-    --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #98989d; --ac: #0a84ff; 
+    --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #98989d; --ac: #0a84ff;
     --bd: rgba(255,255,255,.1); --off: #3a3a3c; --rd: #ff453a; --glass: rgba(28,28,30,0.75);
   }
 }
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { color-scheme: light dark; scroll-padding-top: calc(env(safe-area-inset-top,0px) + 64px); }
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
-
 body {
   margin: 0; padding-bottom: 100px; background: var(--bg); color: var(--tx);
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: -0.4px; -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
 }
-
 main { max-width: 860px; margin: 0 auto; padding: 16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px)); -webkit-overflow-scrolling: touch; }
 h1 { font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 0 0 20px 0; }
 h2 { margin: 0; }
-
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
 .btn:disabled { opacity: 0.4; }
-
 input { font: inherit; font-size: 17px; color: var(--tx); background: rgba(118,118,128,.12); border: 0; border-radius: 12px; padding: 10px 14px; flex: 1; min-width: 140px; -webkit-appearance: none; }
 input::placeholder { color: var(--mu); }
 input:focus { outline: none; background: rgba(118,118,128,.18); }
-
 .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .sb { display: flex; align-items: center; flex: 1; min-width: 140px; background: rgba(118,118,128,.12); border-radius: 12px; padding: 0 6px 0 14px; }
 .sb input { background: transparent; padding: 10px 0; min-width: 0; }
 .cl { flex: none; width: 32px; height: 32px; border: 0; background: transparent; padding: 0; display: none; align-items: center; justify-content: center; cursor: pointer; color: var(--mu); }
 .cl.on { display: flex; }
 .xc { width: 20px; height: 20px; border-radius: 50%; background: rgba(118,118,128,.4); display: flex; align-items: center; justify-content: center; }
-
 .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; margin: 16px 0 24px; }
 .stat { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
 .stat b { display: block; font-size: 28px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.6px; }
 .stat span { color: var(--mu); font-size: 13px; font-weight: 500; }
-
 .row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
 .row.off { background: var(--off); opacity: 0.8; }
 .row.pas, .dh.pas { opacity: 0.5; filter: grayscale(0.5); }
 .row > div:nth-child(2) { flex: 1; min-width: 0; }
 .row .t { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; margin-bottom: 2px; }
 .row .m { color: var(--mu); font-size: 14px; line-height: 1.35; }
-
 .th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 .bx { display: flex; gap: 8px; align-items: center; }
-
 .seg { display: flex; gap: 2px; background: rgba(118,118,128,.1); padding: 2px; border-radius: 12px; margin: 0 0 16px; }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
-
-.sk { 
-  position: sticky; 
-  top: 0; 
-  z-index: 5; 
-  background: var(--glass); 
+.sk {
+  position: sticky; top: 0; z-index: 5; background: var(--glass);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  padding: 12px 16px; 
-  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 16px calc(-1 * max(16px, env(safe-area-inset-right, 0px))); 
+  padding: 12px 16px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 16px calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   border-bottom: 0.5px solid var(--bd);
 }
 .sk .seg { margin: 0; }
-
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
 .sec h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
 .vh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 0 0 12px; color: var(--mu); font-size: 14px; }
 .pill { background: var(--ac); color: #fff; border-radius: 100px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
 .dh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 32px 0 12px; }
 .dh h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
-
 .pg { display: grid; position: relative; grid-template-rows: 1fr; margin-top: 0; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pg.c { grid-template-rows: 0fr; margin-top: 0; }
 .pgi { overflow: hidden; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -106,7 +88,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .pg.mv::before { animation: shf .65s ease-in-out forwards; }
 .pg.mx::before { animation: shf .6s ease-in-out forwards; }
 @keyframes shf { from { opacity: 1; } to { opacity: 0; } }
-
 .chk { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ac); padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s ease; }
 .chk:active { transform: scale(0.85); }
 .chk .rg { transition: fill 0.3s ease; }
@@ -115,21 +96,17 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .chk.ok path { stroke: #fff; }
 .chk.lock { opacity: 0.45; cursor: not-allowed; }
 .chk.lock:active { opacity: 0.45; }
-
 .chk[data-op] { color: var(--mu); }
 .chk[data-op].open { color: var(--ac); }
 .chk[data-op].open svg { transform: rotate(90deg); }
 .chk[data-op] svg { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-
 .btn-del { flex: none; width: 36px; height: 36px; border: 0; background: transparent; color: var(--rd); padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; border-radius: 50%; }
 .btn-del:active { background: rgba(255,59,48,0.1); transform: scale(0.9); }
-
 .snh { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .sn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(118,118,128,.1); color: var(--tx); font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; text-align: left; transition: background 0.2s; }
 .sn:active { background: rgba(118,118,128,.2); }
 .sn .snt { flex: 1; font-size: 15px; }
 .sn .snr { color: var(--mu); font-size: 14px; }
-
 .er { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 0.5px solid var(--bd); }
 .el .er:first-child { border-top: 0; }
 .er.fut { opacity: 0.5; }
@@ -137,7 +114,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .er .t { font-weight: 600; font-size: 15px; }
 .er .m { color: var(--mu); font-size: 13px; }
 .eth { width: 96px; aspect-ratio: 16/9; height: auto; flex: none; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-
 @keyframes up { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: none; } }
 #app.go > * { animation: up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #app.go > *:nth-child(2) { animation-delay: 0.05s; }
@@ -145,14 +121,12 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #app.go > *:nth-child(4) { animation-delay: 0.15s; }
 #app.go > *:nth-child(5) { animation-delay: 0.2s; }
 #app.go > *:nth-child(6) { animation-delay: 0.25s; }
-
 #ld { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 #ld.on { opacity: 1; }
 .hud { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ac); border-radius: 28px; padding: 26px; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #ld.on .hud { transform: none; }
 .reel { display: block; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 #lg { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; opacity: 0; transition: opacity 0.4s ease; }
 #lg[style*="display: flex"] { opacity: 1; }
 #lg form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
@@ -161,7 +135,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg input { width: 100%; padding: 14px; font-size: 17px; }
 #lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size: 17px; transition: transform 0.2s; }
 #lg button:active { transform: scale(0.97); }
-
 #tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding: 8px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid var(--bd); transition: transform 0.3s ease; }
 #tbar button { flex: 1; max-width: 140px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--mu); font: inherit; font-size: 11px; letter-spacing: -0.2px; font-weight: 500; padding: 4px 0; cursor: pointer; transition: color 0.3s ease; }
 #tbar button.on { color: var(--ac); }
@@ -169,17 +142,14 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #tbar button svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #tbar button.on svg { animation: tabBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes tabBounce { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(-2px) scale(1); } }
-
 #hoy { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom,0px)); z-index: 45; padding: 12px 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; border: 0.5px solid var(--bd); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.3s; }
 #hoy.on { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 #hoy:not(.on) { transform: translateY(20px) scale(0.9); }
 #hoy[data-dir=up]::before { content: "↑ "; }
 #hoy[data-dir=down]::before { content: "↓ "; }
-
 #ts { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
 #ts.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #ts:not(.on) { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
-
 #cf { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #cf.on { opacity: 1; pointer-events: auto; }
 .cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -191,37 +161,36 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .cfa button + button { color: var(--rd); font-weight: 600; }
 .cfa button.neu { color: var(--ac); }
 .cfa button:active { opacity: 0.5; }
-
-:focus-visible {
-  outline: 2px solid var(--ac);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
-
-@media (min-width: 640px) { 
-  main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); } 
-  #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); } 
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 8px; }
+@keyframes skel { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
+.skel { background: linear-gradient(90deg, var(--off) 25%, var(--card) 50%, var(--off) 75%); background-size: 200% 100%; animation: skel 1.2s infinite linear; border-radius: 12px; }
+.sk-row { display: flex; gap: 14px; align-items: center; padding: 12px 16px; margin-bottom: 10px; background: var(--card); border-radius: 18px; }
+.sk-th { width: 56px; height: 84px; border-radius: 10px; flex: none; }
+.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.sk-l1 { height: 14px; width: 60%; }
+.sk-l2 { height: 12px; width: 40%; }
+#ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translate(-50%, -60px); z-index: 55; width: 36px; height: 36px; border-radius: 50%; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; color: var(--ac); box-shadow: 0 4px 16px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; opacity: 0; pointer-events: none; }
+#ptr.on { opacity: 1; }
+#ptr.loading svg { animation: spin 1s linear infinite; }
+@media (min-width: 640px) {
+  main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); }
+  #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); }
   .sk { border-radius: 0 0 16px 16px; }
-  #hoy { bottom: 40px; right: 40px; } 
+  #hoy { bottom: 40px; right: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { 
-  * { animation: none !important; transition: none !important; } 
-}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
   <h1 id="ttl">Resumen</h1>
   <div id="app"></div>
-  
   <div id="lg"><form onsubmit="return false"><h1>📺 Mi seguimiento</h1><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="lge"></div><button id="lgb">Entrar</button></form></div>
-  
   <div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
 </main>
-
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
 <nav id="tbar" aria-label="Navegación"></nav>
 <button id="hoy" class="btn" aria-label="Ir al día de hoy">Hoy</button>
-
 <div id="cf" role="dialog" aria-modal="true">
   <div class="cfb">
     <div id="cft"></div>
@@ -231,13 +200,8 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
     </div>
   </div>
 </div>
-
 <div id="ts" role="status" aria-live="polite"></div>
-
 <script>
-// =========================================
-// CONFIGURACIÓN Y UTILIDADES GLOBALES
-// =========================================
 const IMG="https://image.tmdb.org/t/p/w185";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -245,7 +209,6 @@ const col=t=>`hsl(${[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 46%)
 const ini=t=>t.replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const fmt=h=>h>=48?Math.round(h/24*10)/10+" días":Math.round(h)+" h";
 const plural=(n,s,p)=>n+" "+(n==1?s:p);
-
 const p2=n=>String(n).padStart(2,"0"),dstr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,hoyL=()=>dstr(new Date());
 const addD=(f,n)=>{const d=new Date(f+"T00:00:00");d.setDate(d.getDate()+n);return dstr(d)};
 const fL=(f,o)=>new Date(f+"T00:00:00").toLocaleDateString("es-ES",o);
@@ -254,14 +217,9 @@ const fechaL=f=>fL(f,{day:"numeric",month:"short",year:"numeric"});
 const fechaES=f=>fL(f,{weekday:"short",day:"numeric",month:"short"});
 let hoy=hoyL();
 const futE=e=>!!(e.fecha_emision&&e.fecha_emision>hoy),futP=c=>!!(c.fecha_estreno&&c.fecha_estreno>hoy);
-
 const fmtE=(t,e)=>`T${p2(t)} | E${p2(e)}`;
 const tit=e=>{const t=(e.titulo||"").trim();return /^(episodio|episode)\s*\d+$/i.test(t)?"":t};
 const lineasE=e=>[fmtE(e.temporada,e.episodio),tit(e)].filter(Boolean);
-
-// =========================================
-// ESTADO GLOBAL
-// =========================================
 const sb=window.supabase.createClient(window.SB.url,window.SB.key);
 let U=null,UE="",CAT={},EB={},VIS=new Map(),PEN=new Set();
 let tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",op=null,TS=new Set(),rs="ser",ST={vw:true,iw:true},tb=null,bt=null;
@@ -270,19 +228,13 @@ let _infoCache=new Map();
 const TABS=[["res","Resumen"],["ser","Series"],["pel","Películas"],["exp","Explorar"],["per","Perfil"]];
 const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]];
 const ERR="No se pudo guardar. Revisa tu conexión.",MSG_VACIO="No hay nada más para ver ahora mismo.";
-
-// =========================================
-// ICONOS Y COMPONENTES
-// =========================================
 const svg=(n,b,sw=1.7)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const RG='<circle class="rg" cx="12" cy="12" r="10"/>';
-
 const CHECK_ICON=svg(28,RG+'<path d="m7.8 12.4 3 3 5.4-6"/>');
 const DOUBLE_CHECK_ICON=svg(28,RG+'<path d="m7 12.4 3 3 5.4-6"/><path d="m11 12.4 3 3 5.4-6"/>');
 const CHEVRON_ICON=svg(24,'<path d="m9 6 6 6-6 6"/>');
 const TRASH_ICON=svg(24,'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>');
 const XS='<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
-
 const IC={
   res:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   ser:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/>',
@@ -290,19 +242,13 @@ const IC={
   exp:'<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/>',
   per:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
 };
-
 const circ=(ic,attrs,lbl,cls="")=>`<button class="chk${cls?" "+cls:""}" ${attrs} aria-label="${lbl}">${ic}</button>`;
 const chk=(attrs,ok,fecha,tp,lbl,ic=CHECK_ICON)=>circ(ic,attrs+(fecha?` data-lk="${fecha}" data-tp="${tp}"`:""),lbl,(ok?"ok ":"")+(fecha&&!ok?"lock":""));
 const msgLock=(tp,f)=>`${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
 const chkE=e=>{const w=VIS.has("episode:"+e.tmdb_id);return chk(`data-ep="${e.tmdb_id}"`,w,futE(e)?e.fecha_emision:"","episodio","Marcar o desmarcar como visto")};
 const chkP=c=>{const w=VIS.has("movie:"+c.tmdb_id);return chk(`data-pt="${c.tmdb_id}"`,w,futP(c)?c.fecha_estreno:"","película","Marcar o desmarcar como vista")};
-
 const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}"`,"Ver episodios",ab?"open":"");
 const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH_ICON}</button>`;
-
-// =========================================
-// DATOS
-// =========================================
 async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
 async function cargar(){
  const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,fecha_emision,duracion,still",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])]);
@@ -325,28 +271,20 @@ function info(c){
 const series=()=>Object.values(CAT).filter(c=>c.tipo=="tv"),pelis=()=>Object.values(CAT).filter(c=>c.tipo=="movie");
 const metaS=(c,i)=>`${c.anio||""} · ${i.v.length}/${i.a.length} episodios`;
 const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
-
-// =========================================
-// RENDERIZADO
-// =========================================
 function fila(c,extra,btns,off,cls){const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
  return `<div class="row${off?" off":""}${cls?" "+cls:""}">${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${Array.isArray(extra)?extra.map(esc).join("<br>"):esc(extra)}</div></div>${btns||""}</div>`}
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
 const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
 const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
-
 function temporadaCheckIcon(c,n,eps){const vistos=eps.filter(vistoEp).length,pend=eps.filter(e=>!vistoEp(e)&&!futE(e)).length,ok=vistos>0&&pend==0,
  f=!ok&&pend==0?eps.map(e=>e.fecha_emision).filter(Boolean).sort()[0]||"":"";
  return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,f,"temporada",`Marcar o desmarcar temporada ${n} completa`,DOUBLE_CHECK_ICON)}
-
 function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
  const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="snr">${ab?"▲":"▼"}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
  return `<div class="pg${cerrado?" c":""}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
-
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
  return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
-
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);b.querySelector(".snr").textContent=abrir?"▲":"▼";TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
 function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t)t.classList.remove("open");pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
@@ -356,10 +294,6 @@ function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElemen
  if(nx&&nx.classList.contains("pg"))nx.remove();
  op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("open");
  void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
-
-// =========================================
-// CONFIRMACIÓN
-// =========================================
 let cfR=null, cfFoco=null;
 function confirmar(titulo,msg,ok="Confirmar eliminación",peligro=true){
  cfFoco=document.activeElement;
@@ -383,10 +317,6 @@ async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:");let extra=""
  if(tv){const n=c?info(c).v.length:0;if(n)extra=n==1?" Se borrará también tu episodio visto.":` Se borrarán también tus ${n} episodios vistos.`}
  else if(VIS.has(k))extra=" Se quitará también de tus películas vistas.";
  if(await confirmar(c?c.titulo:"","¿Estás seguro de que deseas eliminar "+(tv?"esta serie":"esta película")+" de tu seguimiento?"+extra))quitarTodo(k)}
-
-// =========================================
-// ESCRITURAS
-// =========================================
 async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.slice(i,i+100),r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",L);if(r.error)return r;L.forEach(n=>VIS.delete("episode:"+n))}return{}}
 async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
 async function quitarTodo(k){
@@ -410,7 +340,6 @@ async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tip
 async function peliVista(id){if(await marcarPeli(id))draw();else aviso("No se pudo guardar")}
 async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se pudo quitar")}
 async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id);b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on)}
-
 function flip(c){if(tab!="ser")return;const f=info(c);
  if(sub.ser=="pen"&&f.done)aviso("Serie completada: ya solo está en Vistas");
  else if(sub.ser=="vis"&&!f.v.length)aviso("Sin episodios vistos: sale de Vistas");
@@ -420,16 +349,28 @@ function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`)
  row.querySelector(".m").textContent=metaS(c,info(c));
  if(pg&&pg.classList.contains("pg")){const t=document.createElement("div");t.innerHTML=panel(c,info(c),false);pg.replaceWith(t.firstChild)}
  flip(c)}
-async function togEp(b){const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
- b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on);if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+async function togEp(b){
+ const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
+ b.classList.toggle("ok",!on);
+ if(b.dataset.lk)b.classList.toggle("lock",on);
+ if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+ const sd=b.closest(".pg.sd");
+ if(sd){
+  const c=CAT["tv:"+op],snh=sd.previousElementSibling,n=+snh.querySelector(".sn").dataset.sn.split(":")[1],eps=(EB[op]||[]).filter(e=>e.temporada==n);
+  snh.querySelector(".snc").textContent=eps.filter(vistoEp).length+"/"+eps.length;
+  snh.querySelector("[data-ss]").outerHTML=temporadaCheckIcon(c,n,eps);
+  sd.parentElement.closest(".pg").previousElementSibling.querySelector(".m").textContent=metaS(c,info(c));
+ }
  const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
- if(r.error){b.classList.toggle("ok",on);if(b.dataset.lk)b.classList.toggle("lock",!on);if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);aviso(ERR);return}
- const sd=b.closest(".pg.sd");if(!sd)return;
- const c=CAT["tv:"+op],snh=sd.previousElementSibling,n=+snh.querySelector(".sn").dataset.sn.split(":")[1],eps=(EB[op]||[]).filter(e=>e.temporada==n);
- snh.querySelector(".snc").textContent=eps.filter(vistoEp).length+"/"+eps.length;
- snh.querySelector("[data-ss]").outerHTML=temporadaCheckIcon(c,n,eps);
- sd.parentElement.closest(".pg").previousElementSibling.querySelector(".m").textContent=metaS(c,info(c));
- flip(c)}
+ if(r.error){
+  b.classList.toggle("ok",on);
+  if(b.dataset.lk)b.classList.toggle("lock",!on);
+  if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);
+  aviso(ERR);
+  return;
+ }
+ flip(CAT["tv:"+op]);
+}
 async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],eps=(EB[s]||[]).filter(e=>e.temporada==+n),des=b.classList.contains("ok"),
  L=des?eps.filter(vistoEp):eps.filter(e=>!vistoEp(e)&&!futE(e)),omit=des?0:eps.filter(e=>!vistoEp(e)&&futE(e)).length;
  const ok=await confirmar(`${c.titulo} · Temporada ${n}`,des?`¿Quieres desmarcar toda la temporada como vista? Se quitarán ${plural(L.length,"episodio visto","episodios vistos")}.`:`¿Quieres marcar toda la temporada como vista? Se marcarán ${plural(L.length,"episodio","episodios")}${omit?` (${plural(omit,"sin estrenar se omite","sin estrenar se omiten")})`:""}.`,des?"Desmarcar temporada":"Marcar como vista",false);
@@ -437,123 +378,75 @@ async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],ep
  const r=await(des?borrarVistos:marcarEps)(L.map(e=>e.tmdb_id));
  if(r.error){aviso(ERR);await cargar()}
  repintar(c)}
-
-// =========================================
-// ANIMACIONES SPRING
-// =========================================
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
 const hayAnim=el=>!RM.matches&&!!el&&typeof el.animate=="function";
 const fin=a=>a.finished.catch(()=>{});
-
-function animateCheckBounce(btn) {
-  if(!hayAnim(btn)) return;
-  fin(btn.animate([
-    { transform: "scale(1)" },
-    { transform: "scale(0.8)" },
-    { transform: "scale(1.1)" },
-    { transform: "scale(1)" }
-  ], { duration: 400, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" }));
+function animateCheckBounce(btn){
+ if(!hayAnim(btn))return;
+ fin(btn.animate([{transform:"scale(1)"},{transform:"scale(0.8)"},{transform:"scale(1.1)"},{transform:"scale(1)"}],{duration:400,easing:"cubic-bezier(0.34, 1.56, 0.64, 1)"}));
 }
-
-async function animateTextChange(container, newHTML) {
-  if(!hayAnim(container)) { container.innerHTML = newHTML; return; }
-  const out = container.animate([{opacity:1, transform:"translateY(0)"}, {opacity:0, transform:"translateY(-6px)"}], {duration: 200, easing: "ease-in", fill: "forwards"});
-  await fin(out);
-  container.innerHTML = newHTML;
-  out.cancel();
-  fin(container.animate([{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"translateY(0)"}], {duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"}));
+async function animateTextChange(container,newHTML){
+ if(!hayAnim(container)){container.innerHTML=newHTML;return}
+ const out=container.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-6px)"}],{duration:200,easing:"ease-in",fill:"forwards"});
+ await fin(out);
+ container.innerHTML=newHTML;
+ out.cancel();
+ fin(container.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],{duration:300,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)"}));
 }
-
-async function animateRowExit(row) {
-  if(!hayAnim(row)) { row.remove(); return; }
-  const cs = getComputedStyle(row), h = row.offsetHeight;
-  await fin(row.animate([
-    { opacity: 1, transform: "scale(1)" },
-    { opacity: 0, transform: "scale(0.95)" }
-  ], { duration: 250, easing: "ease-in", fill: "forwards" }));
-  await fin(row.animate([
-    { height: h+"px", marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, overflow: "hidden" },
-    { height: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", overflow: "hidden" }
-  ], { duration: 350, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" }));
-  row.remove();
-}
-
-async function animateWatchingRowExit(row) {
-  const vw = $("vw"), g = vw && vw.querySelector(".pgi");
-  
-  if (g && vw.querySelectorAll(".row").length === 1) {
-    const h0 = g.offsetHeight, vh = vw.querySelector(".vh");
-    g.innerHTML = vacio(MSG_VACIO);
-    g.style.justifyContent = "flex-start";
-    if (hayAnim(g)) {
-      const h1 = g.offsetHeight;
-      await fin(g.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 450, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }));
-    }
-    if (vh) vh.remove();
-    g.style.justifyContent = "";
-    return;
+async function animateWatchingRowExit(row){
+ const vw=$("vw"),g=vw&&vw.querySelector(".pgi");
+ if(g&&vw.querySelectorAll(".row").length===1){
+  const h0=g.offsetHeight,vh=vw.querySelector(".vh");
+  g.innerHTML=vacio(MSG_VACIO);
+  g.style.justifyContent="flex-start";
+  if(hayAnim(g)){
+   const h1=g.offsetHeight;
+   await fin(g.animate([{height:h0+"px"},{height:h1+"px"}],{duration:450,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)"}));
   }
-
-  if (hayAnim(row)) {
-    await fin(row.animate([
-      { opacity: 1, transform: "scale(1)" },
-      { opacity: 0, transform: "scale(0.95)" }
-    ], { duration: 250, easing: "ease-in", fill: "forwards" }));
-    const cs = getComputedStyle(row), h = row.offsetHeight;
-    await fin(row.animate([
-      { height: h + "px", marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, overflow: "hidden" },
-      { height: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", overflow: "hidden" }
-    ], { duration: 350, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" }));
-  }
-  row.remove();
-  
-  const resto = vw ? vw.querySelectorAll(".row").length : 0, pl = vw && vw.querySelector(".pill");
-  if (pl) pl.textContent = plural(resto, "serie", "series");
+  if(vh)vh.remove();
+  g.style.justifyContent="";
+  return;
+ }
+ if(hayAnim(row)){
+  await fin(row.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(0.95)"}],{duration:250,easing:"ease-in",fill:"forwards"}));
+  const cs=getComputedStyle(row),h=row.offsetHeight;
+  await fin(row.animate([{height:h+"px",marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,overflow:"hidden"},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px",overflow:"hidden"}],{duration:350,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)",fill:"forwards"}));
+ }
+ row.remove();
+ const resto=vw?vw.querySelectorAll(".row").length:0,pl=vw&&vw.querySelector(".pill");
+ if(pl)pl.textContent=plural(resto,"serie","series");
 }
-
 async function sigEp(b){
-  if(b.disabled)return;
-  const id=+b.dataset.nx, k="episode:"+id, c=CAT["tv:"+b.dataset.sv], row=b.closest(".row"), tx=row.children[1];
-  b.disabled=true; b.classList.add("ok"); VIS.set(k,new Date().toISOString());
-  
-  animateCheckBounce(b);
-  
-  const guarda=guardar("episode",id), n=sigE(info(c));
-  
-  if(n){
-    await animateTextChange(tx, lineasE(n).map(esc).join("<br>"));
-    b.dataset.nx=n.tmdb_id; b.classList.remove("ok");
-    b.disabled=false;
-  } else {
-    await animateWatchingRowExit(row);
-  }
-  
-  const r=await guarda;
-  if(r.error){VIS.delete(k);aviso(ERR);draw()}
+ if(b.disabled)return;
+ const id=+b.dataset.nx,k="episode:"+id,c=CAT["tv:"+b.dataset.sv],row=b.closest(".row"),tx=row.children[1];
+ b.disabled=true;b.classList.add("ok");VIS.set(k,new Date().toISOString());
+ animateCheckBounce(b);
+ const guarda=guardar("episode",id),n=sigE(info(c));
+ if(n){
+  await animateTextChange(tx,lineasE(n).map(esc).join("<br>"));
+  b.dataset.nx=n.tmdb_id;b.classList.remove("ok");
+  b.disabled=false;
+ }else{
+  await animateWatchingRowExit(row);
+ }
+ const r=await guarda;
+ if(r.error){VIS.delete(k);aviso(ERR);draw()}
 }
-
 const sigE=i=>i.em.find(e=>!vistoEp(e));
 const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"))};
-
-// =========================================
-// ESTADÍSTICAS Y AGENDA
-// =========================================
 const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
 function stats(){
  if(rs=="ser"){const S=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length),eps=S.reduce((a,x)=>a+x.i.v.length,0),ts=S.reduce((a,x)=>a+new Set(x.i.v.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.i.v.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
   return grid([[S.length,"series"],[ts,"temporadas"],[eps,"episodios"],[fmt(h),"tiempo viendo series"]])}
  const M=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)),h=M.reduce((a,c)=>a+(c.duracion||0),0)/60;
  return grid([[M.length,"películas"],[fmt(h),"tiempo viendo películas"],[M.length?Math.round(h*60/M.length)+" min":"—","duración media"],[pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)).length,"pendientes"]])}
-
 const dhead=f=>{const h=f==hoy;return `<div class="dh${f<hoy?" pas":""}"${h?' id="hoyh"':""}><h2>${esc(fechaLarga(f))}</h2>${h?'<b class="pill">Hoy</b>':""}</div>`};
-
 function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
  if(pel)pelis().forEach(c=>{const f=c.fecha_estreno;if((PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id))&&f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c})});
  else series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.forEach(e=>{const f=e.fecha_emision;if(f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c,e})})});
  if(!g[hoy])g[hoy]=[];
  return Object.keys(g).sort().map(f=>{const L=g[f].sort((x,y)=>porT(x.c,y.c)||(x.e?x.e.temporada-y.e.temporada||x.e.episodio-y.e.episodio:0)),pas=f<hoy?"pas":"";
   return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Sin estrenos hoy"))}).join("")}
-
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
 let ioH=null;
 function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=document.querySelector(".sk"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
@@ -562,16 +455,11 @@ function ajustarHoy(ir){if(ioH){ioH.disconnect();ioH=null}const b=$("hoy");b.cla
  requestAnimationFrame(()=>{if(!enAgenda()||!$("hoyh"))return;if(ir)irHoy(false);
   if(!("IntersectionObserver" in window))return;
   ioH=new IntersectionObserver(es=>{const en=es[es.length-1];b.classList.toggle("on",!en.isIntersecting);b.dataset.dir=en.boundingClientRect.top<0?"up":"down"},{rootMargin:"-70px 0px -110px 0px"});ioH.observe($("hoyh"))})}
-
-// =========================================
-// PANTALLAS
-// =========================================
 const seg=(act,key,o=SP)=>`<div class="seg">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
 const sec=(k,t,h)=>`<div class="sec" data-sec="${k}"><h2>${t}</h2><span>${ST[k]?"▲":"▼"}</span></div><div id="${k}" class="pg${ST[k]?"":" c"}"><div class="pgi">${h}</div></div>`;
 function resumen(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
  return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${plural(v.length,"serie","series")}</b><span>Con episodios pendientes de ver</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):vacio(MSG_VACIO))}
-
 function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
  if(tab=="ser"){
   L=series().map(c=>({c,i:info(c)})).filter(x=>f(x.c)&&(st=="pen"?(PEN.has("tv:"+x.c.tmdb_id)||x.i.v.length)&&!x.i.done:x.i.v.length));
@@ -582,36 +470,32 @@ function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),s
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  return `${L.length} resultados${h}`}
-
 const caja=(id,ph,val,at="")=>`<div class="sb"><input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>enAgenda()?`<div id="lst">${agenda(tab=="pel")}</div>`:`<div class="tools">${caja("q","Buscar en tu lista…",q)}</div><div id="lst">${listado()}</div>`;
 const explorar=()=>`<div class="tools">${caja("bq","Buscar serie o película…",eq,'autocomplete="off"')}</div><div id="br"></div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
-
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
-
 function draw(){hoy=hoyL();_infoCache.clear();renderTbar();
  $("ttl").textContent=TABS.find(t=>t[0]==tab)[1];
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div class="sk">${seg(sub[tab],"sub",SS)}</div><div id="sx">${cuerpo()}</div>`;
  if(tab=="exp"&&eq.trim().length>=2)buscar();
  ajustarHoy(true)}
-
 async function swap(el,fn){
  window._busy=true;
- const l=$("ld"), T=el.id=="app"?$("ttl"):null;
- el.style.opacity=0; if(T) T.style.opacity=0;
+ const l=$("ld"),T=el.id=="app"?$("ttl"):null;
+ el.style.opacity=0;if(T)T.style.opacity=0;
  l.classList.add("on");
  await new Promise(r=>setTimeout(r,450));
  fn();
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- el.style.opacity=1; if(T) T.style.opacity=1;
+ el.style.opacity=1;if(T)T.style.opacity=1;
  l.classList.remove("on");
  setTimeout(()=>{window._busy=false},500);
 }
 function anim(){const a=$("app");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");setTimeout(()=>a.classList.remove("go"),1500)}
 function aviso(m){const t=$("ts");t.textContent=m;t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),3400)}
 function togSec(t){
- const k=t.dataset.sec, w=$(k), abrir=!ST[k];
+ const k=t.dataset.sec,w=$(k),abrir=!ST[k];
  ST[k]=abrir;
  w.classList.remove("mv","mx");
  w.classList.toggle("c",!abrir);
@@ -622,26 +506,22 @@ function togSec(t){
  }
  t.querySelector("span").textContent=abrir?"▲":"▼";
 }
-
-// =========================================
-// EXPLORAR
-// =========================================
 async function buscar(){
- const bq=$("bq"); if(!bq) return;
+ const bq=$("bq");if(!bq)return;
  const t=bq.value.trim();
  const my=++busqToken;
  if(t.length<2){$("br").innerHTML="";return}
  $("br").innerHTML=vacio("Buscando…");
  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t}});
- if(my!==busqToken) return;
- if(!$("bq")||$("bq").value.trim()!==t) return;
+ if(my!==busqToken)return;
+ if(!$("bq")||$("bq").value.trim()!==t)return;
  if(error||!data){$("br").innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
  $("br").innerHTML=data.resultados.length
-  ? data.resultados.map(r=>{
+  ?data.resultados.map(r=>{
       const k=r.tipo+":"+r.id,ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
       return fila({titulo:r.titulo,poster:r.poster},`${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}`,`<button class="btn" data-add="${k}" ${ya?"disabled":""}>${ya?"Añadido":"＋ Pendiente"}</button>`);
     }).join("")
-  : vacio("Sin resultados.");
+  :vacio("Sin resultados.");
 }
 async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textContent="Añadiendo…";
  const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
@@ -649,10 +529,6 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textCon
  const r=await pendAdd(tipo,+id);
  if(r.error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo guardar")}
  await cargar();b.textContent="Añadido";aviso("Añadido a Pendiente")}
-
-// =========================================
-// EVENTOS
-// =========================================
 function limpiar(t){const i=$(t.dataset.cl);i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq")$("br").innerHTML="";i.focus()}
 const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
@@ -674,13 +550,52 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("cf").classList.co
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-
-// =========================================
-// ARRANQUE
-// =========================================
-async function entrar(session){U=session.user.id;UE=session.user.email||"";$("ld").classList.add("on");
+(function ptr(){
+ if(window.navigator.standalone!==true)return;
+ const el=$("ptr");
+ if(!el)return;
+ let y0=0,tirando=false,activo=false;
+ const UMBRAL=80;
+ document.addEventListener("touchstart",e=>{
+  if(window.scrollY>0||e.touches.length!==1)return;
+  y0=e.touches[0].clientY;activo=true;
+ },{passive:true});
+ document.addEventListener("touchmove",e=>{
+  if(!activo)return;
+  const dy=e.touches[0].clientY-y0;
+  if(dy<=0)return;
+  tirando=true;
+  const p=Math.min(dy/UMBRAL,1);
+  el.style.transform=`translate(-50%, ${-60+p*80}px)`;
+  el.style.opacity=p;
+ },{passive:true});
+ document.addEventListener("touchend",async()=>{
+  if(!tirando){activo=false;return}
+  const p=parseFloat(el.style.opacity||"0");
+  tirando=false;activo=false;
+  if(p<0.9){
+   el.style.transform="translate(-50%, -60px)";
+   el.style.opacity=0;
+   return;
+  }
+  el.classList.add("on","loading");
+  el.style.transform="translate(-50%, 12px)";
+  try{await cargar();draw();aviso("Actualizado")}
+  catch{aviso("No se pudo actualizar")}
+  finally{
+   el.classList.remove("on","loading");
+   el.style.transform="translate(-50%, -60px)";
+   el.style.opacity=0;
+  }
+ });
+})();
+async function entrar(session){
+ U=session.user.id;UE=session.user.email||"";
+ $("ld").classList.add("on");
+ $("app").innerHTML=Array.from({length:6},()=>`<div class="sk-row"><div class="skel sk-th"></div><div class="sk-lines"><div class="skel sk-l1"></div><div class="skel sk-l2"></div></div></div>`).join("");
  try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").style.display="flex";$("lge").textContent="No se pudieron cargar los datos";return}
- $("lg").style.display="none";draw();anim();$("ld").classList.remove("on")}
+ $("lg").style.display="none";draw();anim();$("ld").classList.remove("on");
+}
 $("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="Email o contraseña incorrectos";return}await entrar(data.session)};
 (async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").style.display="flex"})();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
