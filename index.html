@@ -130,7 +130,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .er .m { color: var(--mu); font-size: 13px; }
 .eth { width: 90px; height: 50px; flex: none; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 
-/* Animaciones de entrada */
 @keyframes up { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: none; } }
 #app.go > * { animation: up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #app.go > *:nth-child(2) { animation-delay: 0.05s; }
@@ -139,7 +138,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #app.go > *:nth-child(5) { animation-delay: 0.2s; }
 #app.go > *:nth-child(6) { animation-delay: 0.25s; }
 
-/* Pantalla de carga */
 #ld { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 #ld.on { opacity: 1; }
 .hud { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ac); border-radius: 28px; padding: 26px; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -147,7 +145,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .reel { display: block; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Login */
 #lg { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; }
 #lg form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
 #lg h1 { text-align: center; font-size: 28px; margin-bottom: 10px; }
@@ -156,7 +153,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size: 17px; transition: transform 0.2s; }
 #lg button:active { transform: scale(0.97); }
 
-/* Tab Bar */
 #tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding: 8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid var(--bd); }
 #tbar button { flex: 1; max-width: 140px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--mu); font: inherit; font-size: 10px; font-weight: 500; padding: 4px 0; cursor: pointer; transition: color 0.3s ease, transform 0.2s; }
 #tbar button.on { color: var(--ac); }
@@ -164,17 +160,14 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #tbar button svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #tbar button.on svg { transform: translateY(-2px); }
 
-/* Botón Hoy */
 #hoy { position: fixed; right: 20px; bottom: calc(90px + env(safe-area-inset-bottom,0px)); z-index: 45; padding: 12px 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; transform: translateY(20px) scale(0.9); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); border: 0.5px solid var(--bd); }
 #hoy.on { opacity: 1; pointer-events: auto; transform: none; }
 #hoy[data-dir=up]::before { content: "↑ "; }
 #hoy[data-dir=down]::before { content: "↓ "; }
 
-/* Toasts */
 #ts { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom,0px)); transform: translate(-50%, 20px) scale(0.95); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 70; font-size: 15px; font-weight: 500; }
 #ts.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* Alertas Modales */
 #cf { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
 #cf.on { opacity: 1; pointer-events: auto; }
 .cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -187,20 +180,45 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .cfa button.neu { color: var(--ac); }
 .cfa button:active { opacity: 0.5; }
 
-@media (min-width: 640px) { main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); } #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); } #hoy { bottom: 40px; right: 40px; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Responsive: Tablets / Desktop */
+@media (min-width: 640px) { 
+  main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); } 
+  #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); } 
+  #hoy { bottom: 40px; right: 40px; } 
+}
+@media (prefers-reduced-motion: reduce) { 
+  * { animation: none !important; transition: none !important; } 
+}
 </style>
 </head>
 <body>
 <main>
   <h1 id="tituloPrincipal">Resumen</h1>
   <div id="app"></div>
+  
+  <!-- Formulario de Login -->
   <div id="loginView"><form onsubmit="return false"><h1>📺 Mi seguimiento</h1><input id="emailInput" type="email" placeholder="Email" autocomplete="username"><input id="passwordInput" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="loginError"></div><button id="loginButton">Entrar</button></form></div>
+  
+  <!-- Pantalla de Carga -->
   <div id="loadingOverlay"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
 </main>
+
+<!-- Barra de navegación inferior -->
 <nav id="tabBar" aria-label="Navegación"></nav>
 <button id="irHoyBtn" class="btn" aria-label="Ir al día de hoy">Hoy</button>
-<div id="confirmDialog" role="dialog" aria-modal="true"><div class="cfb"><div id="confirmText"></div><div class="cfa"><button id="confirmCancel">Cancelar</button><button id="confirmDelete">Confirmar eliminación</button></div></div></div>
+
+<!-- Modal de confirmación -->
+<div id="confirmDialog" role="dialog" aria-modal="true">
+  <div class="cfb">
+    <div id="confirmText"></div>
+    <div class="cfa">
+      <button id="confirmCancel">Cancelar</button>
+      <button id="confirmDelete">Confirmar eliminación</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
 <div id="toastMessage" role="status"></div>
 
 <script>
@@ -246,7 +264,7 @@ const SP = [["series","Series"],["movies","Películas"]], SS = [["pendientes","P
 const ERROR_MSG = "No se pudo guardar. Revisa tu conexión.", EMPTY_MSG = "No hay nada más para ver ahora mismo.";
 
 // =========================================
-// ICONOS Y COMPONENTES (Semántica Apple)
+// ICONOS Y COMPONENTES
 // =========================================
 const svg = (n,b,sw=1.7) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const RING_SVG = '<circle class="rg" cx="12" cy="12" r="10"/>';
@@ -363,7 +381,6 @@ const reducedMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion:re
 const canAnimate = el => !reducedMotion.matches && !!el && typeof el.animate == "function";
 const finishAnim = a => a.finished.catch(()=>{});
 
-// Efecto Squish & Bounce para el check
 function animateCheckBounce(btn) {
   if(!canAnimate(btn)) return;
   finishAnim(btn.animate([
@@ -374,7 +391,6 @@ function animateCheckBounce(btn) {
   ], { duration: 400, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" }));
 }
 
-// Transición de texto fluida (Fade out / Fade in)
 async function animateTextChange(container, newHTML) {
   if(!canAnimate(container)) { container.innerHTML = newHTML; return; }
   const out = container.animate([{opacity:1, transform:"translateY(0)"}, {opacity:0, transform:"translateY(-6px)"}], {duration: 200, easing: "ease-in", fill: "forwards"});
@@ -384,7 +400,6 @@ async function animateTextChange(container, newHTML) {
   finishAnim(container.animate([{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"translateY(0)"}], {duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"}));
 }
 
-// Cascada (Stagger) para apertura de episodios
 function animateStaggerRows(container) {
   if(!canAnimate(container)) return;
   const rows = container.querySelectorAll(".er");
@@ -396,7 +411,6 @@ function animateStaggerRows(container) {
   });
 }
 
-// Salida de fila (Colapso fluido)
 async function animateRowExit(row) {
   if(!canAnimate(row)) { row.remove(); return; }
   const cs = getComputedStyle(row), h = row.offsetHeight;
@@ -559,7 +573,7 @@ function repaintSerie(c) {
   row.querySelector(".m").textContent = serieMeta(c, getSerieInfo(c));
   if(pg && pg.classList.contains("pg")) {
     const t = document.createElement("div"); t.innerHTML = renderSeriePanel(c, getSerieInfo(c), false); pg.replaceWith(t.firstChild);
-    animateStaggerRows(pg.querySelector(".el")); // Animar los episodios abiertos
+    animateStaggerRows(pg.querySelector(".el"));
   }
   handleListChange(c);
 }
@@ -568,7 +582,7 @@ async function handleEpisodeCheck(b) {
   b.classList.toggle("ok",!on);
   if(b.dataset.lk) b.classList.toggle("lock",on);
   if(on) watchedItems.delete(k); else watchedItems.set(k, new Date().toISOString());
-  animateCheckBounce(b); // Animación Spring
+  animateCheckBounce(b);
   const r = on ? await supabaseClient.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id) : await saveWatched("episode",id);
   if(r.error) {
     b.classList.toggle("ok",on);
@@ -592,8 +606,8 @@ async function handleSeasonCheck(b) {
   if(!ok) return;
   const r = await (des ? deleteWatchedItems : markManyEpisodes)(L.map(e => e.tmdb_id));
   if(r.error) { showToast(ERROR_MSG); await loadData(); }
-  animateCheckBounce(b); // Bounce del check de temporada
-  repaintSerie(c);
+  animateCheckBounce(b);
+  repintarSerie(c);
 }
 
 // =========================================
@@ -630,11 +644,11 @@ async function handleNextEpisodeCheck(b) {
   if(b.disabled) return;
   const id = +b.dataset.nx, k = "episode:"+id, c = catalog["tv:"+b.dataset.sv], row = b.closest(".row"), tx = row.children[1];
   b.disabled = true; b.classList.add("ok"); watchedItems.set(k, new Date().toISOString());
-  animateCheckBounce(b); // Bounce del check en Resumen
+  animateCheckBounce(b);
   const guarda = saveWatched("episode",id), n = nextEpisode(getSerieInfo(c));
   
   if(n) {
-    await animateTextChange(tx, getEpisodeLines(n).map(escapeHTML).join("<br>")); // Transición de texto fluida
+    await animateTextChange(tx, getEpisodeLines(n).map(escapeHTML).join("<br>"));
     b.dataset.nx = n.tmdb_id; b.classList.remove("ok");
     b.disabled = false;
   } else await animateWatchingRowExit(row);
