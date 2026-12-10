@@ -48,7 +48,6 @@ body {
 
 /* ============================================================
    CONTENIDO PRINCIPAL
-   - padding-top unificado: siempre respeta la barra superior
    ============================================================ */
 main {
   width: 100%;
@@ -62,7 +61,6 @@ main {
   -webkit-overflow-scrolling: touch;
   flex: 1;
 }
-/* Esta clase la aplicamos SIEMPRE ahora, para que todas las vistas tengan el mismo espacio */
 main.con-topbar {
   padding-top: calc(var(--top-h) + 12px);
 }
@@ -151,7 +149,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
 /* ============================================================
-   TOPBAR (Ahora siempre visible)
+   TOPBAR (Siempre visible)
    ============================================================ */
 #topbar {
   position: fixed;
@@ -161,12 +159,11 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
   border-bottom: 0.5px solid var(--bd);
-  display: flex; /* Siempre flex */
+  display: flex;
   justify-content: center;
-  min-height: var(--top-h); /* Altura fija para que todas las páginas cuadren */
+  min-height: var(--top-h);
 }
 #topbar .seg { margin-top: 0; }
-/* En las pestañas que no tienen segmento, mostramos un pequeño título en el centro */
 #topbar .topbar-title {
   font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
   opacity: 0;
@@ -272,7 +269,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button:active { transform: scale(0.97); }
 
 /* ============================================================
-   BARRA INFERIOR
+   BARRA INFERIOR BASE (Móvil y Tablet Vertical: 100% ancho)
    ============================================================ */
 #tbar {
   position: fixed;
@@ -286,6 +283,8 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   border-top: 0.5px solid var(--bd);
   transition: transform 0.3s ease;
   padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  border-radius: 0;
+  width: 100%;
 }
 #tbar button {
   flex: 1; max-width: 140px; min-width: 0;
@@ -359,9 +358,9 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 
 /* ============================================================
-   DESKTOP / IPAD (Ajustes)
+   IPAD / DESKTOP (Ajustes generales)
    ============================================================ */
-@media (min-width: 640px) and (orientation: portrait) {
+@media (min-width: 640px) {
   :root { --content-max: 780px; }
   main { padding-top: calc(var(--top-h) + 24px); padding-bottom: 40px; }
   #topbar {
@@ -371,8 +370,12 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   }
   #topbar .seg { margin-top: 0; max-width: 780px; width: 100%; }
   .seg { margin: 0 auto; }
+}
 
-  /* Modo Burbuja (Pill flotante) en iPad Vertical */
+/* ============================================================
+   LANDSCAPE (Horizontal) y PC: Barra flotante "Pill"
+   ============================================================ */
+@media (orientation: landscape), (min-width: 1024px) {
   #tbar {
     left: 50%;
     right: auto;
@@ -384,29 +387,11 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
     border-radius: 26px;
     border: 0.5px solid var(--bd);
     padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
-  }
-  #hoy { bottom: 100px; right: 40px; }
-  #ts { bottom: 110px; }
-}
-
-/* ============================================================
-   LANDSCAPE (Horizontal) - Barra pegada abajo
-   ============================================================ */
-@media (orientation: landscape) {
-  #tbar {
-    left: 0; right: 0; bottom: 0;
-    transform: none;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    margin: 0;
-    border-radius: 0;
-    border-top: 0.5px solid var(--bd);
-    border-left: 0; border-right: 0; border-bottom: 0;
-    padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    border-bottom: 0.5px solid var(--bd); /* Restaura el borde en modo pill */
   }
   #tbar button { max-width: none; }
-  #hoy { bottom: calc(100px + env(safe-area-inset-bottom,0px)); right: 20px; }
+  #hoy { bottom: 100px; right: 40px; }
+  #ts { bottom: 110px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -760,20 +745,16 @@ function draw(){
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div id="sx">${cuerpo()}</div>`;
 
  const topbar = $("topbar");
- const tbTitle = topbar.querySelector(".topbar-title");
- 
- // La topbar SIEMPRE está visible para un look homogéneo
  topbar.classList.add("on");
  
  if(tab=="ser"||tab=="pel") {
    topbar.innerHTML = seg(sub[tab],"sub",SS);
    topbar.classList.add("has-seg");
  } else {
-   // En el resto de pestañas, un espacio vacío pero con el mismo fondo
    topbar.innerHTML = `<span class="topbar-title show">${label}</span>`;
    topbar.classList.remove("has-seg");
  }
- $("main").classList.add("con-topbar"); // Siempre añadimos el padding superior
+ $("main").classList.add("con-topbar");
 
  if(tab=="exp"&&eq.trim().length>=2)buscar();
  ajustarHoy(true)
