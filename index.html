@@ -47,40 +47,24 @@ body {
 }
 
 /* ============================================================
-   DEGRADADO SUPERIOR (Efecto Apple)
-   - Cubre el notch y el título al hacer scroll
-   ============================================================ */
-#fade-top {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: calc(env(safe-area-inset-top, 0px) + 80px);
-  background: linear-gradient(to bottom, var(--bg) 40%, transparent);
-  pointer-events: none;
-  z-index: 25; /* Justo debajo de la topbar y por encima del contenido */
-  transition: opacity 0.3s ease;
-  opacity: 1;
-}
-#fade-top.hidden {
-  opacity: 0;
-}
-
-/* ============================================================
    CONTENIDO PRINCIPAL
+   - padding-top unificado: siempre respeta la barra superior
    ============================================================ */
 main {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
   padding:
-    calc(env(safe-area-inset-top, 0px) + 8px)
+    calc(env(safe-area-inset-top, 0px) + 12px)
     max(16px, env(safe-area-inset-right, 0px))
     calc(120px + env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));
   -webkit-overflow-scrolling: touch;
   flex: 1;
 }
+/* Esta clase la aplicamos SIEMPRE ahora, para que todas las vistas tengan el mismo espacio */
 main.con-topbar {
-  padding-top: calc(var(--top-h) + 16px);
+  padding-top: calc(var(--top-h) + 12px);
 }
 
 /* ============================================================
@@ -167,7 +151,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
 /* ============================================================
-   TOPBAR
+   TOPBAR (Ahora siempre visible)
    ============================================================ */
 #topbar {
   position: fixed;
@@ -177,11 +161,20 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
   border-bottom: 0.5px solid var(--bd);
-  display: none;
+  display: flex; /* Siempre flex */
   justify-content: center;
+  min-height: var(--top-h); /* Altura fija para que todas las páginas cuadren */
 }
-#topbar.on { display: flex; }
 #topbar .seg { margin-top: 0; }
+/* En las pestañas que no tienen segmento, mostramos un pequeño título en el centro */
+#topbar .topbar-title {
+  font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
+  opacity: 0;
+  transition: opacity .2s ease;
+  align-self: center;
+  margin-top: 10px;
+}
+#topbar .topbar-title.show { opacity: 1; }
 
 /* ============================================================
    SECCIONES COLAPSABLES
@@ -279,9 +272,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button:active { transform: scale(0.97); }
 
 /* ============================================================
-   BARRA INFERIOR (Ajustada)
-   - En vertical: flotante tipo "pill" en iPad y ancho completo en iPhone
-   - En horizontal: siempre pegada al borde inferior
+   BARRA INFERIOR
    ============================================================ */
 #tbar {
   position: fixed;
@@ -294,7 +285,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   backdrop-filter: saturate(180%) blur(20px);
   border-top: 0.5px solid var(--bd);
   transition: transform 0.3s ease;
-  /* En móvil: pegada al borde inferior */
   padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
 #tbar button {
@@ -369,20 +359,18 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 
 /* ============================================================
-   DESKTOP / IPAD (Ajustes de la barra inferior)
+   DESKTOP / IPAD (Ajustes)
    ============================================================ */
 @media (min-width: 640px) and (orientation: portrait) {
   :root { --content-max: 780px; }
-  main { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); padding-bottom: 40px; }
-  main.con-topbar { padding-top: calc(var(--top-h) + 24px); }
-
+  main { padding-top: calc(var(--top-h) + 24px); padding-bottom: 40px; }
   #topbar {
     padding-top: 12px;
     padding-left: max(24px, calc(50vw - 390px + 24px));
     padding-right: max(24px, calc(50vw - 390px + 24px));
   }
-  #topbar .seg { margin-top: 0; }
-  .seg { max-width: 780px; margin: 0 auto; }
+  #topbar .seg { margin-top: 0; max-width: 780px; width: 100%; }
+  .seg { margin: 0 auto; }
 
   /* Modo Burbuja (Pill flotante) en iPad Vertical */
   #tbar {
@@ -402,7 +390,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 
 /* ============================================================
-   LANDSCAPE (Horizontal) - Barra siempre pegada abajo y ancha
+   LANDSCAPE (Horizontal) - Barra pegada abajo
    ============================================================ */
 @media (orientation: landscape) {
   #tbar {
@@ -425,7 +413,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 </style>
 </head>
 <body>
-<div id="fade-top"></div>
 <div id="topbar"></div>
 
 <main id="main">
@@ -773,15 +760,20 @@ function draw(){
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div id="sx">${cuerpo()}</div>`;
 
  const topbar = $("topbar");
+ const tbTitle = topbar.querySelector(".topbar-title");
+ 
+ // La topbar SIEMPRE está visible para un look homogéneo
+ topbar.classList.add("on");
+ 
  if(tab=="ser"||tab=="pel") {
    topbar.innerHTML = seg(sub[tab],"sub",SS);
-   topbar.classList.add("on","has-seg");
-   $("main").classList.add("con-topbar");
+   topbar.classList.add("has-seg");
  } else {
-   topbar.innerHTML = "";
-   topbar.classList.remove("on","has-seg");
-   $("main").classList.remove("con-topbar");
+   // En el resto de pestañas, un espacio vacío pero con el mismo fondo
+   topbar.innerHTML = `<span class="topbar-title show">${label}</span>`;
+   topbar.classList.remove("has-seg");
  }
+ $("main").classList.add("con-topbar"); // Siempre añadimos el padding superior
 
  if(tab=="exp"&&eq.trim().length>=2)buscar();
  ajustarHoy(true)
@@ -872,17 +864,16 @@ document.addEventListener("input",e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
 setInterval(()=>{if(U&&!document.hidden&&!window._busy&&hoyL()!==hoy)draw()},60000);
 
-/* Scroll Title + Degradado Superior */
+/* Scroll Title */
 window.addEventListener("scroll",()=>{
  if(_ltRAF)return;
  _ltRAF=requestAnimationFrame(()=>{
   _ltRAF=null;
-  const t=$("ttl"),mini=$("ttl-mini"),fade=$("fade-top");
+  const t=$("ttl"),mini=$("ttl-mini");
   if(!t||!mini)return;
   const colapsado=window.scrollY>40;
   t.classList.toggle("hide",colapsado);
   mini.classList.toggle("show",colapsado);
-  if(fade) fade.classList.toggle("hidden",colapsado); // Se desvanece el degradado al hacer scroll
  });
 },{passive:true});
 window.addEventListener("scroll",()=>{
