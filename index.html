@@ -14,7 +14,7 @@
 <title>Mi seguimiento de series y películas</title>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--tx:#000;--mu:#8e8e93;--ac:#007aff;--bd:rgba(60,60,67,.18);--off:#ececf1;--rd:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#fff;--ac:#0a84ff;--bd:rgba(84,84,88,.5);--off:#111112}}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#a1a1a6;--ac:#0a84ff;--bd:rgba(84,84,88,.5);--off:#111112}}
 *{box-sizing:border-box}
 html{color-scheme:light dark;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -77,6 +77,10 @@ input,input:focus,input:focus-visible{outline:none!important;box-shadow:none!imp
 .chk:active{opacity:.6}
 .chk.del{color:var(--rd)}
 .chk.lock,.chk.lock:active{opacity:.3}
+/* Nuevo botón de eliminar (papelera limpia) */
+.btn-del{flex:none;width:36px;height:36px;border:0;background:transparent;color:var(--rd);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.8;transition:opacity .2s,transform .2s}
+.btn-del:active{opacity:.5;transform:scale(.9)}
+
 .snh{display:flex;align-items:center;gap:6px;margin-top:8px}
 .sn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:rgba(118,118,128,.12);color:var(--tx);font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;transition:opacity .35s ease}
 .sn:active{opacity:.75}
@@ -176,22 +180,33 @@ const ERR="No se pudo guardar. Revisa tu conexión.",MSG_VACIO="No hay nada más
 // ---- iconos ----
 const svg=(n,b,sw=1.7)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const RG='<circle class="rg" cx="12" cy="12" r="10"/>';
-const CHK=svg(32,RG+'<path d="m7.8 12.4 3 3 5.4-6"/>');
-const TRASH=svg(32,RG+'<path d="M8.5 9h7M10.5 9V8h3v1M9.6 9l.5 6c0 .5.4.8.8.8h2.2c.4 0 .8-.3.8-.8l.5-6"/>');
-const LISTA=svg(32,RG+'<path d="M7.2 8.4l1 1 1.8-2M7.2 12l1 1 1.8-2M7.2 15.6l1 1 1.8-2M11.8 8.4h4.6M11.8 12h4.6M11.8 15.6h4.6"/>');
-const OJO=svg(32,RG+'<path d="M6.5 12c1.4-2.6 3.4-3.9 5.5-3.9s4.1 1.3 5.5 3.9c-1.4 2.6-3.4 3.9-5.5 3.9S7.9 14.6 6.5 12z"/><path d="M12 12h.01" stroke-width="3"/>');
+
+// Check normal (con el círculo RG)
+const CHK=svg(28,RG+'<path d="m7.8 12.4 3 3 5.4-6"/>');
+// Check doble para "marcar temporada completa" (sustituye al OJO)
+const DOBLE_CHK=svg(28,RG+'<path d="m7 12.4 3 3 5.4-6"/><path d="m11 12.4 3 3 5.4-6"/>');
+// Icono de lista/desplegable (sustituye al azul de líneas)
+const CHEVRON=svg(24,'<path d="m9 6 6 6-6 6"/>');
+// Icono de papelera limpio (sin el círculo RG gigante)
+const TRASH=svg(24,'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>');
+
 const XS='<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
 const IC={res:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',ser:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/>',pel:'<rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',exp:'<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/>',per:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'};
  
 // ---- botones circulares (check, papelera, lista, ojo) ----
 const circ=(ic,attrs,lbl,cls="")=>`<button class="chk${cls?" "+cls:""}" ${attrs} aria-label="${lbl}">${ic}</button>`;
-// Check con bloqueo: si aún no se ha estrenado (fecha futura) y no está marcado, queda atenuado y al pulsarlo explica el motivo
+// Check con bloqueo
 const chk=(attrs,ok,fecha,tp,lbl,ic=CHK)=>circ(ic,attrs+(fecha?` data-lk="${fecha}" data-tp="${tp}"`:""),lbl,(ok?"ok ":"")+(fecha&&!ok?"lock":""));
 const msgLock=(tp,f)=>`${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
 const chkE=e=>{const w=VIS.has("episode:"+e.tmdb_id);return chk(`data-ep="${e.tmdb_id}"`,w,futE(e)?e.fecha_emision:"","episodio","Marcar o desmarcar como visto")};
 const chkP=c=>{const w=VIS.has("movie:"+c.tmdb_id);return chk(`data-pt="${c.tmdb_id}"`,w,futP(c)?c.fecha_estreno:"","película","Marcar o desmarcar como vista")};
-const quitar=k=>circ(TRASH,`data-qp="${k}"`,"Eliminar de mi seguimiento","del");
- 
+
+// Icono de abrir panel (ahora usa el chevron)
+const abrirPanel=(k,ab)=>circ(CHEVRON,`data-op="${k}"`,"Ver episodios",ab?"on":"");
+
+// Icono de eliminar (ahora es una papelera roja limpia y no un círculo gigante)
+const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH}</button>`;
+
 // ---- datos ----
 async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
 async function cargar(){
@@ -219,13 +234,13 @@ const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}
 // Ojo de temporada: marcado = no queda nada por marcar; bloqueado = toda la temporada sin estrenar
 function ojo(c,n,eps){const vistos=eps.filter(vistoEp).length,pend=eps.filter(e=>!vistoEp(e)&&!futE(e)).length,ok=vistos>0&&pend==0,
  f=!ok&&pend==0?eps.map(e=>e.fecha_emision).filter(Boolean).sort()[0]||"":"";
- return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,f,"temporada","Marcar o desmarcar temporada completa",OJO)}
+ return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,f,"temporada","Marcar o desmarcar temporada completa",DOBLE_CHK)}
 function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
  const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="snr">${ab?"▲":"▼"}</span></button>${ojo(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
  return `<div class="pg${cerrado?" c":""}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
- return fila(c,metaS(c,i),`<div class="bx">${circ(LISTA,`data-op="${c.tmdb_id}"`,"Ver episodios",ab?"on":"")}${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
+ return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
 // Solo una temporada abierta a la vez dentro de cada serie
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);b.querySelector(".snr").textContent=abrir?"▲":"▼";TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
@@ -368,7 +383,7 @@ function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),s
   L=st=="pen"?L.sort((a,b)=>porT(a.c,b.c)):L.sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
   h=L.map(x=>serie(x.c,quitar("tv:"+x.c.tmdb_id))).join("")}
  else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);
-  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chk(`data-mv="${c.tmdb_id}"`,false,futP(c)?c.fecha_estreno:"","película","Marcar como vista")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
+  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chk(`data-mv="${c.tmdb_id}"`,VIS.has("movie:"+c.tmdb_id),futP(c)?c.fecha_estreno:"","película","Marcar como vista")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHK,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  return `${L.length} resultados${h}`}
@@ -429,4 +444,3 @@ $("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.au
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body></html>
- 
