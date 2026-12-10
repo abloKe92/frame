@@ -99,6 +99,11 @@ main.con-topbar {
 }
 
 h2 { margin: 0; }
+html:has(body.fijo) { overflow: hidden; }
+body.fijo { position: fixed; top: 0; left: 0; right: 0; height: var(--vvh, 100dvh); min-height: 0; overflow: hidden; }
+body.fijo main { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+body.fijo #app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body.fijo #br { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
 .btn:disabled { opacity: 0.4; }
@@ -147,19 +152,15 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 /* FIX #14: quitado margin-top que descuadraba el centrado vertical */
 #topbar .topbar-title {
   font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
-  opacity: 0;
-  transition: opacity .2s ease;
 }
-#topbar .topbar-title.show { opacity: 1; }
 
 #topbar .tb-btn {
   border: 0; background: transparent; color: var(--ac);
   font: inherit; font-size: 17px; font-weight: 500;
   display: flex; align-items: center; gap: 6px;
   cursor: pointer; padding: 4px 8px; border-radius: 8px;
-  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  transition: opacity .2s ease;
 }
-#topbar .tb-btn.show { opacity: 1; pointer-events: auto; }
 #topbar .tb-btn:active { opacity: 0.5; }
 
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
@@ -755,6 +756,8 @@ function draw(){
    topbar.classList.remove("has-seg");
  }
  $("main").classList.add("con-topbar");
+ $("ttl-wrap").style.display=tab=="ser"||tab=="pel"?"":"none";
+ document.body.classList.toggle("fijo",tab=="exp");
 
  if(tab=="exp"&&eq.trim().length>=2)buscar();
  ajustarHoy(true)
@@ -859,13 +862,11 @@ window.addEventListener("scroll",()=>{
  if(_ltRAF)return;
  _ltRAF=requestAnimationFrame(()=>{
   _ltRAF=null;
-  const t=$("ttl"),mini=$("ttl-mini"),tbTitle=document.querySelector("#topbar .topbar-title");
+  const t=$("ttl"),mini=$("ttl-mini");
   if(!t||!mini)return;
   const colapsado=window.scrollY>40;
   t.classList.toggle("hide",colapsado);
   mini.classList.toggle("show",colapsado);
-  if(tbTitle) tbTitle.classList.toggle("show", colapsado);
-  document.querySelector("#topbar .tb-btn")?.classList.toggle("show",colapsado);
  });
 },{passive:true});
 window.addEventListener("scroll",()=>{
@@ -879,6 +880,15 @@ window.addEventListener("scroll",()=>{
 // Sin zoom táctil (Safari)
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 
+// Explorar: ajustar al alto visible (teclado / barra del navegador) y bloquear el arrastre fuera de la lista
+const vv=window.visualViewport;
+if(vv){const alto=()=>{document.documentElement.style.setProperty("--vvh",vv.height+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
+document.addEventListener("touchmove",e=>{
+ if(!document.body.classList.contains("fijo"))return;
+ const br=e.target.closest("#br");
+ if(!br||br.scrollHeight<=br.clientHeight)e.preventDefault();
+},{passive:false});
+
 (function ptr(){
  if(window.navigator.standalone!==true)return;
  const el=$("ptr");
@@ -886,7 +896,7 @@ document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
  let y0=0,tirando=false,activo=false;
  const UMBRAL=80;
  document.addEventListener("touchstart",e=>{
-  if(window.scrollY>0||e.touches.length!==1)return;
+  if(tab=="exp"||window.scrollY>0||e.touches.length!==1)return;
   y0=e.touches[0].clientY;activo=true;
  },{passive:true});
  document.addEventListener("touchmove",e=>{
