@@ -46,9 +46,6 @@ body {
   flex-direction: column;
 }
 
-/* ============================================================
-   CONTENIDO PRINCIPAL
-   ============================================================ */
 main {
   width: 100%;
   max-width: var(--content-max);
@@ -65,9 +62,6 @@ main.con-topbar {
   padding-top: calc(var(--top-h) + 12px);
 }
 
-/* ============================================================
-   TÍTULO GRANDE (patrón Large Title iOS)
-   ============================================================ */
 #ttl-wrap {
   position: relative;
   margin: 0 0 20px 0;
@@ -104,9 +98,6 @@ main.con-topbar {
   transform: translateY(0);
 }
 
-/* ============================================================
-   CONTROLES
-   ============================================================ */
 h2 { margin: 0; }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
@@ -121,17 +112,11 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .cl.on { display: flex; }
 .xc { width: 20px; height: 20px; border-radius: 50%; background: rgba(118,118,128,.4); display: flex; align-items: center; justify-content: center; }
 
-/* ============================================================
-   GRID DE ESTADÍSTICAS
-   ============================================================ */
 .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; margin: 16px 0 24px; }
 .stat { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
 .stat b { display: block; font-size: 28px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.6px; }
 .stat span { color: var(--mu); font-size: 13px; font-weight: 500; }
 
-/* ============================================================
-   FILAS
-   ============================================================ */
 .row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
 .row.off { background: var(--off); opacity: 0.8; }
 .row.pas, .dh.pas { opacity: 0.5; filter: grayscale(0.5); }
@@ -141,16 +126,10 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 .bx { display: flex; gap: 8px; align-items: center; }
 
-/* ============================================================
-   SEGMENTED CONTROL
-   ============================================================ */
 .seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0; border: 0.5px solid var(--bd); width: 100%; }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
-/* ============================================================
-   TOPBAR (Siempre visible)
-   ============================================================ */
 #topbar {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -173,7 +152,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 #topbar .topbar-title.show { opacity: 1; }
 
-/* Botones de la topbar */
 #topbar .tb-btn {
   border: 0; background: transparent; color: var(--ac);
   font: inherit; font-size: 17px; font-weight: 500;
@@ -184,9 +162,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #topbar .tb-btn.show { opacity: 1; pointer-events: auto; }
 #topbar .tb-btn:active { opacity: 0.5; }
 
-/* ============================================================
-   SECCIONES COLAPSABLES
-   ============================================================ */
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
 .sec h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
 .vh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 0 0 12px; color: var(--mu); font-size: 14px; }
@@ -194,9 +169,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .dh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 32px 0 12px; }
 .dh h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
 
-/* ============================================================
-   PANELES COLAPSABLES
-   ============================================================ */
 .pg { display: grid; position: relative; grid-template-rows: 1fr; margin-top: 0; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pg.c { grid-template-rows: 0fr; margin-top: 0; }
 .pgi { overflow: hidden; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -206,9 +178,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .pg.mx::before { animation: shf .6s ease-in-out forwards; }
 @keyframes shf { from { opacity: 1; } to { opacity: 0; } }
 
-/* ============================================================
-   BOTONES CHECK
-   ============================================================ */
 .chk { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ac); padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s ease; position: relative; }
 .chk::after { content: ""; position: absolute; inset: -4px; pointer-events: none; }
 .chk:active { transform: scale(0.85); }
@@ -226,18 +195,12 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .btn-del::after { content: ""; position: absolute; inset: -4px; pointer-events: none; }
 .btn-del:active { background: rgba(255,59,48,0.1); transform: scale(0.9); }
 
-/* ============================================================
-   SUBPANELES DE TEMPORADAS
-   ============================================================ */
 .snh { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .sn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(118,118,128,.1); color: var(--tx); font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; text-align: left; transition: background 0.2s; }
 .sn:active { background: rgba(118,118,128,.2); }
 .sn .snt { flex: 1; font-size: 15px; }
 .sn .snr { color: var(--mu); font-size: 14px; }
 
-/* ============================================================
-   EPISODIOS
-   ============================================================ */
 .er { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 0.5px solid var(--bd); }
 .el .er:first-child { border-top: 0; }
 .er.fut { opacity: 0.5; }
@@ -246,9 +209,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .er .m { color: var(--mu); font-size: 13px; }
 .eth { width: 96px; aspect-ratio: 16/9; height: auto; flex: none; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 
-/* ============================================================
-   ANIMACIONES DE ENTRADA
-   ============================================================ */
 @keyframes up { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: none; } }
 #app.go > * { animation: up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #app.go > *:nth-child(2) { animation-delay: 0.05s; }
@@ -257,9 +217,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #app.go > *:nth-child(5) { animation-delay: 0.2s; }
 #app.go > *:nth-child(6) { animation-delay: 0.25s; }
 
-/* ============================================================
-   LOADER
-   ============================================================ */
 #ld { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 #ld.on { opacity: 1; }
 .hud { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ac); border-radius: 28px; padding: 26px; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -267,9 +224,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .reel { display: block; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ============================================================
-   LOGIN
-   ============================================================ */
 #lg { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; opacity: 0; transition: opacity 0.4s ease; }
 #lg.on { display: flex; opacity: 1; }
 #lg form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
@@ -279,9 +233,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size: 17px; transition: transform 0.2s; }
 #lg button:active { transform: scale(0.97); }
 
-/* ============================================================
-   BARRA INFERIOR BASE
-   ============================================================ */
 #tbar {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -296,7 +247,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   border-radius: 0;
   width: 100%;
-  /* Evita que el fondo de la tbar se estire más allá de su contenido */
   height: auto;
 }
 #tbar button {
@@ -312,25 +262,16 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #tbar button.on svg { animation: tabBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes tabBounce { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(-2px) scale(1); } }
 
-/* ============================================================
-   BOTÓN HOY
-   ============================================================ */
 #hoy { position: fixed; right: 20px; bottom: calc(100px + env(safe-area-inset-bottom,0px)); z-index: 45; padding: 12px 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; border: 0.5px solid var(--bd); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.3s; border-radius: 100px; }
 #hoy.on { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 #hoy:not(.on) { transform: translateY(20px) scale(0.9); }
 #hoy[data-dir=up]::before { content: "↑ "; }
 #hoy[data-dir=down]::before { content: "↓ "; }
 
-/* ============================================================
-   TOAST
-   ============================================================ */
 #ts { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
 #ts.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #ts:not(.on) { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
 
-/* ============================================================
-   CONFIRM DIALOG
-   ============================================================ */
 #cf { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #cf.on { opacity: 1; pointer-events: auto; }
 .cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -345,9 +286,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 
 :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 8px; }
 
-/* ============================================================
-   SKELETON
-   ============================================================ */
 @keyframes skel { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
 .skel { background: linear-gradient(90deg, var(--off) 25%, var(--card) 50%, var(--off) 75%); background-size: 200% 100%; animation: skel 1.2s infinite linear; border-radius: 12px; }
 .sk-row { display: flex; gap: 14px; align-items: center; padding: 12px 16px; margin-bottom: 10px; background: var(--card); border-radius: 18px; }
@@ -356,23 +294,14 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .sk-l1 { height: 14px; width: 60%; }
 .sk-l2 { height: 12px; width: 40%; }
 
-/* ============================================================
-   PULL TO REFRESH
-   ============================================================ */
 #ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translate(-50%, -60px); z-index: 55; width: 36px; height: 36px; border-radius: 50%; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; color: var(--ac); box-shadow: 0 4px 16px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; opacity: 0; pointer-events: none; }
 #ptr.on { opacity: 1; }
 #ptr.loading svg { animation: spin 1s linear infinite; }
 
-/* ============================================================
-   DARK MODE
-   ============================================================ */
 @media(prefers-color-scheme:dark) {
   .stat, .row { box-shadow: none; border: 0.5px solid var(--bd); }
 }
 
-/* ============================================================
-   IPAD / DESKTOP (Ajustes generales)
-   ============================================================ */
 @media (min-width: 640px) {
   :root { --content-max: 780px; }
   main { padding-top: calc(var(--top-h) + 24px); padding-bottom: 40px; }
@@ -385,9 +314,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   .seg { margin: 0 auto; }
 }
 
-/* ============================================================
-   LANDSCAPE (Horizontal) y PC: Barra flotante "Pill"
-   ============================================================ */
 @media (orientation: landscape), (min-width: 1024px) {
   #tbar {
     left: 50%;
@@ -421,7 +347,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   <div id="app"></div>
 </main>
 
-<!-- Login: fuera de <main> -->
 <div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgh">
   <form onsubmit="return false">
     <h1 id="lgh">📺 Mi seguimiento</h1>
@@ -432,7 +357,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   </form>
 </div>
 
-<!-- Loader -->
 <div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
@@ -602,9 +526,11 @@ function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`)
  flip(c)}
 async function togEp(b){
  const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
+ // Optimistic UI
  b.classList.toggle("ok",!on);
  if(b.dataset.lk)b.classList.toggle("lock",on);
  if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+ 
  const sd=b.closest(".pg.sd");
  if(sd){
   const c=CAT["tv:"+op],snh=sd.previousElementSibling,n=+snh.querySelector(".sn").dataset.sn.split(":")[1],eps=(EB[op]||[]).filter(e=>e.temporada==n);
@@ -614,6 +540,7 @@ async function togEp(b){
  }
  const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
  if(r.error){
+  // Rollback
   b.classList.toggle("ok",on);
   if(b.dataset.lk)b.classList.toggle("lock",!on);
   if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);
@@ -627,8 +554,10 @@ async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],ep
  const ok=await confirmar(`${c.titulo} · Temporada ${n}`,des?`¿Quieres desmarcar toda la temporada como vista? Se quitarán ${plural(L.length,"episodio visto","episodios vistos")}.`:`¿Quieres marcar toda la temporada como vista? Se marcarán ${plural(L.length,"episodio","episodios")}${omit?` (${plural(omit,"sin estrenar se omite","sin estrenar se omiten")})`:""}.`,des?"Desmarcar temporada":"Marcar como vista",false);
  if(!ok)return;
  const r=await(des?borrarVistos:marcarEps)(L.map(e=>e.tmdb_id));
- if(r.error){aviso(ERR);await cargar()}
- repintar(c)}
+ if(r.error){aviso(ERR);await cargar();}
+ // Forzar un repintado limpio del panel completo
+ repintar(c);
+}
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
 const hayAnim=el=>!RM.matches&&!!el&&typeof el.animate=="function";
 const fin=a=>a.finished.catch(()=>{});
@@ -848,7 +777,6 @@ document.addEventListener("click",e=>{
  if(t.id=="out")return sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());
  for(const k in H)if(d[k]!==undefined)return H[k](t)});
 
-/* Focus trap del diálogo */
 document.addEventListener("keydown",e=>{
  if(!$("cf").classList.contains("on"))return;
  if(e.key==="Escape"){cerrarCf(false);return}
@@ -869,7 +797,6 @@ document.addEventListener("input",e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
 setInterval(()=>{if(U&&!document.hidden&&!window._busy&&hoyL()!==hoy)draw()},60000);
 
-/* Scroll Title */
 window.addEventListener("scroll",()=>{
  if(_ltRAF)return;
  _ltRAF=requestAnimationFrame(()=>{
@@ -890,21 +817,14 @@ window.addEventListener("scroll",()=>{
  });
 },{passive:true});
 
-/* Fix para el bug de orientación en iOS */
 function fixOrientation(){
-  // Forzar un pequeño reflow para que Safari recalcule safe-area y fixed
   document.body.style.display = 'none';
   void document.body.offsetHeight;
   document.body.style.display = '';
 }
-window.addEventListener("orientationchange", () => {
-  setTimeout(fixOrientation, 100);
-});
+window.addEventListener("orientationchange", () => { setTimeout(fixOrientation, 100); });
 window.addEventListener("resize", () => {
-  // Solo en cambios drásticos de tamaño (orientación)
-  if (Math.abs(window.innerWidth - window.innerHeight) > 50) {
-    setTimeout(fixOrientation, 100);
-  }
+  if (Math.abs(window.innerWidth - window.innerHeight) > 50) setTimeout(fixOrientation, 100);
 });
 
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
@@ -952,7 +872,6 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
 
 async function entrar(session){
  U=session.user.id;UE=session.user.email||"";
- // Reset de estado para evitar datos del usuario anterior
  CAT={};EB={};VIS=new Map();PEN=new Set();_infoCache.clear();
  op=null;TS.clear();q="";eq="";busqToken++;
  $("ld").classList.add("on");
