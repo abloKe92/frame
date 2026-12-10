@@ -144,11 +144,11 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   min-height: var(--top-h);
 }
 #topbar .seg { margin-top: 0; }
+/* FIX #14: quitado margin-top que descuadraba el centrado vertical */
 #topbar .topbar-title {
   font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
   opacity: 0;
   transition: opacity .2s ease;
-  margin-top: 10px;
 }
 #topbar .topbar-title.show { opacity: 1; }
 
@@ -294,6 +294,11 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .sk-l1 { height: 14px; width: 60%; }
 .sk-l2 { height: 12px; width: 40%; }
 
+/* FIX #18: skeleton con brillo intermedio en dark */
+@media(prefers-color-scheme:dark) {
+  .skel { background: linear-gradient(90deg, var(--off) 25%, rgba(255,255,255,.06) 50%, var(--off) 75%); }
+}
+
 #ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translate(-50%, -60px); z-index: 55; width: 36px; height: 36px; border-radius: 50%; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; color: var(--ac); box-shadow: 0 4px 16px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; opacity: 0; pointer-events: none; }
 #ptr.on { opacity: 1; }
 #ptr.loading svg { animation: spin 1s linear infinite; }
@@ -322,7 +327,9 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
     width: auto;
     min-width: 480px;
     max-width: 640px;
-    margin: 0 0 16px;
+    /* FIX #17: margin-bottom no funciona en fixed con bottom:0; usamos bottom */
+    bottom: 16px;
+    margin: 0;
     border-radius: 26px;
     border: 0.5px solid var(--bd);
     padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
@@ -376,7 +383,8 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 <script>
 const IMG="https://image.tmdb.org/t/p/w185";
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// FIX #23: escapar también comillas simples
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const col=t=>`hsl(${[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 46%)`;
 const ini=t=>t.replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const fmt=h=>h>=48?Math.round(h/24*10)/10+" días":Math.round(h)+" h";
@@ -388,7 +396,16 @@ const fechaLarga=f=>{const s=fL(f,{weekday:"long",day:"numeric",month:"long",yea
 const fechaL=f=>fL(f,{day:"numeric",month:"short",year:"numeric"});
 const fechaES=f=>fL(f,{weekday:"short",day:"numeric",month:"short"});
 let hoy=hoyL();
-const futE=e=>!!(e.fecha_emision&&e.fecha_emision>hoy),futP=c=>!!(c.fecha_estreno&&c.fecha_estreno>hoy);
+
+// FIX B: criterios unificados de "se puede marcar"
+// Un episodio se puede marcar si ya está visto (para desmarcar) o si tiene fecha y ya se emitió.
+const emitido=e=>!!e.fecha_emision&&e.fecha_emision<=hoyL();
+const estrenada=c=>!!c.fecha_estreno&&c.fecha_estreno<=hoyL();
+const futE=e=>!!(e.fecha_emision&&e.fecha_emision>hoyL());
+const futP=c=>!!(c.fecha_estreno&&c.fecha_estreno>hoyL());
+const puedeMarcarEp=e=>emitido(e)||VIS.has("episode:"+e.tmdb_id);
+const puedeMarcarPeli=c=>estrenada(c)||VIS.has("movie:"+c.tmdb_id);
+
 const fmtE=(t,e)=>`T${p2(t)} | E${p2(e)}`;
 const tit=e=>{const t=(e.titulo||"").trim();return /^(episodio|episode)\s*\d+$/i.test(t)?"":t};
 const lineasE=e=>[fmtE(e.temporada,e.episodio),tit(e)].filter(Boolean);
@@ -414,14 +431,41 @@ const IC={
   exp:'<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/>',
   per:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
 };
+// FIX B: chk() ahora acepta un mensaje de lock propio (para "sin fecha")
+// FIX #22: data-ok y data-lock son mutuamente excluyentes
 const circ=(ic,attrs,lbl,cls="")=>`<button class="chk${cls?" "+cls:""}" ${attrs} aria-label="${lbl}">${ic}</button>`;
-const chk=(attrs,ok,fecha,tp,lbl,ic=CHECK_ICON)=>circ(ic,attrs+(fecha?` data-lk="${fecha}" data-tp="${tp}"`:"")+(ok?" data-ok":"")+(fecha&&!ok?" data-lock":""));
-const msgLock=(tp,f)=>`${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
-const chkE=e=>{const w=VIS.has("episode:"+e.tmdb_id);return chk(`data-ep="${e.tmdb_id}"`,w,futE(e)?e.fecha_emision:"","episodio","Marcar o desmarcar como visto")};
-const chkP=c=>{const w=VIS.has("movie:"+c.tmdb_id);return chk(`data-pt="${c.tmdb_id}"`,w,futP(c)?c.fecha_estreno:"","película","Marcar o desmarcar como vista")};
+const chk=(attrs,ok,fecha,tp,lbl,ic=CHECK_ICON,lockMsg="")=>{
+  const lock = !ok && (fecha || lockMsg);
+  const dataLk = lockMsg ? ` data-lk="${esc(lockMsg)}"` : (fecha ? ` data-lk="${fecha}"` : "");
+  const attrsFull = attrs + (dataLk?` data-tp="${tp}"`:"") + (ok?" data-ok":"") + (lock?" data-lock":"");
+  return circ(ic, attrsFull, lbl);
+};
+// FIX B: msgLock distingue entre fecha futura, sin fecha y sin fecha de estreno
+const msgLock=(tp,f,msg)=>{
+  if(msg) return msg;
+  return `${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
+};
+const msgSinFecha=(tp)=>tp=="episodio"
+  ?"Este episodio todavía no tiene fecha de emisión. No se puede marcar como visto."
+  :"Esta película todavía no tiene fecha de estreno. No se puede marcar como vista.";
+// FIX B: chkE usa puedeMarcarEp y mensaje específico
+const chkE=e=>{
+  const w=VIS.has("episode:"+e.tmdb_id);
+  const lockMsg = !w && !emitido(e) ? (e.fecha_emision?msgLock("episodio",e.fecha_emision):msgSinFecha("episodio")) : "";
+  const fechaLock = !w && emitido(e) ? "" : (e.fecha_emision||"");
+  return chk(`data-ep="${e.tmdb_id}"`,w,fechaLock,"episodio","Marcar o desmarcar como visto",CHECK_ICON,lockMsg);
+};
+// FIX B: chkP usa puedeMarcarPeli y mensaje específico
+const chkP=c=>{
+  const w=VIS.has("movie:"+c.tmdb_id);
+  const lockMsg = !w && !estrenada(c) ? (c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha("película")) : "";
+  const fechaLock = !w && !estrenada(c) ? (c.fecha_estreno||"") : "";
+  return chk(`data-pt="${c.tmdb_id}"`,w,fechaLock,"película","Marcar o desmarcar como vista",CHECK_ICON,lockMsg);
+};
 const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}" aria-expanded="${ab}" aria-controls="panel-${k}"`,"Ver episodios",ab?"open":"");
 const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH_ICON}</button>`;
-async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
+// FIX #19: paginación con tiebreaker único
+async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);r=r.order("tmdb_id",{ascending:true});const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
 async function cargar(){
  const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,fecha_emision,duracion,still",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])]);
  CAT={};c.forEach(x=>CAT[x.tipo+":"+x.tmdb_id]=x);EB={};e.forEach(x=>(EB[x.serie_id]=EB[x.serie_id]||[]).push(x));
@@ -434,7 +478,7 @@ const pendAdd=(tipo,id)=>U?sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:i
 const vistoEp=e=>VIS.has("episode:"+e.tmdb_id);
 function info(c){
  if(_infoCache.has(c.tmdb_id)) return _infoCache.get(c.tmdb_id);
- const a=EB[c.tmdb_id]||[],em=a.filter(e=>e.fecha_emision&&e.fecha_emision<=hoy),v=a.filter(vistoEp);
+ const a=EB[c.tmdb_id]||[],em=a.filter(e=>e.fecha_emision&&e.fecha_emision<=hoyL()),v=a.filter(vistoEp);
  let ult="";v.forEach(e=>{const d=VIS.get("episode:"+e.tmdb_id)||"";if(d>ult)ult=d});
  const r={a,em,v,ult,rest:em.filter(e=>!vistoEp(e)).length,done:a.length>0&&v.length>=a.length};
  _infoCache.set(c.tmdb_id,r);
@@ -451,13 +495,22 @@ function fila(c,extra,btns,off,cls){
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
 const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
 const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
-function temporadaCheckIcon(c,n,eps){const vistos=eps.filter(vistoEp).length,pend=eps.filter(e=>!vistoEp(e)&&!futE(e)).length,ok=vistos>0&&pend==0,
- f=!ok&&pend==0?eps.map(e=>e.fecha_emision).filter(Boolean).sort()[0]||"":"";
- return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,f,"temporada",`Marcar o desmarcar temporada ${n} completa`,DOUBLE_CHECK_ICON)}
+// FIX B: temporadaCheckIcon usa emitido() y distingue futuros vs sin fecha
+function temporadaCheckIcon(c,n,eps){
+ const vistos=eps.filter(vistoEp).length,
+       pend=eps.filter(e=>!vistoEp(e)&&emitido(e)).length,
+       noEmitidos=eps.filter(e=>!vistoEp(e)&&!emitido(e)).length,
+       ok=vistos>0&&pend==0&&noEmitidos==0;
+ const f=!ok&&pend==0&&noEmitidos>0?eps.filter(e=>!vistoEp(e)&&!emitido(e)).map(e=>e.fecha_emision).filter(Boolean).sort()[0]||"":"";
+ const lockMsg = !ok && noEmitidos>0 && !f ? "Algunos episodios de esta temporada aún no tienen fecha de emisión." : "";
+ return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,f,"temporada",`Marcar o desmarcar temporada ${n} completa`,DOUBLE_CHECK_ICON,lockMsg);
+}
+// FIX #1: class duplicado corregido
+// FIX #7: guardias null en el repintado del contador de temporada
 function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
  const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="snr">${ab?"▲":"▼"}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
- return `<div class="pg" id="panel-${c.tmdb_id}"${cerrado?" class=\"pg c\"":""}><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
+ return `<div class="pg${cerrado?" c":""}" id="panel-${c.tmdb_id}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
  return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);b.querySelector(".snr").textContent=abrir?"▲":"▼";TS[abrir?"add":"delete"](b.dataset.sn)}
@@ -512,20 +565,29 @@ async function quitarTodo(k){
 }
 async function marcarPeli(id){const r=await guardar("movie",id);if(r.error)return false;VIS.set("movie:"+id,new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
 async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return false;VIS.delete("movie:"+id);const p=await pendAdd("movie",id);if(!p.error)PEN.add("movie:"+id);return true}
-async function peliVista(id){if(await marcarPeli(id))draw();else aviso("No se pudo guardar")}
+// FIX B: revalidar fecha antes de marcar
+async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));if(await marcarPeli(id))draw();else aviso("No se pudo guardar")}
 async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se pudo quitar")}
-async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id);b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on)}
+async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id),c=CAT["movie:"+id];if(!on&&c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on)}
 function flip(c){if(tab!="ser")return;const f=info(c);
  if(sub.ser=="pen"&&f.done)aviso("Serie completada: ya solo está en Vistas");
  else if(sub.ser=="vis"&&!f.v.length)aviso("Sin episodios vistos: sale de Vistas");
  else return;
  op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700)}
+// FIX #3/#7: repintar preserva TS y usa guardias null
 function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`);if(!ob)return;const row=ob.closest(".row"),pg=row.nextElementSibling;
- row.querySelector(".m").textContent=metaS(c,info(c));
- if(pg&&pg.classList.contains("pg")){const t=document.createElement("div");t.innerHTML=panel(c,info(c),false);pg.replaceWith(t.firstChild)}
+ const m=row.querySelector(".m");if(m)m.textContent=metaS(c,info(c));
+ if(pg&&pg.classList.contains("pg")){const tsPrev=new Set(TS);const t=document.createElement("div");t.innerHTML=panel(c,info(c),false);const nuevo=t.firstChild;
+  // reabrir temporadas que estaban abiertas
+  nuevo.querySelectorAll(".sn").forEach(sn=>{if(tsPrev.has(sn.dataset.sn)){sn.classList.add("on");const nxt=sn.parentElement.nextElementSibling;if(nxt)nxt.classList.remove("c");const r=sn.querySelector(".snr");if(r)r.textContent="▲"}});
+  pg.replaceWith(nuevo)}
  flip(c)}
+// FIX B: togEp revalida contra CAT y usa hoyL() fresco
 async function togEp(b){
  const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
+ // buscar el episodio en EB para revalidar
+ let ep=null;for(const sid in EB){const f=EB[sid].find(e=>e.tmdb_id==id);if(f){ep=f;break}}
+ if(!on&&ep&&!puedeMarcarEp(ep))return aviso(msgLock("episodio",ep.fecha_emision||"",!ep.fecha_emision?msgSinFecha("episodio"):""));
  // Optimistic UI
  b.classList.toggle("ok",!on);
  if(b.dataset.lk)b.classList.toggle("lock",on);
@@ -534,9 +596,10 @@ async function togEp(b){
  const sd=b.closest(".pg.sd");
  if(sd){
   const c=CAT["tv:"+op],snh=sd.previousElementSibling,n=+snh.querySelector(".sn").dataset.sn.split(":")[1],eps=(EB[op]||[]).filter(e=>e.temporada==n);
-  snh.querySelector(".snc").textContent=eps.filter(vistoEp).length+"/"+eps.length;
-  snh.querySelector("[data-ss]").outerHTML=temporadaCheckIcon(c,n,eps);
-  sd.parentElement.closest(".pg").previousElementSibling.querySelector(".m").textContent=metaS(c,info(c));
+  const snc=snh.querySelector(".snc");if(snc)snc.textContent=eps.filter(vistoEp).length+"/"+eps.length;
+  const ssEl=snh.querySelector("[data-ss]");if(ssEl)ssEl.outerHTML=temporadaCheckIcon(c,n,eps);
+  const head=sd.parentElement.closest(".pg").previousElementSibling;
+  const m=head&&head.querySelector(".m");if(m)m.textContent=metaS(c,info(c));
  }
  const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
  if(r.error){
@@ -549,13 +612,14 @@ async function togEp(b){
  }
  flip(CAT["tv:"+op]);
 }
+// FIX B: temporada() solo marca emitidos; error -> draw(); return
 async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],eps=(EB[s]||[]).filter(e=>e.temporada==+n),des=b.classList.contains("ok"),
- L=des?eps.filter(vistoEp):eps.filter(e=>!vistoEp(e)&&!futE(e)),omit=des?0:eps.filter(e=>!vistoEp(e)&&futE(e)).length;
- const ok=await confirmar(`${c.titulo} · Temporada ${n}`,des?`¿Quieres desmarcar toda la temporada como vista? Se quitarán ${plural(L.length,"episodio visto","episodios vistos")}.`:`¿Quieres marcar toda la temporada como vista? Se marcarán ${plural(L.length,"episodio","episodios")}${omit?` (${plural(omit,"sin estrenar se omite","sin estrenar se omiten")})`:""}.`,des?"Desmarcar temporada":"Marcar como vista",false);
+ L=des?eps.filter(vistoEp):eps.filter(e=>!vistoEp(e)&&emitido(e)),omit=des?0:eps.filter(e=>!vistoEp(e)&&!emitido(e)).length;
+ if(!L.length&&!des)return aviso(MSG_VACIO);
+ const ok=await confirmar(`${c.titulo} · Temporada ${n}`,des?`¿Quieres desmarcar toda la temporada como vista? Se quitarán ${plural(L.length,"episodio visto","episodios vistos")}.`:`¿Quieres marcar toda la temporada como vista? Se marcarán ${plural(L.length,"episodio","episodios")}${omit?` (${plural(omit,"sin emitir se omite","sin emitir se omiten")})`:""}.`,des?"Desmarcar temporada":"Marcar como vista",false);
  if(!ok)return;
  const r=await(des?borrarVistos:marcarEps)(L.map(e=>e.tmdb_id));
- if(r.error){aviso(ERR);await cargar();}
- // Forzar un repintado limpio del panel completo
+ if(r.error){aviso(ERR);await cargar();draw();return}
  repintar(c);
 }
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
@@ -566,9 +630,10 @@ function animateCheckBounce(btn){
  fin(btn.animate([{transform:"scale(1)"},{transform:"scale(0.8)"},{transform:"scale(1.1)"},{transform:"scale(1)"}],{duration:400,easing:"cubic-bezier(0.34, 1.56, 0.64, 1)"}));
 }
 async function animateTextChange(container,newHTML){
- if(!hayAnim(container)){container.innerHTML=newHTML;return}
+ if(!hayAnim(container)||!container.isConnected){container.innerHTML=newHTML;return}
  const out=container.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-6px)"}],{duration:200,easing:"ease-in",fill:"forwards"});
  await fin(out);
+ if(!container.isConnected){container.innerHTML=newHTML;out.cancel();return}
  container.innerHTML=newHTML;
  out.cancel();
  fin(container.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],{duration:300,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)"}));
@@ -596,9 +661,13 @@ async function animateWatchingRowExit(row){
  const resto=vw?vw.querySelectorAll(".row").length:0,pl=vw&&vw.querySelector(".pill");
  if(pl)pl.textContent=plural(resto,"serie","series");
 }
+// FIX A: animar solo .m, no el contenedor entero (no se pierde el título de la serie)
+// FIX B: revalidar que el episodio se puede marcar
 async function sigEp(b){
  if(b.disabled)return;
- const id=+b.dataset.nx,k="episode:"+id,c=CAT["tv:"+b.dataset.sv],row=b.closest(".row"),tx=row.children[1];
+ const id=+b.dataset.nx,k="episode:"+id,c=CAT["tv:"+b.dataset.sv],row=b.closest(".row"),tx=row.querySelector(".m");
+ let ep=null;for(const sid in EB){const f=EB[sid].find(e=>e.tmdb_id==id);if(f){ep=f;break}}
+ if(ep&&!puedeMarcarEp(ep))return aviso(msgLock("episodio",ep.fecha_emision||"",!ep.fecha_emision?msgSinFecha("episodio"):""));
  b.disabled=true;b.classList.add("ok");VIS.set(k,new Date().toISOString());
  animateCheckBounce(b);
  const guarda=guardar("episode",id),n=sigE(info(c));
@@ -666,7 +735,7 @@ function listado(){
   L=st=="pen"?L.sort((a,b)=>porT(a.c,b.c)):L.sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
   h=L.map(x=>serie(x.c,quitar("tv:"+x.c.tmdb_id))).join("")}
  else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);
-  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chk(`data-mv="${c.tmdb_id}"`,VIS.has("movie:"+c.tmdb_id),futP(c)?c.fecha_estreno:"","película","Marcar como vista")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
+  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chkP(c)}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  return `${L.length} resultados${h}`}
@@ -736,17 +805,20 @@ function togSec(t){
  }
  t.querySelector("span").textContent=abrir?"▲":"▼";
 }
+// FIX #8: guardias null en buscar()
 async function buscar(){
  const bq=$("bq");if(!bq)return;
  const t=bq.value.trim();
  const my=++busqToken;
- if(t.length<2){$("br").innerHTML="";return}
- $("br").innerHTML=vacio("Buscando…");
+ if(t.length<2){const br=$("br");if(br)br.innerHTML="";return}
+ const br=$("br");if(!br)return;
+ br.innerHTML=vacio("Buscando…");
  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t}});
  if(my!==busqToken)return;
- if(!$("bq")||$("bq").value.trim()!==t)return;
- if(error||!data){$("br").innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
- $("br").innerHTML=data.resultados.length
+ const bqNow=$("bq");const brNow=$("br");
+ if(!bqNow||!brNow||bqNow.value.trim()!==t)return;
+ if(error||!data){brNow.innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
+ brNow.innerHTML=data.resultados.length
   ?data.resultados.map(r=>{
       const k=r.tipo+":"+r.id,ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
       return fila({titulo:r.titulo,poster:r.poster},`${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}`,`<button class="btn" data-add="${k}" ${ya?"disabled":""}>${ya?"Añadido":"＋ Pendiente"}</button>`);
@@ -759,7 +831,8 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textCon
  const r=await pendAdd(tipo,+id);
  if(r.error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo guardar")}
  await cargar();b.textContent="Añadido";aviso("Añadido a Pendiente")}
-function limpiar(t){const i=$(t.dataset.cl);i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq")$("br").innerHTML="";i.focus()}
+// FIX #9: limpiar() con guardia null
+function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
 const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
 
@@ -788,10 +861,11 @@ document.addEventListener("keydown",e=>{
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
 
+// FIX #10: guardia null en $("lst")
 document.addEventListener("input",e=>{
  const sbEl=e.target.closest(".sb");
  if(sbEl){const cl=sbEl.querySelector(".cl");if(cl)cl.classList.toggle("on",!!e.target.value)}
- if(e.target.id=="q"){q=e.target.value;$("lst").innerHTML=listado()}
+ if(e.target.id=="q"){q=e.target.value;const lst=$("lst");if(lst)lst.innerHTML=listado()}
  if(e.target.id=="bq"){eq=e.target.value;clearTimeout(bt);bt=setTimeout(buscar,450)}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
@@ -801,7 +875,7 @@ window.addEventListener("scroll",()=>{
  if(_ltRAF)return;
  _ltRAF=requestAnimationFrame(()=>{
   _ltRAF=null;
-  const t=$("ttl"),mini=$("ttl-mini"),tbTitle=$("#topbar .topbar-title");
+  const t=$("ttl"),mini=$("ttl-mini"),tbTitle=document.querySelector("#topbar .topbar-title");
   if(!t||!mini)return;
   const colapsado=window.scrollY>40;
   t.classList.toggle("hide",colapsado);
@@ -827,8 +901,8 @@ window.addEventListener("resize", () => {
   if (Math.abs(window.innerWidth - window.innerHeight) > 50) setTimeout(fixOrientation, 100);
 });
 
-["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
-document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// FIX #27: eliminados gesturestart/gesturechange/gestureend y touchmove preventDefault global
+// (rompían el pinch-zoom en Safari normal; en PWA standalone no hacen falta)
 
 (function ptr(){
  if(window.navigator.standalone!==true)return;
@@ -855,7 +929,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
   tirando=false;activo=false;
   if(p<0.9){
    el.style.transform="translate(-50%, -60px)";
-   el.style.opacity=0;
+   el.style.opacity="";
    return;
   }
   el.classList.add("on","loading");
@@ -865,7 +939,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
   finally{
    el.classList.remove("on","loading");
    el.style.transform="translate(-50%, -60px)";
-   el.style.opacity=0;
+   el.style.opacity="";
   }
  });
 })();
