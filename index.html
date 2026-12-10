@@ -19,7 +19,7 @@
   --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #8e8e93; --ac: #007aff;
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
   --glass: rgba(255,255,255,0.75); --blur: blur(20px);
-  --top-h: 112px; /* Altura del menú superior + área segura */
+  --top-h: 112px;
   box-sizing: border-box;
 }
 @media(prefers-color-scheme:dark) {
@@ -77,19 +77,22 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
-/* TOPBAR ARREGLADA (RECTA Y SIN HUECO) */
+/* TOPBAR: 100% arriba sin zona segura */
 #topbar {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 30;
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
   border-bottom: 0.5px solid var(--bd);
   display: none; 
   justify-content: center;
 }
 #topbar.on { display: flex; }
+#topbar .seg {
+  margin-top: calc(env(safe-area-inset-top, 0px) + 12px);
+}
 
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
 .sec h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
@@ -190,14 +193,17 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #ptr.on { opacity: 1; }
 #ptr.loading svg { animation: spin 1s linear infinite; }
 
-/* EN PC, EL MENÚ SE CENTRA Y NO TIENE ESQUINAS REDONDAS */
 @media (min-width: 640px) {
   main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); }
   main.con-topbar { padding-top: calc(var(--top-h) + 24px); }
   
   #topbar {
+    padding-top: 12px;
     padding-left: calc(50vw - 430px + 24px);
     padding-right: calc(50vw - 430px + 24px);
+  }
+  #topbar .seg {
+    margin-top: 0;
   }
   .seg {
     max-width: 780px;
@@ -211,7 +217,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 </style>
 </head>
 <body>
-<!-- NUEVO CONTENEDOR EXTERNO PARA EL MENÚ DE ARRIBA -->
 <div id="topbar"></div>
 
 <main id="main">
