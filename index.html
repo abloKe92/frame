@@ -99,11 +99,7 @@ main.con-topbar {
 }
 
 h2 { margin: 0; }
-html:has(body.fijo) { overflow: hidden; }
-body.fijo { position: fixed; top: 0; left: 0; right: 0; height: var(--vvh, 100dvh); min-height: 0; overflow: hidden; }
-body.fijo main { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
-body.fijo #app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-body.fijo #br { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+body.fijo #br { position: fixed; top: calc(var(--top-h) + 76px); bottom: var(--kb, 0px); left: 0; right: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 max(16px, calc((100% - var(--content-max)) / 2 + 16px)) calc(120px + env(safe-area-inset-bottom, 0px)); }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
 .btn:disabled { opacity: 0.4; }
@@ -882,7 +878,7 @@ document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 
 // Explorar: ajustar al alto visible (teclado / barra del navegador) y bloquear el arrastre fuera de la lista
 const vv=window.visualViewport;
-if(vv){const alto=()=>{document.documentElement.style.setProperty("--vvh",vv.height+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
+if(vv){const alto=()=>{const kb=innerHeight-vv.height;document.documentElement.style.setProperty("--kb",(kb>150?kb:0)+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
 document.addEventListener("touchmove",e=>{
  if(!document.body.classList.contains("fijo"))return;
  const br=e.target.closest("#br");
