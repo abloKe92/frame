@@ -13,72 +13,84 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <title>Mi seguimiento de series y películas</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#e5484d;--bd:#e3e1dc;--bar:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa2;--bd:#2c2c32}}
-:root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--tx:#f0f0f2;--mu:#9a9aa2;--bd:#2c2c32}
-*{box-sizing:border-box}html{color-scheme:light dark;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:860px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 12px}
-.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:999px;cursor:pointer;font:inherit}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-input,select{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 10px;border-radius:8px;font:inherit}
-input{flex:1;min-width:140px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px}
-.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:24px}.stat span{color:var(--mu);font-size:13px}
-.row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.row .t{font-weight:600}.row .m{color:var(--mu);font-size:13px}
-.row a{color:inherit}
-.bars{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:16px}
-.bl{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
-.bl i{display:block;height:12px;background:var(--bar);border-radius:6px;min-width:2px}
-.bl span:first-child{width:130px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pick{background:var(--ac);color:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:16px 0 8px}
-.eps{display:flex;flex-wrap:wrap;gap:4px}.ep{min-width:36px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:6px;cursor:pointer;font:inherit}.ep.on{background:var(--ac);border-color:var(--ac);color:#fff}
-:root{--bg:#f2f2f7;--card:#fff;--tx:#000;--mu:#8e8e93;--ac:#007aff;--bd:rgba(60,60,67,.18);--bar:#007aff}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#8e8e93;--bd:rgba(84,84,88,.5);--ac:#0a84ff;--bar:#0a84ff}}
-:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#fff;--mu:#8e8e93;--bd:rgba(84,84,88,.5);--ac:#0a84ff;--bar:#0a84ff}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+:root{--bg:#f2f2f7;--card:#fff;--tx:#000;--mu:#8e8e93;--ac:#007aff;--bd:rgba(60,60,67,.18);--off:#ececf1;--rd:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#fff;--ac:#0a84ff;--bd:rgba(84,84,88,.5);--off:#111112}}
+*{box-sizing:border-box}
+html{color-scheme:light dark;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;padding-bottom:76px;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 14px}
-.btn{border:0;background:rgba(118,118,128,.16);color:var(--ac);font-weight:600;border-radius:999px;padding:7px 14px}
-.btn:active,.ep:active{opacity:.75}
-input,select{border:0;background:rgba(118,118,128,.14);border-radius:10px;padding:9px 12px}
-h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:var(--mu);margin:24px 16px 6px}
-.stat,.row,.bars{border:0;border-radius:14px}
-.stat b{font-size:28px;font-weight:700}
-.row{padding:13px 16px}
-.row .m{margin-top:2px}
-.bl i{border-radius:4px}
-.pick{border-radius:16px}
-.ep{border:0;background:rgba(118,118,128,.16);border-radius:10px}
-.ep.on{background:var(--ac);color:#fff}
-@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-#app.go>*{animation:up .8s cubic-bezier(.25,.1,.25,1) both}
-#app.go>*:nth-child(2){animation-delay:.06s}#app.go>*:nth-child(3){animation-delay:.12s}#app.go>*:nth-child(4){animation-delay:.18s}#app.go>*:nth-child(5){animation-delay:.24s}#app.go>*:nth-child(6){animation-delay:.3s}#app.go>*:nth-child(n+7){animation-delay:.36s}
-.ex{animation:pop .6s cubic-bezier(.25,.1,.25,1) both;transform-origin:top}
-.btn,.ep{transition:transform .35s ease,opacity .35s ease,background-color .45s ease,color .45s ease}
-.btn:active,.ep:active{transform:scale(.97)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.th{width:54px;height:81px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;object-fit:cover}
+h2{margin:0}
+ 
+.btn{border:0;background:rgba(118,118,128,.16);color:var(--ac);font:inherit;font-weight:600;border-radius:999px;padding:7px 14px;cursor:pointer;transition:transform .35s ease,opacity .35s ease}
+.btn:active{opacity:.75;transform:scale(.97)}
+.btn:disabled{opacity:.5}
+input{font:inherit;font-size:16px;color:var(--tx);background:rgba(118,118,128,.14);border:0;border-radius:10px;padding:9px 12px;flex:1;min-width:140px;-webkit-appearance:none;appearance:none}
+input,input:focus,input:focus-visible{outline:none!important;box-shadow:none!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sb{display:flex;align-items:center;flex:1;min-width:140px;background:rgba(118,118,128,.14);border-radius:10px;padding:0 5px 0 12px}
+.sb input{background:transparent;border-radius:0;padding:9px 0;min-width:0}
+.cl{flex:none;width:32px;height:32px;border:0;background:transparent;padding:0;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--card)}
+.cl.on{display:flex}
+.xc{width:18px;height:18px;border-radius:50%;background:rgba(118,118,128,.6);display:flex;align-items:center;justify-content:center}
+ 
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 16px}
+.stat{background:var(--card);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:28px;font-weight:700}.stat span{color:var(--mu);font-size:13px}
+ 
+.row{position:relative;overflow:hidden;display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:13px 16px;margin-bottom:8px;transition:background-color .5s ease}
+.row.off{background:var(--off)}
+.row.pas,.dh.pas{opacity:.6}
 .row>div:nth-child(2){flex:1;min-width:0}
-.seg{display:flex;gap:2px;background:rgba(118,118,128,.14);padding:2px;border-radius:10px;margin:22px 0 6px}
+.row .t{font-weight:600;overflow-wrap:anywhere}
+.row .m{color:var(--mu);font-size:13px;margin-top:2px}
+.th{width:54px;height:81px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;object-fit:cover}
+.bx{display:flex;gap:6px;align-items:center}
+ 
+.seg{display:flex;gap:2px;background:rgba(118,118,128,.14);padding:2px;border-radius:10px;margin:0 0 12px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:7px;font:inherit;font-size:13px;font-weight:500;color:var(--tx);cursor:pointer;transition:background-color .45s ease,box-shadow .45s ease}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
-.sec{display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin:0 0 6px;cursor:pointer;color:var(--mu)}
-.sec h2{margin:0!important}
-.bl span:first-child{width:150px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
-.bl span:last-child{flex:none;white-space:nowrap}
-.bl span:nth-child(2){flex:1;min-width:0;width:auto;white-space:normal}
-.bl span:last-child{min-width:58px;text-align:right}
-.sw{animation:up .7s cubic-bezier(.25,.1,.25,1) both}
-.tg{background:rgba(118,118,128,.14);color:var(--tx)}
-.tg.on{background:rgba(118,118,128,.34);color:var(--tx)}
-.sec h2{margin:0!important;font-size:22px;font-weight:700;text-transform:none;letter-spacing:-.01em;color:var(--tx)}
+.sk{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 10px}
+.sk .seg{margin:0}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin:22px 0 6px;cursor:pointer;color:var(--mu)}
+.sec h2{font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--tx)}
 .vh{display:flex;align-items:center;gap:10px;padding:0 16px;margin:0 0 10px;color:var(--mu);font-size:13px}
 .pill{background:var(--ac);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;flex:none}
+.dh{display:flex;align-items:center;gap:10px;padding:0 16px;margin:24px 0 8px}
+.dh h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+ 
+.pg{display:grid;position:relative;grid-template-rows:1fr;margin-top:-4px;transition:grid-template-rows .6s cubic-bezier(.22,.9,.3,1),margin-top .6s cubic-bezier(.22,.9,.3,1)}
+.pg.c{grid-template-rows:0fr;margin-top:0}
+.pg.sd,.pg.sd.c,#vw,#iw{margin-top:0}
+.pgi{overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+.pgi>*{flex:none}
+.pg.mv::before,.pg.mx::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,var(--bg),transparent)}
+.pg.mv::before{animation:shf .65s ease-in-out forwards}
+.pg.mx::before{animation:shf .6s ease-in-out forwards}
+@keyframes shf{from{opacity:1}to{opacity:0}}
+ 
+.chk{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ac);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .35s ease}
+.chk .rg{transition:fill .35s ease}.chk path{transition:stroke .35s ease}
+.chk.ok .rg,.chk.on .rg{fill:var(--ac)}
+.chk.ok path,.chk.on path{stroke:#fff}
+.chk:active{opacity:.6}
+.chk.del{color:var(--rd)}
+.chk.lock,.chk.lock:active{opacity:.3}
+.snh{display:flex;align-items:center;gap:6px;margin-top:8px}
+.sn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:rgba(118,118,128,.12);color:var(--tx);font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;transition:opacity .35s ease}
+.sn:active{opacity:.75}
+.sn .snt{flex:1}.sn .snr{color:var(--mu);font-size:12px}
+.er{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:.5px solid var(--bd)}
+.el .er:first-child{border-top:0}
+.er.fut{opacity:.5}
+.er .ec{flex:1;min-width:0}
+.eth{width:88px;height:50px;flex:none;border-radius:6px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.bm{position:absolute;display:block;pointer-events:none;z-index:3}
+ 
+@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#app.go>*{animation:up .8s cubic-bezier(.25,.1,.25,1) both}
+#app.go>*:nth-child(2){animation-delay:.06s}#app.go>*:nth-child(3){animation-delay:.12s}#app.go>*:nth-child(4){animation-delay:.18s}#app.go>*:nth-child(5){animation-delay:.24s}#app.go>*:nth-child(6){animation-delay:.3s}#app.go>*:nth-child(n+7){animation-delay:.36s}
 #app,#sx,#rsx,#ttl{transition:opacity .45s cubic-bezier(.4,0,.2,1)}
 #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:50}
 #ld.on{opacity:1}
@@ -86,75 +98,21 @@ h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;
 #ld.on .hud{transform:none}
 .reel{display:block;animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.pg{display:grid;position:relative;grid-template-rows:1fr;margin-top:-4px;transition:grid-template-rows .6s cubic-bezier(.22,.9,.3,1),margin-top .6s cubic-bezier(.22,.9,.3,1)}
-.pg.c{grid-template-rows:0fr;margin-top:0}
-.pgi{overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
-.pgi>*{flex:none}
-@keyframes shf{from{opacity:1}to{opacity:0}}
-.pg.mv::before,.pg.mx::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,var(--bg),transparent)}
-.pg.mv::before{animation:shf .65s ease-in-out forwards}
-.pg.mx::before{animation:shf .6s ease-in-out forwards}
-
-
-#vw,#iw{margin-top:0}
-:root{--off:#ececf1}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--off:#111112}}
-:root[data-theme="dark"]{--off:#111112}
-.row{transition:background-color .5s ease}
-.row.off{background:var(--off)}
-input,select{font-size:16px}
-.row .t{overflow-wrap:anywhere}
-@media(hover:hover){.btn:hover,.seg button:hover,.ep:hover{opacity:.8}.sec:hover{color:var(--tx)}}
-@media(pointer:coarse){.btn,.ep,.seg button{min-height:42px}.ep{min-width:42px}}
-main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-@media(max-width:520px){h1{font-size:28px}.grid{grid-template-columns:repeat(2,1fr)}.row{padding:11px 12px;flex-wrap:wrap}.th{width:46px;height:69px}.row>div:nth-child(2){flex:1 1 calc(100% - 64px)}.row:not([style])>:last-child:not(:nth-child(2)){margin-left:56px}.tools input{flex:1 1 100%}.sec h2{font-size:20px}.vh{flex-wrap:wrap}}
-@media(min-width:640px){main{max-width:780px;padding:24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px))}}
-@media(min-width:1024px){main{max-width:1000px;padding-top:32px}body{font-size:16px}h1{font-size:40px}.grid{grid-template-columns:repeat(4,1fr)}}
-.row a{text-decoration:none}
-#app>.sec:first-child{margin-top:20px}
-html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+ 
 #lg{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:var(--bg);padding:24px}
 #lg form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
-#lg h1{text-align:center}#lge{color:#ff453a;font-size:13px;min-height:18px;text-align:center}
+#lg h1{text-align:center}#lge{color:var(--rd);font-size:13px;min-height:18px;text-align:center}
 #lg input{width:100%}#lg button{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600}
-.ep.fut{opacity:.45}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#cw{margin-top:0}
-.btn:disabled{opacity:.5}
-#ts{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--card);color:var(--tx);padding:10px 16px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:70;font-size:14px}
-#ts.on{opacity:1;transform:translate(-50%,0)}
-body{padding-bottom:76px}
 #tbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--bd)}
 #tbar button{flex:1;max-width:140px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--mu);font:inherit;font-size:10px;font-weight:500;padding:4px 0;cursor:pointer;transition:color .35s ease,opacity .35s ease}
 #tbar button.on{color:var(--ac)}
 #tbar button:active{opacity:.7}
-.row.cr{flex-wrap:nowrap}
-.row.cr>div:nth-child(2){flex:1 1 0!important}
-.row.cr>:last-child{margin-left:0!important}
-.chk{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ac);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .35s ease}
-.chk circle{transition:fill .35s ease}
-.chk path{transition:stroke .35s ease}
-.chk.ok circle{fill:var(--ac)}
-.chk.ok path{stroke:#fff}
-.chk:active{opacity:.6}
-.chk.del{color:#ff453a}
-.sn{display:flex;align-items:center;gap:8px;width:100%;border:0;background:rgba(118,118,128,.12);color:var(--tx);font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;margin:8px 0 0;cursor:pointer;text-align:left;transition:opacity .35s ease}
-.sn:active{opacity:.75}
-.sn .snt{flex:1}.sn .snr{color:var(--mu);font-size:12px}
-.pg.sd,.pg.sd.c{margin-top:0}
-.er{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:.5px solid var(--bd)}
-.el .er:first-child{border-top:0}
-.er.fut{opacity:.5}
-.er .ec{flex:1;min-width:0}
-.eth{width:88px;height:50px;flex:none;border-radius:6px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
-.sk{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 10px}
-.sk .seg{margin:0!important}
-.dh{display:flex;align-items:center;gap:10px;padding:0 16px;margin:24px 0 8px}
-.dh h2{margin:0!important;font-size:19px;font-weight:700;text-transform:none;letter-spacing:-.01em;color:var(--tx)}
 #hoy{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;padding:10px 16px;background:var(--ac);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
 #hoy.on{opacity:1;pointer-events:auto;transform:none}
 #hoy[data-dir=up]::before{content:"↑ "}
 #hoy[data-dir=down]::before{content:"↓ "}
+#ts{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);width:max-content;max-width:calc(100vw - 32px);text-align:center;background:var(--card);color:var(--tx);padding:10px 16px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:70;font-size:14px}
+#ts.on{opacity:1;transform:translate(-50%,0)}
 #cf{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .35s ease}
 #cf.on{opacity:1;pointer-events:auto}
 .cfb{width:100%;max-width:300px;background:var(--card);border-radius:16px;overflow:hidden;text-align:center;box-shadow:0 12px 44px rgba(0,0,0,.3);transform:scale(.94);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -163,20 +121,18 @@ body{padding-bottom:76px}
 #cft b{font-size:17px}#cft span{color:var(--mu);font-size:14px}
 .cfa{display:flex;flex-direction:column}
 .cfa button{border:0;border-top:.5px solid var(--bd);background:transparent;font:inherit;font-size:16px;padding:13px 8px;cursor:pointer;color:var(--ac)}
-.cfa button+button{color:#ff453a;font-weight:600}
+.cfa button+button{color:var(--rd);font-weight:600}
+.cfa button.neu{color:var(--ac)}
 .cfa button:active{opacity:.6}
-.sb{display:flex;align-items:center;flex:1;min-width:140px;background:rgba(118,118,128,.14);border-radius:10px;padding:0 5px 0 12px}
-.sb input{flex:1;min-width:0;width:auto;background:transparent;border:0;border-radius:0;padding:9px 0;margin:0;-webkit-appearance:none;appearance:none;outline:none;box-shadow:none}
-.cl{flex:none;width:32px;height:32px;border:0;background:transparent;padding:0;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--card)}
-.cl.on{display:flex}
-.xc{width:18px;height:18px;border-radius:50%;background:rgba(118,118,128,.6);display:flex;align-items:center;justify-content:center}
-@media(max-width:520px){.sb{flex:1 1 100%}}
-html{-webkit-tap-highlight-color:transparent}
-input,input:focus,input:focus-visible{outline:none!important;box-shadow:none!important}
-.chk:disabled{opacity:.3;cursor:default}
-.bm{position:fixed;display:block;pointer-events:none;z-index:60}
+ 
+@media(hover:hover){.btn:hover,.seg button:hover{opacity:.8}.sec:hover{color:var(--tx)}}
+@media(pointer:coarse){.btn,.seg button{min-height:42px}}
+@media(max-width:520px){h1{font-size:28px}.grid{grid-template-columns:repeat(2,1fr)}.row{padding:11px 12px}.th{width:46px;height:69px}.sec h2{font-size:20px}.vh{flex-wrap:wrap}.sb{flex:1 1 100%}}
+@media(min-width:640px){main{max-width:780px;padding:24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px))}}
+@media(min-width:1024px){main{max-width:1000px;padding-top:32px}body{font-size:16px}h1{font-size:40px}.grid{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<div class="hd"><h1 id="ttl">Resumen</h1></div>
+<h1 id="ttl">Resumen</h1>
 <div id="app"></div>
 <div id="lg"><form onsubmit="return false"><h1>📺 Mi seguimiento</h1><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="lge"></div><button id="lgb">Entrar</button></form></div>
 <div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
@@ -192,23 +148,51 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const col=t=>`hsl(${[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 46%)`;
 const ini=t=>t.replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const fmt=h=>h>=48?Math.round(h/24*10)/10+" días":Math.round(h)+" h";
+const plural=(n,s,p)=>n+" "+(n==1?s:p);
+ 
+// ---- fechas (siempre en hora local) ----
 const p2=n=>String(n).padStart(2,"0"),dstr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,hoyL=()=>dstr(new Date());
 const addD=(f,n)=>{const d=new Date(f+"T00:00:00");d.setDate(d.getDate()+n);return dstr(d)};
+const fL=(f,o)=>new Date(f+"T00:00:00").toLocaleDateString("es-ES",o);
+const fechaLarga=f=>{const s=fL(f,{weekday:"long",day:"numeric",month:"long",year:"numeric"});return s[0].toUpperCase()+s.slice(1)};
+const fechaL=f=>fL(f,{day:"numeric",month:"short",year:"numeric"});
+const fechaES=f=>fL(f,{weekday:"short",day:"numeric",month:"short"});
 let hoy=hoyL();
 const futE=e=>!!(e.fecha_emision&&e.fecha_emision>hoy),futP=c=>!!(c.fecha_estreno&&c.fecha_estreno>hoy);
+ 
+// ---- formato de episodios: T01 | E02 ----
 const fmtE=(t,e)=>`T${p2(t)} | E${p2(e)}`;
 const tit=e=>{const t=(e.titulo||"").trim();return /^(episodio|episode)\s*\d+$/i.test(t)?"":t};
 const lineasE=e=>[fmtE(e.temporada,e.episodio),tit(e)].filter(Boolean);
-const fechaLarga=f=>{const s=new Date(f+"T00:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return s.charAt(0).toUpperCase()+s.slice(1)};
-const fechaL=f=>new Date(f+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
-const fechaES=f=>new Date(f+"T00:00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});
+ 
+// ---- estado ----
 const sb=window.supabase.createClient(window.SB.url,window.SB.key);
-let U=null,CAT={},EB={},VIS=new Map(),PEN=new Set(),RES={};
-let tab="res",sub={ser:"pen",pel:"pen"},q="",op=null,TS=new Set(),rs="ser",eq="",UE="",ST={vw:true,cw:false,iw:true},tb=null;
+let U=null,UE="",CAT={},EB={},VIS=new Map(),PEN=new Set();
+let tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",op=null,TS=new Set(),rs="ser",ST={vw:true,iw:true},tb=null,bt=null;
 const TABS=[["res","Resumen"],["ser","Series"],["pel","Películas"],["exp","Explorar"],["per","Perfil"]];
+const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]];
+const ERR="No se pudo guardar. Revisa tu conexión.",MSG_VACIO="No hay nada más para ver ahora mismo.";
+ 
+// ---- iconos ----
+const svg=(n,b,sw=1.7)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const RG='<circle class="rg" cx="12" cy="12" r="10"/>';
+const CHK=svg(32,RG+'<path d="m7.8 12.4 3 3 5.4-6"/>');
+const TRASH=svg(32,RG+'<path d="M8.5 9h7M10.5 9V8h3v1M9.6 9l.5 6c0 .5.4.8.8.8h2.2c.4 0 .8-.3.8-.8l.5-6"/>');
+const LISTA=svg(32,RG+'<path d="M7.2 8.4l1 1 1.8-2M7.2 12l1 1 1.8-2M7.2 15.6l1 1 1.8-2M11.8 8.4h4.6M11.8 12h4.6M11.8 15.6h4.6"/>');
+const OJO=svg(32,RG+'<path d="M6.5 12c1.4-2.6 3.4-3.9 5.5-3.9s4.1 1.3 5.5 3.9c-1.4 2.6-3.4 3.9-5.5 3.9S7.9 14.6 6.5 12z"/><path d="M12 12h.01" stroke-width="3"/>');
+const XS='<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
 const IC={res:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',ser:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/>',pel:'<rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',exp:'<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/>',per:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'};
-const ico=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-
+ 
+// ---- botones circulares (check, papelera, lista, ojo) ----
+const circ=(ic,attrs,lbl,cls="")=>`<button class="chk${cls?" "+cls:""}" ${attrs} aria-label="${lbl}">${ic}</button>`;
+// Check con bloqueo: si aún no se ha estrenado (fecha futura) y no está marcado, queda atenuado y al pulsarlo explica el motivo
+const chk=(attrs,ok,fecha,tp,lbl,ic=CHK)=>circ(ic,attrs+(fecha?` data-lk="${fecha}" data-tp="${tp}"`:""),lbl,(ok?"ok ":"")+(fecha&&!ok?"lock":""));
+const msgLock=(tp,f)=>`${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
+const chkE=e=>{const w=VIS.has("episode:"+e.tmdb_id);return chk(`data-ep="${e.tmdb_id}"`,w,futE(e)?e.fecha_emision:"","episodio","Marcar o desmarcar como visto")};
+const chkP=c=>{const w=VIS.has("movie:"+c.tmdb_id);return chk(`data-pt="${c.tmdb_id}"`,w,futP(c)?c.fecha_estreno:"","película","Marcar o desmarcar como vista")};
+const quitar=k=>circ(TRASH,`data-qp="${k}"`,"Eliminar de mi seguimiento","del");
+ 
+// ---- datos ----
 async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
 async function cargar(){
  const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,fecha_emision,duracion,still",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])]);
@@ -216,59 +200,153 @@ async function cargar(){
  Object.values(EB).forEach(a=>a.sort((x,y)=>x.temporada-y.temporada||x.episodio-y.episodio));
  VIS=new Map(v.map(x=>[x.tipo+":"+x.tmdb_id,x.visto_en]));PEN=new Set(p.map(x=>x.tipo+":"+x.tmdb_id));
 }
-function info(c){const a=EB[c.tmdb_id]||[],em=a.filter(e=>e.fecha_emision&&e.fecha_emision<=hoy),v=a.filter(e=>VIS.has("episode:"+e.tmdb_id));
+const guardar=(tipo,id)=>sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"});
+const pendAdd=(tipo,id)=>sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"});
+const vistoEp=e=>VIS.has("episode:"+e.tmdb_id);
+function info(c){const a=EB[c.tmdb_id]||[],em=a.filter(e=>e.fecha_emision&&e.fecha_emision<=hoy),v=a.filter(vistoEp);
  let ult="";v.forEach(e=>{const d=VIS.get("episode:"+e.tmdb_id)||"";if(d>ult)ult=d});
- return{a,em,v,ult,rest:em.filter(e=>!VIS.has("episode:"+e.tmdb_id)).length,done:a.length>0&&v.length>=a.length}}
+ return{a,em,v,ult,rest:em.filter(e=>!vistoEp(e)).length,done:a.length>0&&v.length>=a.length}}
 const series=()=>Object.values(CAT).filter(c=>c.tipo=="tv"),pelis=()=>Object.values(CAT).filter(c=>c.tipo=="movie");
 const metaS=(c,i)=>`${c.anio||""} · ${i.v.length}/${i.a.length} episodios`;
 const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
-
+ 
+// ---- filas y panel de series ----
 function fila(c,extra,btns,off,cls){const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
  return `<div class="row${off?" off":""}${cls?" "+cls:""}">${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${Array.isArray(extra)?extra.map(esc).join("<br>"):esc(extra)}</div></div>${btns||""}</div>`}
-const IMGE="https://image.tmdb.org/t/p/w185";
-const eth=(e,c)=>{const u=e.still?IMGE+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
-const chkE=e=>`<button class="chk${VIS.has("episode:"+e.tmdb_id)?" ok":""}" data-ep="${e.tmdb_id}" ${!VIS.has("episode:"+e.tmdb_id)&&futE(e)?"disabled":""} aria-label="Marcar o desmarcar como visto">${CHK}</button>`;
-const erow=(e,c)=>{const fut=e.fecha_emision&&e.fecha_emision>hoy,L=lineasE(e);return `<div class="er${fut?" fut":""}">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
-function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
- const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const k=c.tmdb_id+":"+n,ab=TS.has(k),v=g[n].filter(e=>VIS.has("episode:"+e.tmdb_id)).length;
-  return `<button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${v}/${g[n].length}</span><span class="snr">${ab?"▲":"▼"}</span></button><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${g[n].map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
- return `<div class="pg${cerrado?" c":""}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
-function togSn(b){const k=b.dataset.sn,pg=b.nextElementSibling,cerrada=pg.classList.toggle("c");if(cerrada)TS.delete(k);else TS.add(k);b.classList.toggle("on",!cerrada);b.querySelector(".snr").textContent=cerrada?"▼":"▲"}
-function serie(c,extra,mas){const i=info(c),ab=op===c.tmdb_id;
- return fila(c,extra||metaS(c,i),`<div style="display:flex;gap:6px;align-items:center"><button class="btn tg${ab?" on":""}" data-op="${c.tmdb_id}">${ab?"▲":"▼"} Episodios</button>${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
-const TRASH='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 9h7M10.5 9V8h3v1M9.6 9l.5 6c0 .5.4.8.8.8h2.2c.4 0 .8-.3.8-.8l.5-6"/></svg>';
-const quitar=k=>`<button class="chk del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH}</button>`;
+const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
+const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
+// Ojo de temporada: marcado = no queda nada por marcar; bloqueado = toda la temporada sin estrenar
+function ojo(c,n,eps){const vistos=eps.filter(vistoEp).length,pend=eps.filter(e=>!vistoEp(e)&&!futE(e)).length,ok=vistos>0&&pend==0,
+ f=!ok&&pend==0?eps.map(e=>e.fecha_emision).filter(Boolean).sort()[0]||"":"";
+ return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,f,"temporada","Marcar o desmarcar temporada completa",OJO)}
+function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
+ const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
+  return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="snr">${ab?"▲":"▼"}</span></button>${ojo(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
+ return `<div class="pg${cerrado?" c":""}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
+function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
+ return fila(c,metaS(c,i),`<div class="bx">${circ(LISTA,`data-op="${c.tmdb_id}"`,"Ver episodios",ab?"on":"")}${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
+// Solo una temporada abierta a la vez dentro de cada serie
+function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);b.querySelector(".snr").textContent=abrir?"▲":"▼";TS[abrir?"add":"delete"](b.dataset.sn)}
+function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
+function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t)t.classList.remove("on");pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
+function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElementSibling,c=CAT["tv:"+k];
+ if(op===k){op=null;if(nx&&nx.classList.contains("pg"))shut(nx);return}
+ const prev=document.querySelector(".pg:not(#vw):not(#iw):not(.sd):not(.c)");if(prev)shut(prev);
+ if(nx&&nx.classList.contains("pg"))nx.remove();
+ op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("on");
+ void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
+ 
+// ---- confirmación ----
 let cfR=null;
-function confirmar(titulo,msg){return new Promise(res=>{cfR=res;$("cft").innerHTML=(titulo?`<b>${esc(titulo)}</b>`:"")+`<span>${esc(msg)}</span>`;$("cf").classList.add("on");$("cfn").focus()})}
+function confirmar(titulo,msg,ok="Confirmar eliminación",peligro=true){return new Promise(res=>{cfR=res;$("cft").innerHTML=(titulo?`<b>${esc(titulo)}</b>`:"")+`<span>${esc(msg)}</span>`;$("cfy").textContent=ok;$("cfy").classList.toggle("neu",!peligro);$("cf").classList.add("on");$("cfn").focus()})}
 function cerrarCf(v){$("cf").classList.remove("on");const r=cfR;cfR=null;if(r)r(v)}
 async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:");let extra="";
  if(tv){const n=c?info(c).v.length:0;if(n)extra=n==1?" Se borrará también tu episodio visto.":` Se borrarán también tus ${n} episodios vistos.`}
  else if(VIS.has(k))extra=" Se quitará también de tus películas vistas.";
- const ok=await confirmar(c?c.titulo:"","¿Estás seguro de que deseas eliminar "+(tv?"esta serie":"esta película")+" de tu seguimiento?"+extra);if(ok)quitarTodo(k)}
-
-function proximos(tipo,dias=90){const lim=addD(hoy,dias),o=[];
- if(tipo!="movie")series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.filter(e=>e.fecha_emision&&e.fecha_emision>hoy&&e.fecha_emision<=lim).forEach(e=>o.push({f:e.fecha_emision,c,t:lineasE(e).join(" · ")}))});
- if(tipo!="tv")pelis().forEach(c=>{if(PEN.has("movie:"+c.tmdb_id)&&c.fecha_estreno&&c.fecha_estreno>hoy&&c.fecha_estreno<=lim)o.push({f:c.fecha_estreno,c,t:"Estreno de la película"})});
- return o.sort((a,b)=>a.f.localeCompare(b.f)).slice(0,tipo?400:40)}
-const grid=a=>`<div class="grid" style="margin-top:12px">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+ if(await confirmar(c?c.titulo:"","¿Estás seguro de que deseas eliminar "+(tv?"esta serie":"esta película")+" de tu seguimiento?"+extra))quitarTodo(k)}
+ 
+// ---- escrituras ----
+async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.slice(i,i+100),r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",L);if(r.error)return r;L.forEach(n=>VIS.delete("episode:"+n))}return{}}
+async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
+async function quitarTodo(k){const[t,x]=k.split(":"),id=+x;let r;
+ if(t=="tv"){r=await borrarVistos((EB[id]||[]).filter(vistoEp).map(e=>e.tmdb_id));if(r.error){await cargar();draw();return aviso("No se pudo quitar del todo")}}
+ else{r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return aviso("No se pudo quitar");VIS.delete(k)}
+ r=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",id);if(r.error){await cargar();draw();return aviso("No se pudo quitar del todo")}
+ PEN.delete(k);if(op===id)op=null;draw()}
+async function marcarPeli(id){const r=await guardar("movie",id);if(r.error)return false;VIS.set("movie:"+id,new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
+async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return false;VIS.delete("movie:"+id);const p=await pendAdd("movie",id);if(!p.error)PEN.add("movie:"+id);return true}
+async function peliVista(id){if(await marcarPeli(id))draw();else aviso("No se pudo guardar")}
+async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se pudo quitar")}
+async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id);b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on)}
+ 
+// Si cambia lo que muestra la lista actual (serie completada / sin nada visto), se refresca tras un momento
+function flip(c){if(tab!="ser")return;const f=info(c);
+ if(sub.ser=="pen"&&f.done)aviso("Serie completada: ya solo está en Vistas");
+ else if(sub.ser=="vis"&&!f.v.length)aviso("Sin episodios vistos: sale de Vistas");
+ else return;
+ op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700)}
+function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`);if(!ob)return;const row=ob.closest(".row"),pg=row.nextElementSibling;
+ row.querySelector(".m").textContent=metaS(c,info(c));
+ if(pg&&pg.classList.contains("pg")){const t=document.createElement("div");t.innerHTML=panel(c,info(c),false);pg.replaceWith(t.firstChild)}
+ flip(c)}
+async function togEp(b){const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
+ b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on);if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+ const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
+ if(r.error){b.classList.toggle("ok",on);if(b.dataset.lk)b.classList.toggle("lock",!on);if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);aviso(ERR);return}
+ const sd=b.closest(".pg.sd");if(!sd)return;
+ const c=CAT["tv:"+op],snh=sd.previousElementSibling,n=+snh.querySelector(".sn").dataset.sn.split(":")[1],eps=(EB[op]||[]).filter(e=>e.temporada==n);
+ snh.querySelector(".snc").textContent=eps.filter(vistoEp).length+"/"+eps.length;
+ snh.querySelector("[data-ss]").outerHTML=ojo(c,n,eps);
+ sd.parentElement.closest(".pg").previousElementSibling.querySelector(".m").textContent=metaS(c,info(c));
+ flip(c)}
+// Marcar / desmarcar una temporada entera (con confirmación)
+async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],eps=(EB[s]||[]).filter(e=>e.temporada==+n),des=b.classList.contains("ok"),
+ L=des?eps.filter(vistoEp):eps.filter(e=>!vistoEp(e)&&!futE(e)),omit=des?0:eps.filter(e=>!vistoEp(e)&&futE(e)).length;
+ const ok=await confirmar(`${c.titulo} · Temporada ${n}`,des?`¿Quieres desmarcar toda la temporada como vista? Se quitarán ${plural(L.length,"episodio visto","episodios vistos")}.`:`¿Quieres marcar toda la temporada como vista? Se marcarán ${plural(L.length,"episodio","episodios")}${omit?` (${plural(omit,"sin estrenar se omite","sin estrenar se omiten")})`:""}.`,des?"Desmarcar temporada":"Marcar como vista",false);
+ if(!ok)return;
+ const r=await(des?borrarVistos:marcarEps)(L.map(e=>e.tmdb_id));
+ if(r.error){aviso(ERR);await cargar()}
+ repintar(c)}
+ 
+// ---- resumen: viendo ahora ----
+const sigE=i=>i.em.find(e=>!vistoEp(e));
+const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHK,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"))};
+const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
+const hayAnim=el=>!RM.matches&&!!el&&typeof el.animate=="function";
+const fin=a=>a.finished.catch(()=>{});
+const KO=[{transform:"scale(1)",opacity:1,filter:"blur(0px)"},{transform:"scale(1.18)",opacity:0,filter:"blur(8px)"}];
+const KI=[{transform:"scale(.82)",opacity:0,filter:"blur(8px)"},{transform:"scale(1)",opacity:1,filter:"blur(0px)"}];
+const KX=[{transform:"scale(1)",opacity:1,filter:"blur(0px)"},{transform:"scale(1.12)",opacity:0,filter:"blur(8px)"}];
+// Explosión dentro de la fila (la fila recorta lo que se sale)
+function boom(b){const row=b.closest(".row");if(!hayAnim(b)||!row)return;const R=row.getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left+r.width/2-R.left,cy=r.top+r.height/2-R.top;
+ const mk=css=>{const i=document.createElement("i");i.className="bm";i.style.cssText=css;row.appendChild(i);return i};
+ const ring=mk(`left:${cx}px;top:${cy}px;width:36px;height:36px;margin:-18px 0 0 -18px;border:2px solid var(--ac);border-radius:50%`);
+ fin(ring.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(3.2)",opacity:0}],{duration:620,easing:"cubic-bezier(.1,.7,.3,1)"})).then(()=>ring.remove());
+ for(let k=0;k<16;k++){const an=Math.PI*2*k/16+Math.random()*.4,d=34+Math.random()*54,z=4+Math.random()*4,p=mk(`left:${cx}px;top:${cy}px;width:${z}px;height:${z}px;margin:${-z/2}px 0 0 ${-z/2}px;border-radius:50%;background:var(--ac)`);
+  fin(p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(an)*d}px,${Math.sin(an)*d}px) scale(.2)`,opacity:0}],{duration:520+Math.random()*260,easing:"cubic-bezier(.1,.7,.3,1)"})).then(()=>p.remove())}}
+async function salir(row){const vw=$("vw"),g=vw&&vw.querySelector(".pgi");
+ if(g&&vw.querySelectorAll(".row").length==1){ // última de la lista: la fila y la cabecera se desvanecen y la caja se ajusta sin saltos
+  const h0=g.offsetHeight,vh=vw.querySelector(".vh");
+  if(hayAnim(row))await Promise.all([row.animate(KX,{duration:320,easing:"ease-in",fill:"forwards"}),vh&&vh.animate([{opacity:1},{opacity:0}],{duration:320,easing:"ease-in",fill:"forwards"})].filter(Boolean).map(fin));
+  g.innerHTML=vacio(MSG_VACIO);
+  if(hayAnim(g)){const h1=g.offsetHeight;g.style.justifyContent="flex-start";
+   g.firstChild.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:480,delay:160,easing:"ease-out",fill:"backwards"});
+   await fin(g.animate([{height:h0+"px"},{height:h1+"px"}],{duration:460,easing:"cubic-bezier(.22,.9,.3,1)"}));g.style.justifyContent=""}
+  return}
+ if(hayAnim(row)){
+  await fin(row.animate(KX,{duration:320,easing:"ease-in",fill:"forwards"}));
+  const cs=getComputedStyle(row),h=row.offsetHeight;
+  await fin(row.animate([{height:h+"px",marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:380,easing:"cubic-bezier(.22,.9,.3,1)",fill:"forwards"}))}
+ row.remove();
+ const resto=vw?vw.querySelectorAll(".row").length:0,pl=vw&&vw.querySelector(".pill");if(pl)pl.textContent=plural(resto,"serie","series")}
+async function sigEp(b){if(b.disabled)return;const id=+b.dataset.nx,k="episode:"+id,c=CAT["tv:"+b.dataset.sv],row=b.closest(".row"),tx=row.children[1];
+ b.disabled=true;b.classList.add("ok");VIS.set(k,new Date().toISOString());
+ const guarda=guardar("episode",id),n=sigE(info(c));
+ boom(b);
+ if(n){
+  const out=hayAnim(tx)?tx.animate(KO,{duration:260,easing:"ease-in",fill:"forwards"}):null;if(out)await fin(out);
+  tx.querySelector(".m").innerHTML=lineasE(n).map(esc).join("<br>");b.dataset.nx=n.tmdb_id;b.classList.remove("ok");
+  if(out){const inn=tx.animate(KI,{duration:440,easing:"cubic-bezier(.2,.9,.3,1.15)"});out.cancel();await fin(inn)}
+  b.disabled=false}
+ else await salir(row);
+ const r=await guarda;if(r.error){VIS.delete(k);aviso(ERR);draw()}}
+ 
+// ---- estadísticas y agenda ----
+const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
 function stats(){
  if(rs=="ser"){const S=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length),eps=S.reduce((a,x)=>a+x.i.v.length,0),ts=S.reduce((a,x)=>a+new Set(x.i.v.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.i.v.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
   return grid([[S.length,"series"],[ts,"temporadas"],[eps,"episodios"],[fmt(h),"tiempo viendo series"]])}
  const M=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)),h=M.reduce((a,c)=>a+(c.duracion||0),0)/60;
  return grid([[M.length,"películas"],[fmt(h),"tiempo viendo películas"],[M.length?Math.round(h*60/M.length)+" min":"—","duración media"],[pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)).length,"pendientes"]])}
-const dhead=f=>{const h=f==hoy;return `<div class="dh"${h?' id="hoyh"':""}><h2>${esc(fechaLarga(f))}</h2>${h?'<b class="pill">Hoy</b>':""}</div>`};
-function agenda(){const a=addD(hoy,-90),z=addD(hoy,90),g={};
- series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.forEach(e=>{const f=e.fecha_emision;if(f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c,e})})});
+const dhead=f=>{const h=f==hoy;return `<div class="dh${f<hoy?" pas":""}"${h?' id="hoyh"':""}><h2>${esc(fechaLarga(f))}</h2>${h?'<b class="pill">Hoy</b>':""}</div>`};
+// Agenda ±90 días con las series / películas de tu seguimiento; lo pasado se ve atenuado pero se puede marcar
+function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
+ if(pel)pelis().forEach(c=>{const f=c.fecha_estreno;if((PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id))&&f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c})});
+ else series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.forEach(e=>{const f=e.fecha_emision;if(f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c,e})})});
  if(!g[hoy])g[hoy]=[];
- return Object.keys(g).sort().map(f=>{const L=g[f].sort((x,y)=>porT(x.c,y.c)||x.e.temporada-y.e.temporada||x.e.episodio-y.e.episodio);
-  return dhead(f)+(L.length?L.map(({c,e})=>fila(c,lineasE(e),f<=hoy?chkE(e):"",false,"cr")).join(""):vacio("Sin estrenos hoy"))}).join("")}
-const chkP=c=>`<button class="chk${VIS.has("movie:"+c.tmdb_id)?" ok":""}" data-pt="${c.tmdb_id}" ${!VIS.has("movie:"+c.tmdb_id)&&futP(c)?"disabled":""} aria-label="Marcar o desmarcar como vista">${CHK}</button>`;
-function agendaPel(){const a=addD(hoy,-90),z=addD(hoy,90),g={};
- pelis().forEach(c=>{if(!(PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id)))return;const f=c.fecha_estreno;if(f&&f>=a&&f<=z)(g[f]=g[f]||[]).push(c)});
- if(!g[hoy])g[hoy]=[];
- return Object.keys(g).sort().map(f=>{const L=g[f].sort(porT);
-  return dhead(f)+(L.length?L.map(c=>fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,"cr")).join(""):vacio("Sin estrenos hoy"))}).join("")}
+ return Object.keys(g).sort().map(f=>{const L=g[f].sort((x,y)=>porT(x.c,y.c)||(x.e?x.e.temporada-y.e.temporada||x.e.episodio-y.e.episodio:0)),pas=f<hoy?"pas":"";
+  return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Sin estrenos hoy"))}).join("")}
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
 let ioH=null;
 function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=document.querySelector(".sk"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
@@ -277,134 +355,72 @@ function ajustarHoy(ir){if(ioH){ioH.disconnect();ioH=null}const b=$("hoy");b.cla
  requestAnimationFrame(()=>{if(!enAgenda()||!$("hoyh"))return;if(ir)irHoy(false);
   if(!("IntersectionObserver" in window))return;
   ioH=new IntersectionObserver(es=>{const en=es[es.length-1];b.classList.toggle("on",!en.isIntersecting);b.dataset.dir=en.boundingClientRect.top<0?"up":"down"},{rootMargin:"-70px 0px -110px 0px"});ioH.observe($("hoyh"))})}
-const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]];
-const seg=(act,key,o=SP)=>`<div class="seg" style="margin:0 0 12px">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
-const sec=(k,t,h)=>`<div class="sec" data-sec="${k}" style="margin:22px 0 6px"><h2>${t}</h2><span>${ST[k]?"▲":"▼"}</span></div><div id="${k}" class="pg${ST[k]?"":" c"}"><div class="pgi">${h}</div></div>`;
-const CHK='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.8 12.4 3 3 5.4-6"/></svg>';
-const sigE=i=>i.em.find(e=>!VIS.has("episode:"+e.tmdb_id));
-const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),`<button class="chk" data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}" aria-label="Marcar como visto">${CHK}</button>`,false,"cr")};
-const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
-const hayAnim=el=>!RM.matches&&!!el&&typeof el.animate=="function";
-const fin=a=>a.finished.catch(()=>{});
-const MSG_VACIO="No hay nada más para ver ahora mismo.";
-function boom(b){if(!hayAnim(b))return;const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- const ring=document.createElement("i");ring.className="bm";ring.style.cssText=`left:${cx}px;top:${cy}px;width:36px;height:36px;margin:-18px 0 0 -18px;border:2px solid var(--ac);border-radius:50%`;document.body.appendChild(ring);
- fin(ring.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(3.2)",opacity:0}],{duration:620,easing:"cubic-bezier(.1,.7,.3,1)"})).then(()=>ring.remove());
- for(let k=0;k<16;k++){const p=document.createElement("i"),an=Math.PI*2*k/16+Math.random()*.4,d=34+Math.random()*54,z=4+Math.random()*4;
-  p.className="bm";p.style.cssText=`left:${cx}px;top:${cy}px;width:${z}px;height:${z}px;margin:${-z/2}px 0 0 ${-z/2}px;border-radius:50%;background:var(--ac)`;document.body.appendChild(p);
-  fin(p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(an)*d}px,${Math.sin(an)*d}px) scale(.2)`,opacity:0}],{duration:520+Math.random()*260,easing:"cubic-bezier(.1,.7,.3,1)"})).then(()=>p.remove())}}
-const KO=[{transform:"scale(1)",opacity:1,filter:"blur(0px)"},{transform:"scale(1.18)",opacity:0,filter:"blur(8px)"}];
-const KI=[{transform:"scale(.82)",opacity:0,filter:"blur(8px)"},{transform:"scale(1)",opacity:1,filter:"blur(0px)"}];
-async function salir(row){const vw=$("vw");
- if(hayAnim(row)){
-  const a=row.animate([{transform:"scale(1)",opacity:1,filter:"blur(0px)"},{transform:"scale(1.12)",opacity:0,filter:"blur(8px)"}],{duration:320,easing:"ease-in",fill:"forwards"});await fin(a);
-  const cs=getComputedStyle(row),h=row.offsetHeight;row.style.overflow="hidden";
-  await fin(row.animate([{height:h+"px",marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:380,easing:"cubic-bezier(.22,.9,.3,1)",fill:"forwards"}))}
- row.remove();
- const resto=vw?vw.querySelectorAll(".row").length:0;
- if(resto){const pl=vw.querySelector(".pill");if(pl)pl.textContent=`${resto} ${resto==1?"serie":"series"}`}
- else if(vw){const g=vw.querySelector(".pgi");g.innerHTML=vacio(MSG_VACIO);if(hayAnim(g))fin(g.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:520,easing:"ease-out"}))}}
-async function sigEp(b){if(b.disabled)return;const id=+b.dataset.nx,k="episode:"+id,c=CAT["tv:"+b.dataset.sv],row=b.closest(".row"),tx=row.children[1];
- b.disabled=true;b.classList.add("ok");VIS.set(k,new Date().toISOString());
- const guarda=guardar("episode",id),i=info(c),n=sigE(i);
- boom(b);
- if(n){
-  const out=hayAnim(tx)?tx.animate(KO,{duration:260,easing:"ease-in",fill:"forwards"}):null;if(out)await fin(out);
-  tx.querySelector(".m").innerHTML=lineasE(n).map(esc).join("<br>");b.dataset.nx=n.tmdb_id;b.classList.remove("ok");
-  if(out){const inn=tx.animate(KI,{duration:440,easing:"cubic-bezier(.2,.9,.3,1.15)"});out.cancel();await fin(inn)}
-  b.disabled=false}
- else await salir(row);
- const r=await guarda;if(r.error){VIS.delete(k);aviso("No se pudo guardar. Revisa tu conexión.");draw()}}
-const secF=(t,h)=>`<div class="sec" style="margin:22px 0 6px;cursor:default"><h2>${t}</h2></div><div>${h}</div>`;
+ 
+// ---- pantallas ----
+const seg=(act,key,o=SP)=>`<div class="seg">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
+const sec=(k,t,h)=>`<div class="sec" data-sec="${k}"><h2>${t}</h2><span>${ST[k]?"▲":"▼"}</span></div><div id="${k}" class="pg${ST[k]?"":" c"}"><div class="pgi">${h}</div></div>`;
 function resumen(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
- const pr=proximos();
- return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${v.length} ${v.length==1?"serie":"series"}</b><span>Con episodios pendientes de ver</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):vacio(MSG_VACIO))
-  +secF("Próximos estrenos",pr.length?pr.map(p=>fila(p.c,`${fechaES(p.f)} · ${p.t}`)).join(""):vacio("Sin estrenos conocidos en los próximos 90 días."))
-}
+ return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${plural(v.length,"serie","series")}</b><span>Con episodios pendientes de ver</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):vacio(MSG_VACIO))}
 function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
  if(tab=="ser"){
-  if(st=="pen"){L=series().filter(c=>{const i=info(c);return (PEN.has("tv:"+c.tmdb_id)||i.v.length)&&!i.done&&f(c)}).sort(porT);h=L.map(c=>serie(c,null,quitar("tv:"+c.tmdb_id))).join("")}
-  else if(st=="vis"){L=series().map(c=>({c,i:info(c)})).filter(x=>x.i.done&&f(x.c)).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));h=L.map(x=>serie(x.c,null,quitar("tv:"+x.c.tmdb_id))).join("")}
-}
- else{
-  if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${c.fecha_estreno>hoy?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div style="display:flex;gap:6px;align-items:center"><button class="chk" data-mv="${c.tmdb_id}" ${futP(c)?"disabled":""} aria-label="Marcar como vista">${CHK}</button>${quitar("movie:"+c.tmdb_id)}</div>`,false,"cr")).join("")}
-  else if(st=="vis"){L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div style="display:flex;gap:6px;align-items:center"><button class="chk ok" data-um="${c.tmdb_id}" aria-label="Quitar de vistas">${CHK}</button>${quitar("movie:"+c.tmdb_id)}</div>`,false,"cr")).join("")}
-}
+  L=series().map(c=>({c,i:info(c)})).filter(x=>f(x.c)&&(st=="pen"?(PEN.has("tv:"+x.c.tmdb_id)||x.i.v.length)&&!x.i.done:x.i.v.length));
+  L=st=="pen"?L.sort((a,b)=>porT(a.c,b.c)):L.sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
+  h=L.map(x=>serie(x.c,quitar("tv:"+x.c.tmdb_id))).join("")}
+ else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);
+  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chk(`data-mv="${c.tmdb_id}"`,false,futP(c)?c.fecha_estreno:"","película","Marcar como vista")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
+ else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
+  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHK,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  return `${L.length} resultados${h}`}
-const XS='<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
 const caja=(id,ph,val,at="")=>`<div class="sb"><input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
-const cuerpo=()=>enAgenda()?`<div id="lst">${tab=="ser"?agenda():agendaPel()}</div>`:`<div class="tools">${caja("q","Buscar en tu lista…",q)}</div><div id="lst">${listado()}</div>`;
+const cuerpo=()=>enAgenda()?`<div id="lst">${agenda(tab=="pel")}</div>`:`<div class="tools">${caja("q","Buscar en tu lista…",q)}</div><div id="lst">${listado()}</div>`;
 const explorar=()=>`<div class="tools">${caja("bq","Buscar serie o película…",eq,'autocomplete="off"')}</div><div id="br"></div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
-function draw(){hoy=hoyL();$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${ico(t[0])}<span>${t[1]}</span></button>`).join("");
+function draw(){hoy=hoyL();$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("");
  $("ttl").textContent=TABS.find(t=>t[0]==tab)[1];
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div class="sk">${seg(sub[tab],"sub",SS)}</div><div id="sx">${cuerpo()}</div>`;
  if(tab=="exp"&&eq.trim().length>=2)buscar();
  ajustarHoy(true)}
-
+ 
 function swap(el,fn){window._busy=true;const l=$("ld"),T=el.id=="app"?$("ttl"):null;el.style.opacity=0;if(T)T.style.opacity=0;l.classList.add("on");setTimeout(()=>{fn();requestAnimationFrame(()=>{el.style.opacity=1;if(T)T.style.opacity=1;l.classList.remove("on");setTimeout(()=>{window._busy=false},500)})},450)}
 function anim(){const a=$("app");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");setTimeout(()=>a.classList.remove("go"),1500)}
-function aviso(m){const t=$("ts");t.textContent=m;t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),2600)}
-function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector(".tg");if(h)h.classList.add("off");if(t){t.classList.remove("on");t.textContent="▼ Episodios"}pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
-function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElementSibling,c=CAT["tv:"+k];
- if(op===k){op=null;if(nx&&nx.classList.contains("pg"))shut(nx);return}
- const prev=document.querySelector(".pg:not(#vw):not(#cw):not(#iw):not(.sd):not(.c)");if(prev)shut(prev);
- if(nx&&nx.classList.contains("pg"))nx.remove();
- op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("on");b.textContent="▲ Episodios";
- void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
+function aviso(m){const t=$("ts");t.textContent=m;t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),3400)}
 function togSec(t){const k=t.dataset.sec,w=$(k);ST[k]=!ST[k];w.classList.remove("mv","mx");void w.offsetHeight;w.classList.add(ST[k]?"mv":"mx");w.classList.toggle("c",!ST[k]);setTimeout(()=>w.classList.remove("mv","mx"),850);t.querySelector("span").textContent=ST[k]?"▲":"▼"}
-const guardar=(tipo,id)=>sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"});
-async function togEp(b){if(b.disabled)return;const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
- b.classList.toggle("ok",!on);if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
- const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
- if(r.error){b.classList.toggle("ok",on);if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);aviso("No se pudo guardar. Revisa tu conexión.");return}
- const sd=b.closest(".pg.sd");if(!sd)return;
- sd.previousElementSibling.querySelector(".snc").textContent=sd.querySelectorAll(".chk.ok").length+"/"+sd.querySelectorAll(".chk").length;
- const pg=sd.parentElement.closest(".pg"),h=pg&&pg.previousElementSibling,c=CAT["tv:"+op];if(h&&c)h.querySelector(".m").textContent=metaS(c,info(c));
- if(c&&tab=="ser"){const f=info(c);if((sub.ser=="pen"&&f.done)||(sub.ser=="vis"&&!f.done)){aviso(f.done?"Serie completada: pasa a Vistas":"La serie vuelve a Pendientes");op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700)}}}
-const pendAdd=(tipo,id)=>sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"});
-async function marcarPeli(id){const r=await guardar("movie",id);if(r.error)return false;VIS.set("movie:"+id,new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
-async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return false;VIS.delete("movie:"+id);const p=await pendAdd("movie",id);if(!p.error)PEN.add("movie:"+id);return true}
-async function peliVista(id){if(await marcarPeli(id))draw();else aviso("No se pudo guardar")}
-async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se pudo quitar")}
-async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id);b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);const cm=CAT["movie:"+id];b.disabled=!VIS.has("movie:"+id)&&!!cm&&futP(cm);if(!ok)return aviso("No se pudo guardar. Revisa tu conexión.");b.classList.toggle("ok",!on)}
-async function quitarTodo(k){const[t,x]=k.split(":"),id=+x;let r;
- if(t=="tv"){const ids=(EB[id]||[]).map(e=>e.tmdb_id).filter(n=>VIS.has("episode:"+n));
-  for(let i=0;i<ids.length;i+=100){r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",ids.slice(i,i+100));if(r.error){await cargar();draw();return aviso("No se pudo quitar del todo")}}
-  ids.forEach(n=>VIS.delete("episode:"+n))}
- else{r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return aviso("No se pudo quitar");VIS.delete(k)}
- r=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",id);if(r.error){await cargar();draw();return aviso("No se pudo quitar del todo")}
- PEN.delete(k);if(op===id)op=null;draw()}
-
-let bt=null;
+ 
+// ---- explorar ----
 async function buscar(){const bq=$("bq");if(!bq)return;const t=bq.value.trim();if(t.length<2){$("br").innerHTML="";return}
  $("br").innerHTML=vacio("Buscando…");const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t}});
  if(!$("bq")||$("bq").value.trim()!==t)return;
  if(error||!data){$("br").innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
- RES={};$("br").innerHTML=data.resultados.length?data.resultados.map(r=>{const k=r.tipo+":"+r.id;RES[k]=r;const ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
+ $("br").innerHTML=data.resultados.length?data.resultados.map(r=>{const k=r.tipo+":"+r.id,ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
   return fila({titulo:r.titulo,poster:r.poster},`${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}`,`<button class="btn" data-add="${k}" ${ya?"disabled":""}>${ya?"Añadido":"＋ Pendiente"}</button>`)}).join(""):vacio("Sin resultados.")}
 async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textContent="Añadiendo…";
  const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
  if(error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo añadir")}
- const r=await sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:+id},{onConflict:"user_id,tipo,tmdb_id"});
+ const r=await pendAdd(tipo,+id);
  if(r.error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo guardar")}
  await cargar();b.textContent="Añadido";aviso("Añadido a Pendiente")}
-
+ 
+// ---- eventos ----
+function limpiar(t){const i=$(t.dataset.cl);i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq")$("br").innerHTML="";i.focus()}
+const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
+ qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
 document.addEventListener("click",e=>{if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
+ if(t.classList.contains("lock"))return aviso(msgLock(d.tp,d.lk));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
  if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub[tab]=d.sub;q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
  if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
- if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);if(d.sn)return togSn(t);if(d.pt)return togPeli(t);if(d.cl){const i=$(d.cl);i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(d.cl=="bq")$("br").innerHTML="";i.focus();return}if(d.sec)return togSec(t);if(d.op)return togP(t);if(d.ep)return togEp(t);if(d.nx)return sigEp(t);if(d.qp)return pedirQuitar(d.qp);
- if(d.mv)return peliVista(+d.mv);if(d.um)return quitarVista(+d.um);if(d.add)return anadir(d.add,t);
- if(t.id=="out")return sb.auth.signOut().then(()=>location.reload())});
-document.addEventListener("input",e=>{const cl=document.querySelector('[data-cl="'+e.target.id+'"]');if(cl)cl.classList.toggle("on",!!e.target.value);if(e.target.id=="q"){q=e.target.value;$("lst").innerHTML=listado()}
+ if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
+ if(t.id=="out")return sb.auth.signOut().then(()=>location.reload());
+ for(const k in H)if(d[k]!==undefined)return H[k](t)});
+document.addEventListener("input",e=>{const cl=document.querySelector('[data-cl="'+e.target.id+'"]');if(cl)cl.classList.toggle("on",!!e.target.value);
+ if(e.target.id=="q"){q=e.target.value;$("lst").innerHTML=listado()}
  if(e.target.id=="bq"){eq=e.target.value;clearTimeout(bt);bt=setTimeout(buscar,450)}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("cf").classList.contains("on"))cerrarCf(false)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-
+ 
 async function entrar(session){U=session.user.id;UE=session.user.email||"";$("ld").classList.add("on");
  try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").style.display="flex";$("lge").textContent="No se pudieron cargar los datos";return}
  $("lg").style.display="none";draw();anim();$("ld").classList.remove("on")}
@@ -412,5 +428,5 @@ $("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.au
 (async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").style.display="flex"})();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-
 </body></html>
+ 
