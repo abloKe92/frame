@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,23 +16,24 @@
 <title>Mi seguimiento de series y películas</title>
 <style>
 :root {
-  --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #8e8e93; --ac: #007aff;
+  --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #6e6e73; --ac: #007aff;
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
-  --glass: rgba(255,255,255,0.75); --blur: blur(20px);
+  --glass: rgba(255,255,255,0.82); --blur: blur(20px);
   --top-h: calc(env(safe-area-inset-top, 0px) + 64px);
+  --content-max: 860px;
   box-sizing: border-box;
 }
 @media(prefers-color-scheme:dark) {
   :root {
-    --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #98989d; --ac: #0a84ff;
-    --bd: rgba(255,255,255,.1); --off: #3a3a3c; --rd: #ff453a; --glass: rgba(28,28,30,0.75);
+    --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #a1a1a6; --ac: #0a84ff;
+    --bd: rgba(255,255,255,.1); --off: #3a3a3c; --rd: #ff453a; --glass: rgba(28,28,30,0.82);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html {
   color-scheme: light dark;
   scroll-padding-top: calc(env(safe-area-inset-top,0px) + 64px);
-  background: var(--bg); /* Pinta el notch/status bar */
+  background: var(--bg);
 }
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body {
@@ -40,30 +41,76 @@ body {
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: -0.4px; -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
-  /* Asegura que el body cubra toda la pantalla */
-  min-height: 100dvh; 
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
-main { 
-  max-width: 860px; 
-  margin: 0 auto; 
-  padding: 16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px)); 
-  -webkit-overflow-scrolling: touch; 
-  /* Añade un poco más de padding inferior para que el último elemento no quede oculto tras la barra */
-  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+/* ============================================================
+   CONTENIDO PRINCIPAL
+   - padding-top grande para no solapar con notch ni topbar
+   - max-width unificado para que Resumen NO se vea estrecho
+   ============================================================ */
+main {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 8px)
+    max(16px, env(safe-area-inset-right, 0px))
+    calc(120px + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  -webkit-overflow-scrolling: touch;
   flex: 1;
 }
-main.con-topbar { padding-top: calc(var(--top-h) + 16px); }
-
-h1 {
-  font-size: 34px; font-weight: 700; letter-spacing: -1px;
-  margin: 0 0 20px 0; padding-left: 4px;
-  transition: font-size .25s cubic-bezier(.2,.8,.2,1),
-              font-weight .25s cubic-bezier(.2,.8,.2,1),
-              letter-spacing .25s cubic-bezier(.2,.8,.2,1);
+main.con-topbar {
+  padding-top: calc(var(--top-h) + 16px);
 }
+
+/* ============================================================
+   TÍTULO GRANDE (patrón Large Title iOS)
+   - h1 grande con fade al hacer scroll
+   - h1 pequeño aparece en topbar
+   ============================================================ */
+#ttl-wrap {
+  position: relative;
+  margin: 0 0 20px 0;
+  padding-left: 4px;
+}
+#ttl {
+  font-size: 34px; font-weight: 700; letter-spacing: -1px;
+  margin: 0;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .25s ease, transform .25s ease;
+  will-change: opacity, transform;
+}
+#ttl.hide {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+#ttl-mini {
+  position: absolute;
+  left: 4px;
+  bottom: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#ttl-mini.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   CONTROLES
+   ============================================================ */
 h2 { margin: 0; }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
@@ -77,10 +124,18 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .cl { flex: none; width: 32px; height: 32px; border: 0; background: transparent; padding: 0; display: none; align-items: center; justify-content: center; cursor: pointer; color: var(--mu); }
 .cl.on { display: flex; }
 .xc { width: 20px; height: 20px; border-radius: 50%; background: rgba(118,118,128,.4); display: flex; align-items: center; justify-content: center; }
+
+/* ============================================================
+   GRID DE ESTADÍSTICAS
+   ============================================================ */
 .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; margin: 16px 0 24px; }
 .stat { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
 .stat b { display: block; font-size: 28px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.6px; }
 .stat span { color: var(--mu); font-size: 13px; font-weight: 500; }
+
+/* ============================================================
+   FILAS
+   ============================================================ */
 .row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
 .row.off { background: var(--off); opacity: 0.8; }
 .row.pas, .dh.pas { opacity: 0.5; filter: grayscale(0.5); }
@@ -90,11 +145,16 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 .bx { display: flex; gap: 8px; align-items: center; }
 
+/* ============================================================
+   SEGMENTED CONTROL
+   ============================================================ */
 .seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0; border: 0.5px solid var(--bd); width: 100%; }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
-/* TOPBAR: safe-area dentro del propio contenedor */
+/* ============================================================
+   TOPBAR
+   ============================================================ */
 #topbar {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -103,18 +163,37 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
   border-bottom: 0.5px solid var(--bd);
-  display: none; 
+  display: none;
   justify-content: center;
 }
 #topbar.on { display: flex; }
 #topbar .seg { margin-top: 0; }
+#topbar .mini-title {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
+  opacity: 0;
+  transition: opacity .2s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#topbar .mini-title.show { opacity: 1; }
+#topbar.has-seg .mini-title { top: auto; bottom: 4px; transform: translateX(-50%); font-size: 13px; font-weight: 600; opacity: 0 !important; }
 
+/* ============================================================
+   SECCIONES COLAPSABLES
+   ============================================================ */
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
 .sec h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
 .vh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 0 0 12px; color: var(--mu); font-size: 14px; }
 .pill { background: var(--ac); color: #fff; border-radius: 100px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
 .dh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 32px 0 12px; }
 .dh h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* ============================================================
+   PANELES COLAPSABLES
+   ============================================================ */
 .pg { display: grid; position: relative; grid-template-rows: 1fr; margin-top: 0; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pg.c { grid-template-rows: 0fr; margin-top: 0; }
 .pgi { overflow: hidden; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -123,8 +202,12 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .pg.mv::before { animation: shf .65s ease-in-out forwards; }
 .pg.mx::before { animation: shf .6s ease-in-out forwards; }
 @keyframes shf { from { opacity: 1; } to { opacity: 0; } }
+
+/* ============================================================
+   BOTONES CHECK
+   ============================================================ */
 .chk { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ac); padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s ease; position: relative; }
-.chk::after { content: ""; position: absolute; inset: -4px; }
+.chk::after { content: ""; position: absolute; inset: -4px; pointer-events: none; }
 .chk:active { transform: scale(0.85); }
 .chk .rg { transition: fill 0.3s ease; }
 .chk path { transition: stroke 0.3s ease; }
@@ -137,13 +220,21 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .chk[data-op].open svg { transform: rotate(90deg); }
 .chk[data-op] svg { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn-del { flex: none; width: 36px; height: 36px; border: 0; background: transparent; color: var(--rd); padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; border-radius: 50%; position: relative; }
-.btn-del::after { content: ""; position: absolute; inset: -4px; }
+.btn-del::after { content: ""; position: absolute; inset: -4px; pointer-events: none; }
 .btn-del:active { background: rgba(255,59,48,0.1); transform: scale(0.9); }
+
+/* ============================================================
+   SUBPANELES DE TEMPORADAS
+   ============================================================ */
 .snh { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .sn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(118,118,128,.1); color: var(--tx); font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; text-align: left; transition: background 0.2s; }
 .sn:active { background: rgba(118,118,128,.2); }
 .sn .snt { flex: 1; font-size: 15px; }
 .sn .snr { color: var(--mu); font-size: 14px; }
+
+/* ============================================================
+   EPISODIOS
+   ============================================================ */
 .er { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 0.5px solid var(--bd); }
 .el .er:first-child { border-top: 0; }
 .er.fut { opacity: 0.5; }
@@ -151,6 +242,10 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .er .t { font-weight: 600; font-size: 15px; }
 .er .m { color: var(--mu); font-size: 13px; }
 .eth { width: 96px; aspect-ratio: 16/9; height: auto; flex: none; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+/* ============================================================
+   ANIMACIONES DE ENTRADA
+   ============================================================ */
 @keyframes up { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: none; } }
 #app.go > * { animation: up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #app.go > *:nth-child(2) { animation-delay: 0.05s; }
@@ -158,14 +253,22 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #app.go > *:nth-child(4) { animation-delay: 0.15s; }
 #app.go > *:nth-child(5) { animation-delay: 0.2s; }
 #app.go > *:nth-child(6) { animation-delay: 0.25s; }
+
+/* ============================================================
+   LOADER
+   ============================================================ */
 #ld { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 #ld.on { opacity: 1; }
 .hud { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ac); border-radius: 28px; padding: 26px; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #ld.on .hud { transform: none; }
 .reel { display: block; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   LOGIN (fuera de <main>)
+   ============================================================ */
 #lg { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; opacity: 0; transition: opacity 0.4s ease; }
-#lg[style*="display: flex"] { opacity: 1; }
+#lg.on { display: flex; opacity: 1; }
 #lg form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
 #lg h1 { text-align: center; font-size: 28px; margin-bottom: 10px; }
 #lge { color: var(--rd); font-size: 14px; min-height: 20px; text-align: center; font-weight: 500; }
@@ -173,37 +276,56 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size: 17px; transition: transform 0.2s; }
 #lg button:active { transform: scale(0.97); }
 
-/* BARRA INFERIOR: Cristal hasta el borde inferior */
-#tbar { 
-  position: fixed; 
-  left: 0; 
-  right: 0; 
-  bottom: 0; 
-  z-index: 40; 
-  display: flex; 
-  justify-content: center; 
-  background: var(--glass); 
-  -webkit-backdrop-filter: saturate(180%) blur(20px); 
-  backdrop-filter: saturate(180%) blur(20px); 
-  border-top: 0.5px solid var(--bd); 
-  transition: transform 0.3s ease; 
-  padding: 8px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+/* ============================================================
+   BARRA INFERIOR (ajustada al borde)
+   - padding inferior reducido: 6px + safe-area
+   - en iPad: pill flotante centrado
+   ============================================================ */
+#tbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--bd);
+  transition: transform 0.3s ease;
+  padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
-#tbar button { flex: 1; max-width: 140px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--mu); font: inherit; font-size: 11px; letter-spacing: -0.2px; font-weight: 500; padding: 4px 0; cursor: pointer; transition: color 0.3s ease; }
+#tbar button {
+  flex: 1; max-width: 140px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 0; background: transparent; color: var(--mu);
+  font: inherit; font-size: 10px; letter-spacing: -0.2px; font-weight: 500;
+  padding: 4px 0 2px; cursor: pointer; transition: color 0.3s ease;
+}
 #tbar button.on { color: var(--ac); }
 #tbar button:active { transform: scale(0.9); }
 #tbar button svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #tbar button.on svg { animation: tabBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes tabBounce { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(-2px) scale(1); } }
 
-#hoy { position: fixed; right: 20px; bottom: calc(110px + env(safe-area-inset-bottom,0px)); z-index: 45; padding: 12px 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; border: 0.5px solid var(--bd); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.3s; }
+/* ============================================================
+   BOTÓN HOY
+   ============================================================ */
+#hoy { position: fixed; right: 20px; bottom: calc(100px + env(safe-area-inset-bottom,0px)); z-index: 45; padding: 12px 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; border: 0.5px solid var(--bd); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.3s; border-radius: 100px; }
 #hoy.on { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 #hoy:not(.on) { transform: translateY(20px) scale(0.9); }
 #hoy[data-dir=up]::before { content: "↑ "; }
 #hoy[data-dir=down]::before { content: "↓ "; }
-#ts { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#ts { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
 #ts.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #ts:not(.on) { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
+
+/* ============================================================
+   CONFIRM DIALOG
+   ============================================================ */
 #cf { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #cf.on { opacity: 1; pointer-events: auto; }
 .cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -215,7 +337,12 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .cfa button + button { color: var(--rd); font-weight: 600; }
 .cfa button.neu { color: var(--ac); }
 .cfa button:active { opacity: 0.5; }
+
 :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 8px; }
+
+/* ============================================================
+   SKELETON
+   ============================================================ */
 @keyframes skel { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
 .skel { background: linear-gradient(90deg, var(--off) 25%, var(--card) 50%, var(--off) 75%); background-size: 200% 100%; animation: skel 1.2s infinite linear; border-radius: 12px; }
 .sk-row { display: flex; gap: 14px; align-items: center; padding: 12px 16px; margin-bottom: 10px; background: var(--card); border-radius: 18px; }
@@ -223,33 +350,52 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .sk-l1 { height: 14px; width: 60%; }
 .sk-l2 { height: 12px; width: 40%; }
+
+/* ============================================================
+   PULL TO REFRESH
+   ============================================================ */
 #ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translate(-50%, -60px); z-index: 55; width: 36px; height: 36px; border-radius: 50%; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; color: var(--ac); box-shadow: 0 4px 16px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; opacity: 0; pointer-events: none; }
 #ptr.on { opacity: 1; }
 #ptr.loading svg { animation: spin 1s linear infinite; }
 
+/* ============================================================
+   DARK MODE
+   ============================================================ */
 @media(prefers-color-scheme:dark) {
   .stat, .row { box-shadow: none; border: 0.5px solid var(--bd); }
 }
 
+/* ============================================================
+   DESKTOP / IPAD
+   ============================================================ */
 @media (min-width: 640px) {
-  main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); }
+  :root { --content-max: 780px; }
+  main { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); padding-bottom: 40px; }
   main.con-topbar { padding-top: calc(var(--top-h) + 24px); }
-  
+
   #topbar {
     padding-top: 12px;
-    padding-left: calc(50vw - 430px + 24px);
-    padding-right: calc(50vw - 430px + 24px);
+    padding-left: max(24px, calc(50vw - 390px + 24px));
+    padding-right: max(24px, calc(50vw - 390px + 24px));
   }
-  #topbar .seg {
-    margin-top: 0;
+  #topbar .seg { margin-top: 0; }
+  .seg { max-width: 780px; margin: 0 auto; }
+
+  /* Barra inferior tipo pill centrado en iPad */
+  #tbar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: auto;
+    min-width: 480px;
+    max-width: 640px;
+    margin: 0 0 16px;
+    border-radius: 26px;
+    border: 0.5px solid var(--bd);
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
   }
-  .seg {
-    max-width: 780px;
-    margin: 0 auto;
-  }
-  
-  #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); padding-bottom: 10px; }
-  #hoy { bottom: 40px; right: 40px; }
+  #hoy { bottom: 100px; right: 40px; }
+  #ts { bottom: 110px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -258,15 +404,31 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 <div id="topbar"></div>
 
 <main id="main">
-  <h1 id="ttl">Resumen</h1>
+  <div id="ttl-wrap">
+    <h1 id="ttl">Resumen</h1>
+    <span id="ttl-mini" aria-hidden="true">Resumen</span>
+  </div>
   <div id="app"></div>
-  <div id="lg"><form onsubmit="return false"><h1>📺 Mi seguimiento</h1><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="lge"></div><button id="lgb">Entrar</button></form></div>
-  <div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
 </main>
+
+<!-- Login: fuera de <main> -->
+<div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgh">
+  <form onsubmit="return false">
+    <h1 id="lgh">📺 Mi seguimiento</h1>
+    <input id="em" type="email" placeholder="Email" autocomplete="username">
+    <input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <div id="lge"></div>
+    <button id="lgb">Entrar</button>
+  </form>
+</div>
+
+<!-- Loader -->
+<div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
+
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
 <nav id="tbar" aria-label="Navegación"></nav>
 <button id="hoy" class="btn" aria-label="Ir al día de hoy">Hoy</button>
-<div id="cf" role="dialog" aria-modal="true">
+<div id="cf" role="dialog" aria-modal="true" aria-labelledby="cft">
   <div class="cfb">
     <div id="cft"></div>
     <div class="cfa">
@@ -276,6 +438,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   </div>
 </div>
 <div id="ts" role="status" aria-live="polite"></div>
+
 <script>
 const IMG="https://image.tmdb.org/t/p/w185";
 const $=id=>document.getElementById(id);
@@ -322,7 +485,7 @@ const chk=(attrs,ok,fecha,tp,lbl,ic=CHECK_ICON)=>circ(ic,attrs+(fecha?` data-lk=
 const msgLock=(tp,f)=>`${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
 const chkE=e=>{const w=VIS.has("episode:"+e.tmdb_id);return chk(`data-ep="${e.tmdb_id}"`,w,futE(e)?e.fecha_emision:"","episodio","Marcar o desmarcar como visto")};
 const chkP=c=>{const w=VIS.has("movie:"+c.tmdb_id);return chk(`data-pt="${c.tmdb_id}"`,w,futP(c)?c.fecha_estreno:"","película","Marcar o desmarcar como vista")};
-const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}"`,"Ver episodios",ab?"open":"");
+const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}" aria-expanded="${ab}" aria-controls="panel-${k}"`,"Ver episodios",ab?"open":"");
 const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH_ICON}</button>`;
 async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
 async function cargar(){
@@ -346,8 +509,11 @@ function info(c){
 const series=()=>Object.values(CAT).filter(c=>c.tipo=="tv"),pelis=()=>Object.values(CAT).filter(c=>c.tipo=="movie");
 const metaS=(c,i)=>`${c.anio||""} · ${i.v.length}/${i.a.length} episodios`;
 const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
-function fila(c,extra,btns,off,cls){const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
- return `<div class="row${off?" off":""}${cls?" "+cls:""}">${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${Array.isArray(extra)?extra.map(esc).join("<br>"):esc(extra)}</div></div>${btns||""}</div>`}
+function fila(c,extra,btns,off,cls){
+ const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
+ const extraTxt = Array.isArray(extra) ? extra.filter(Boolean).map(esc).join("<br>") : esc(extra);
+ return `<div class="row${off?" off":""}${cls?" "+cls:""}">${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
+}
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
 const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
 const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
@@ -357,17 +523,17 @@ function temporadaCheckIcon(c,n,eps){const vistos=eps.filter(vistoEp).length,pen
 function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
  const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="snr">${ab?"▲":"▼"}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
- return `<div class="pg${cerrado?" c":""}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
+ return `<div class="pg" id="panel-${c.tmdb_id}"${cerrado?" class=\"pg c\"":""}><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
  return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}${mas||""}</div>`,!ab)+(ab?panel(c,i,false):"")}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);b.querySelector(".snr").textContent=abrir?"▲":"▼";TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
-function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t)t.classList.remove("open");pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
+function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t){t.classList.remove("open");t.setAttribute("aria-expanded","false")}pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
 function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElementSibling,c=CAT["tv:"+k];
  if(op===k){op=null;if(nx&&nx.classList.contains("pg"))shut(nx);return}
- const prev=document.querySelector(".pg:not(#vw):not(#iw):not(.sd):not(.c)");if(prev)shut(prev);
+ const prev=document.querySelector(".pg.mv, .pg:not(.c):not(.sd)");if(prev)shut(prev);
  if(nx&&nx.classList.contains("pg"))nx.remove();
- op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("open");
+ op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("open");b.setAttribute("aria-expanded","true");
  void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
 let cfR=null, cfFoco=null;
 function confirmar(titulo,msg,ok="Confirmar eliminación",peligro=true){
@@ -391,7 +557,7 @@ function cerrarCf(v){
 async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:");let extra="";
  if(tv){const n=c?info(c).v.length:0;if(n)extra=n==1?" Se borrará también tu episodio visto.":` Se borrarán también tus ${n} episodios vistos.`}
  else if(VIS.has(k))extra=" Se quitará también de tus películas vistas.";
- if(await confirmar(c?c.titulo:"","¿Estás seguro de que deseas eliminar "+(tv?"esta serie":"esta película")+" de tu seguimiento?"+extra))quitarTodo(k)}
+ if(await confirmar(c?c.titulo:"este elemento","¿Estás seguro de que deseas eliminar "+(tv?"esta serie":"esta película")+" de tu seguimiento?"+extra))quitarTodo(k)}
 async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.slice(i,i+100),r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",L);if(r.error)return r;L.forEach(n=>VIS.delete("episode:"+n))}return{}}
 async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
 async function quitarTodo(k){
@@ -549,10 +715,13 @@ function ajustarHoy(ir){
 
 const seg=(act,key,o=SP)=>`<div class="seg">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
 const sec=(k,t,h)=>`<div class="sec" data-sec="${k}"><h2>${t}</h2><span>${ST[k]?"▲":"▼"}</span></div><div id="${k}" class="pg${ST[k]?"":" c"}"><div class="pgi">${h}</div></div>`;
+
 function resumen(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
  return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${plural(v.length,"serie","series")}</b><span>Con episodios pendientes de ver</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):vacio(MSG_VACIO))}
-function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
+
+function listado(){
+ const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
  if(tab=="ser"){
   L=series().map(c=>({c,i:info(c)})).filter(x=>f(x.c)&&(st=="pen"?(PEN.has("tv:"+x.c.tmdb_id)||x.i.v.length)&&!x.i.done:x.i.v.length));
   L=st=="pen"?L.sort((a,b)=>porT(a.c,b.c)):L.sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
@@ -562,44 +731,50 @@ function listado(){const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),s
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  return `${L.length} resultados${h}`}
+
 const caja=(id,ph,val,at="")=>`<div class="sb"><input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>enAgenda()?`<div id="lst">${agenda(tab=="pel")}</div>`:`<div class="tools">${caja("q","Buscar en tu lista…",q)}</div><div id="lst">${listado()}</div>`;
 const explorar=()=>`<div class="tools">${caja("bq","Buscar serie o película…",eq,'autocomplete="off"')}</div><div id="br"></div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
+
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
 
 function draw(){
  hoy=hoyL();_infoCache.clear();renderTbar();
- $("ttl").textContent=TABS.find(t=>t[0]==tab)[1];
- const t=$("ttl");
- t.style.fontSize=""; t.style.fontWeight=""; t.style.letterSpacing="";
+ const t=$("ttl"),mini=$("ttl-mini");
+ const label=TABS.find(x=>x[0]==tab)[1];
+ t.textContent=label; mini.textContent=label;
+ t.classList.remove("hide"); mini.classList.remove("show");
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div id="sx">${cuerpo()}</div>`;
- 
+
  const topbar = $("topbar");
  if(tab=="ser"||tab=="pel") {
    topbar.innerHTML = seg(sub[tab],"sub",SS);
-   topbar.classList.add("on");
+   topbar.classList.add("on","has-seg");
    $("main").classList.add("con-topbar");
  } else {
    topbar.innerHTML = "";
-   topbar.classList.remove("on");
+   topbar.classList.remove("on","has-seg");
    $("main").classList.remove("con-topbar");
  }
- 
+
  if(tab=="exp"&&eq.trim().length>=2)buscar();
  ajustarHoy(true)
 }
 async function swap(el,fn){
  window._busy=true;
- const l=$("ld"),T=el.id=="app"?$("ttl"):null;
+ const l=$("ld"),T=$("ttl-wrap");
  el.style.opacity=0;if(T)T.style.opacity=0;
  l.classList.add("on");
- await new Promise(r=>setTimeout(r,450));
- fn();
- await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- el.style.opacity=1;if(T)T.style.opacity=1;
- l.classList.remove("on");
- setTimeout(()=>{window._busy=false},500);
+ try {
+   await new Promise(r=>setTimeout(r,450));
+   fn();
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ } finally {
+   el.style.opacity=1;if(T)T.style.opacity=1;
+   l.classList.remove("on");
+   setTimeout(()=>{window._busy=false},500);
+ }
 }
 function anim(){const a=$("app");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");setTimeout(()=>a.classList.remove("go"),1500)}
 function aviso(m){const t=$("ts");t.textContent=m;t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),3400)}
@@ -641,6 +816,7 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textCon
 function limpiar(t){const i=$(t.dataset.cl);i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq")$("br").innerHTML="";i.focus()}
 const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
+
 document.addEventListener("click",e=>{if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(msgLock(d.tp,d.lk));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
@@ -649,14 +825,40 @@ document.addEventListener("click",e=>{if(e.target.id=="cf")return cerrarCf(false
  if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
  if(t.id=="out")return sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());
  for(const k in H)if(d[k]!==undefined)return H[k](t)});
+
+/* Focus trap del diálogo */
+document.addEventListener("keydown",e=>{
+ if(!$("cf").classList.contains("on"))return;
+ if(e.key==="Escape"){cerrarCf(false);return}
+ if(e.key!=="Tab")return;
+ const f=$("cf").querySelectorAll("button");
+ if(!f.length)return;
+ const first=f[0],last=f[f.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+
 document.addEventListener("input",e=>{
  const sbEl=e.target.closest(".sb");
  if(sbEl){const cl=sbEl.querySelector(".cl");if(cl)cl.classList.toggle("on",!!e.target.value)}
  if(e.target.id=="q"){q=e.target.value;$("lst").innerHTML=listado()}
  if(e.target.id=="bq"){eq=e.target.value;clearTimeout(bt);bt=setTimeout(buscar,450)}
 });
-document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("cf").classList.contains("on"))cerrarCf(false)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
+setInterval(()=>{if(U&&!document.hidden&&!window._busy&&hoyL()!==hoy)draw()},60000);
+
+/* Título grande / pequeño (patrón iOS) */
+window.addEventListener("scroll",()=>{
+ if(_ltRAF)return;
+ _ltRAF=requestAnimationFrame(()=>{
+  _ltRAF=null;
+  const t=$("ttl"),mini=$("ttl-mini");
+  if(!t||!mini)return;
+  const colapsado=window.scrollY>40;
+  t.classList.toggle("hide",colapsado);
+  mini.classList.toggle("show",colapsado);
+ });
+},{passive:true});
 window.addEventListener("scroll",()=>{
  if(_hoyScrollRAF)return;
  _hoyScrollRAF=requestAnimationFrame(()=>{
@@ -664,19 +866,10 @@ window.addEventListener("scroll",()=>{
   actualizarFlechaHoy();
  });
 },{passive:true});
-window.addEventListener("scroll",()=>{
- if(_ltRAF)return;
- _ltRAF=requestAnimationFrame(()=>{
-  _ltRAF=null;
-  const t=$("ttl");if(!t)return;
-  const colapsado=window.scrollY>40;
-  t.style.fontSize=colapsado?"17px":"34px";
-  t.style.fontWeight=colapsado?"600":"700";
-  t.style.letterSpacing=colapsado?"-0.4px":"-1px";
- });
-},{passive:true});
+
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+
 (function ptr(){
  if(window.navigator.standalone!==true)return;
  const el=$("ptr");
@@ -716,15 +909,19 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
   }
  });
 })();
+
 async function entrar(session){
  U=session.user.id;UE=session.user.email||"";
+ // Reset de estado para evitar datos del usuario anterior
+ CAT={};EB={};VIS=new Map();PEN=new Set();_infoCache.clear();
+ op=null;TS.clear();q="";eq="";busqToken++;
  $("ld").classList.add("on");
  $("app").innerHTML=Array.from({length:6},()=>`<div class="sk-row"><div class="skel sk-th"></div><div class="sk-lines"><div class="skel sk-l1"></div><div class="skel sk-l2"></div></div></div>`).join("");
- try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").style.display="flex";$("lge").textContent="No se pudieron cargar los datos";return}
- $("lg").style.display="none";draw();anim();$("ld").classList.remove("on");
+ try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").classList.add("on");$("lge").textContent="No se pudieron cargar los datos";return}
+ $("lg").classList.remove("on");draw();anim();$("ld").classList.remove("on");
 }
 $("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="Email o contraseña incorrectos";return}await entrar(data.session)};
-(async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").style.display="flex"})();
+(async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").classList.add("on")})();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
