@@ -20,7 +20,7 @@
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
   --glass: rgba(255,255,255,0.75); --blur: blur(20px);
   --top-h: 112px; /* Altura del menú superior + área segura */
-  box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
 }
 @media(prefers-color-scheme:dark) {
   :root {
@@ -32,13 +32,12 @@
 html { color-scheme: light dark; scroll-padding-top: calc(env(safe-area-inset-top,0px) + 64px); }
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; padding-bottom: 100px; background: var(--bg); color: var(--tx);
+  margin: 0; padding-bottom: 100px; padding-top: 0; background: var(--bg); color: var(--tx);
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: -0.4px; -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: contain;
 }
 
-/* EL CONTENIDO AHORA TIENE ESPACIO ARRIBA PARA NO TAPARSE CON EL MENÚ */
 main { 
   max-width: 860px; 
   margin: 0 auto; 
@@ -47,7 +46,7 @@ main {
 }
 main.con-topbar { padding-top: calc(var(--top-h) + 16px); }
 
-h1 { font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 0 0 20px 0; }
+h1 { font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 0 0 20px 0; padding-left: 4px; }
 h2 { margin: 0; }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
@@ -74,11 +73,11 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 .bx { display: flex; gap: 8px; align-items: center; }
 
-.seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0; border: 0.5px solid var(--bd); width: 100%; max-width: 860px; }
+.seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0; border: 0.5px solid var(--bd); width: 100%; }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
-/* NUEVA TOPBAR: Se pega arriba del todo y ocupa el 100% */
+/* TOPBAR ARREGLADA (RECTA Y SIN HUECO) */
 #topbar {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -190,11 +189,22 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translate(-50%, -60px); z-index: 55; width: 36px; height: 36px; border-radius: 50%; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; color: var(--ac); box-shadow: 0 4px 16px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; opacity: 0; pointer-events: none; }
 #ptr.on { opacity: 1; }
 #ptr.loading svg { animation: spin 1s linear infinite; }
+
+/* EN PC, EL MENÚ SE CENTRA Y NO TIENE ESQUINAS REDONDAS */
 @media (min-width: 640px) {
   main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); }
   main.con-topbar { padding-top: calc(var(--top-h) + 24px); }
+  
+  #topbar {
+    padding-left: calc(50vw - 430px + 24px);
+    padding-right: calc(50vw - 430px + 24px);
+  }
+  .seg {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  
   #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); }
-  #topbar { border-radius: 0 0 16px 16px; }
   #hoy { bottom: 40px; right: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
