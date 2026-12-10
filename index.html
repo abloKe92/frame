@@ -18,7 +18,7 @@
 :root {
   --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #6e6e73; --ac: #007aff;
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
-  --glass: rgba(255,255,255,0.82); --blur: blur(20px);
+  --glass: rgba(255,255,255,0.85); --blur: blur(20px);
   --top-h: calc(env(safe-area-inset-top, 0px) + 64px);
   --content-max: 860px;
   box-sizing: border-box;
@@ -26,7 +26,7 @@
 @media(prefers-color-scheme:dark) {
   :root {
     --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #a1a1a6; --ac: #0a84ff;
-    --bd: rgba(255,255,255,.1); --off: #3a3a3c; --rd: #ff453a; --glass: rgba(28,28,30,0.82);
+    --bd: rgba(255,255,255,.1); --off: #3a3a3c; --rd: #ff453a; --glass: rgba(28,28,30,0.85);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -173,7 +173,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 }
 #topbar .topbar-title.show { opacity: 1; }
 
-/* Estilos para los botones de la topbar */
+/* Botones de la topbar */
 #topbar .tb-btn {
   border: 0; background: transparent; color: var(--ac);
   font: inherit; font-size: 17px; font-weight: 500;
@@ -280,7 +280,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button:active { transform: scale(0.97); }
 
 /* ============================================================
-   BARRA INFERIOR BASE (Móvil y Tablet Vertical: 100% ancho)
+   BARRA INFERIOR BASE
    ============================================================ */
 #tbar {
   position: fixed;
@@ -296,6 +296,8 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   border-radius: 0;
   width: 100%;
+  /* Evita que el fondo de la tbar se estire más allá de su contenido */
+  height: auto;
 }
 #tbar button {
   flex: 1; max-width: 140px; min-width: 0;
@@ -887,6 +889,23 @@ window.addEventListener("scroll",()=>{
   actualizarFlechaHoy();
  });
 },{passive:true});
+
+/* Fix para el bug de orientación en iOS */
+function fixOrientation(){
+  // Forzar un pequeño reflow para que Safari recalcule safe-area y fixed
+  document.body.style.display = 'none';
+  void document.body.offsetHeight;
+  document.body.style.display = '';
+}
+window.addEventListener("orientationchange", () => {
+  setTimeout(fixOrientation, 100);
+});
+window.addEventListener("resize", () => {
+  // Solo en cambios drásticos de tamaño (orientación)
+  if (Math.abs(window.innerWidth - window.innerHeight) > 50) {
+    setTimeout(fixOrientation, 100);
+  }
+});
 
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
