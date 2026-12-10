@@ -19,6 +19,7 @@
   --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #8e8e93; --ac: #007aff;
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
   --glass: rgba(255,255,255,0.75); --blur: blur(20px);
+  --top-h: 112px; /* Altura del menú superior + área segura */
   box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 @media(prefers-color-scheme:dark) {
@@ -36,7 +37,16 @@ body {
   letter-spacing: -0.4px; -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: contain;
 }
-main { max-width: 860px; margin: 0 auto; padding: 16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px)); -webkit-overflow-scrolling: touch; }
+
+/* EL CONTENIDO AHORA TIENE ESPACIO ARRIBA PARA NO TAPARSE CON EL MENÚ */
+main { 
+  max-width: 860px; 
+  margin: 0 auto; 
+  padding: 16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px)); 
+  -webkit-overflow-scrolling: touch; 
+}
+main.con-topbar { padding-top: calc(var(--top-h) + 16px); }
+
 h1 { font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 0 0 20px 0; }
 h2 { margin: 0; }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -64,23 +74,23 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 .bx { display: flex; gap: 8px; align-items: center; }
 
-/* MENÚ SUPERIOR ARREGLADO */
-.seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0 0 16px; border: 0.5px solid var(--bd); }
+.seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0; border: 0.5px solid var(--bd); width: 100%; max-width: 860px; }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
-/* SK FIX: Pega el menú al borde superior y ocupa todo el ancho */
-.sk {
-  position: sticky; 
-  top: 0; 
-  z-index: 5; 
+/* NUEVA TOPBAR: Se pega arriba del todo y ocupa el 100% */
+#topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 30;
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
-  margin: calc(-1 * env(safe-area-inset-top, 0px) - 16px) calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 16px calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   border-bottom: 0.5px solid var(--bd);
+  display: none; 
+  justify-content: center;
 }
-.sk .seg { margin: 0; }
+#topbar.on { display: flex; }
 
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
 .sec h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
@@ -182,14 +192,19 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #ptr.loading svg { animation: spin 1s linear infinite; }
 @media (min-width: 640px) {
   main { max-width: 780px; padding: 24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px)); }
+  main.con-topbar { padding-top: calc(var(--top-h) + 24px); }
   #tbar { border-radius: 30px; margin: 0 20px 20px; border: 0.5px solid var(--bd); }
+  #topbar { border-radius: 0 0 16px 16px; }
   #hoy { bottom: 40px; right: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
+<!-- NUEVO CONTENEDOR EXTERNO PARA EL MENÚ DE ARRIBA -->
+<div id="topbar"></div>
+
+<main id="main">
   <h1 id="ttl">Resumen</h1>
   <div id="app"></div>
   <div id="lg"><form onsubmit="return false"><h1>📺 Mi seguimiento</h1><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password"><div id="lge"></div><button id="lgb">Entrar</button></form></div>
@@ -456,12 +471,13 @@ function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
   return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Sin estrenos hoy"))}).join("")}
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
 let ioH=null;
-function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=document.querySelector(".sk"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
+function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=$("topbar"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
 function ajustarHoy(ir){if(ioH){ioH.disconnect();ioH=null}const b=$("hoy");b.classList.remove("on");
  if(!enAgenda()||!$("hoyh"))return;
  requestAnimationFrame(()=>{if(!enAgenda()||!$("hoyh"))return;if(ir)irHoy(false);
   if(!("IntersectionObserver" in window))return;
   ioH=new IntersectionObserver(es=>{const en=es[es.length-1];b.classList.toggle("on",!en.isIntersecting);b.dataset.dir=en.boundingClientRect.top<0?"up":"down"},{rootMargin:"-70px 0px -110px 0px"});ioH.observe($("hoyh"))})}
+
 const seg=(act,key,o=SP)=>`<div class="seg">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
 const sec=(k,t,h)=>`<div class="sec" data-sec="${k}"><h2>${t}</h2><span>${ST[k]?"▲":"▼"}</span></div><div id="${k}" class="pg${ST[k]?"":" c"}"><div class="pgi">${h}</div></div>`;
 function resumen(){
@@ -482,11 +498,26 @@ const cuerpo=()=>enAgenda()?`<div id="lst">${agenda(tab=="pel")}</div>`:`<div cl
 const explorar=()=>`<div class="tools">${caja("bq","Buscar serie o película…",eq,'autocomplete="off"')}</div><div id="br"></div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
-function draw(){hoy=hoyL();_infoCache.clear();renderTbar();
+
+function draw(){
+ hoy=hoyL();_infoCache.clear();renderTbar();
  $("ttl").textContent=TABS.find(t=>t[0]==tab)[1];
- $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div class="sk">${seg(sub[tab],"sub",SS)}</div><div id="sx">${cuerpo()}</div>`;
+ $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div id="sx">${cuerpo()}</div>`;
+ 
+ const topbar = $("topbar");
+ if(tab=="ser"||tab=="pel") {
+   topbar.innerHTML = seg(sub[tab],"sub",SS);
+   topbar.classList.add("on");
+   $("main").classList.add("con-topbar");
+ } else {
+   topbar.innerHTML = "";
+   topbar.classList.remove("on");
+   $("main").classList.remove("con-topbar");
+ }
+ 
  if(tab=="exp"&&eq.trim().length>=2)buscar();
- ajustarHoy(true)}
+ ajustarHoy(true)
+}
 async function swap(el,fn){
  window._busy=true;
  const l=$("ld"),T=el.id=="app"?$("ttl"):null;
@@ -542,7 +573,7 @@ const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,c
 document.addEventListener("click",e=>{if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(msgLock(d.tp,d.lk));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
- if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub[tab]=d.sub;q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
+ if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub[tab]=d.sub;q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
  if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
  if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
  if(t.id=="out")return sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());
