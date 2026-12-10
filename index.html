@@ -160,7 +160,8 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
   border-bottom: 0.5px solid var(--bd);
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
   min-height: var(--top-h);
 }
 #topbar .seg { margin-top: 0; }
@@ -168,10 +169,20 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
   opacity: 0;
   transition: opacity .2s ease;
-  align-self: center;
   margin-top: 10px;
 }
 #topbar .topbar-title.show { opacity: 1; }
+
+/* Estilos para los botones de la topbar */
+#topbar .tb-btn {
+  border: 0; background: transparent; color: var(--ac);
+  font: inherit; font-size: 17px; font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer; padding: 4px 8px; border-radius: 8px;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+#topbar .tb-btn.show { opacity: 1; pointer-events: auto; }
+#topbar .tb-btn:active { opacity: 0.5; }
 
 /* ============================================================
    SECCIONES COLAPSABLES
@@ -387,7 +398,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
     border-radius: 26px;
     border: 0.5px solid var(--bd);
     padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
-    border-bottom: 0.5px solid var(--bd); /* Restaura el borde en modo pill */
+    border-bottom: 0.5px solid var(--bd);
   }
   #tbar button { max-width: none; }
   #hoy { bottom: 100px; right: 40px; }
@@ -750,8 +761,14 @@ function draw(){
  if(tab=="ser"||tab=="pel") {
    topbar.innerHTML = seg(sub[tab],"sub",SS);
    topbar.classList.add("has-seg");
- } else {
-   topbar.innerHTML = `<span class="topbar-title show">${label}</span>`;
+ } else if(tab=="res") {
+   topbar.innerHTML = `<span class="topbar-title" id="tb-res-title">Resumen</span><button class="tb-btn" id="tb-perfil" aria-label="Perfil">${svg(24,IC.per,1.8)}</button>`;
+   topbar.classList.remove("has-seg");
+ } else if(tab=="exp") {
+   topbar.innerHTML = `<span class="topbar-title" id="tb-exp-title">Explorar</span><button class="tb-btn" id="tb-filtros" aria-label="Filtros">${svg(24,'<path d="M4 6h16M4 12h16M4 18h16"/>',1.8)}</button>`;
+   topbar.classList.remove("has-seg");
+ } else if(tab=="per") {
+   topbar.innerHTML = `<span class="topbar-title" id="tb-per-title">Perfil</span><button class="tb-btn" id="tb-out" aria-label="Cerrar sesión">${svg(24,'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',1.8)}</button>`;
    topbar.classList.remove("has-seg");
  }
  $("main").classList.add("con-topbar");
@@ -815,7 +832,12 @@ function limpiar(t){const i=$(t.dataset.cl);i.value="";i.dispatchEvent(new Event
 const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
 
-document.addEventListener("click",e=>{if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{
+ if(e.target.id=="tb-perfil"){tab="per";window.scrollTo(0,0);draw();anim();return}
+ if(e.target.id=="tb-out"){sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());return}
+ if(e.target.id=="tb-filtros"){aviso("Próximamente: filtros por tipo (Series/Películas)");return}
+ 
+ if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(msgLock(d.tp,d.lk));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
  if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub[tab]=d.sub;q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
@@ -850,11 +872,12 @@ window.addEventListener("scroll",()=>{
  if(_ltRAF)return;
  _ltRAF=requestAnimationFrame(()=>{
   _ltRAF=null;
-  const t=$("ttl"),mini=$("ttl-mini");
+  const t=$("ttl"),mini=$("ttl-mini"),tbTitle=$("#topbar .topbar-title");
   if(!t||!mini)return;
   const colapsado=window.scrollY>40;
   t.classList.toggle("hide",colapsado);
   mini.classList.toggle("show",colapsado);
+  if(tbTitle) tbTitle.classList.toggle("show", colapsado);
  });
 },{passive:true});
 window.addEventListener("scroll",()=>{
