@@ -46,7 +46,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 16px 0 20p
 h2 { margin: 0; }
 
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.btn:active { opacity: 0.7; }
+.btn:active { transform: scale(0.95); opacity: 0.7; }
 .btn:disabled { opacity: 0.4; }
 
 input { font: inherit; font-size: 17px; color: var(--tx); background: rgba(118,118,128,.12); border: 0; border-radius: 12px; padding: 10px 14px; flex: 1; min-width: 140px; -webkit-appearance: none; }
@@ -65,9 +65,9 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .stat b { display: block; font-size: 32px; font-weight: 700; margin-bottom: 4px; letter-spacing: -1px; }
 .stat span { color: var(--mu); font-size: 13px; font-weight: 500; }
 
-/* Quitamos el efecto "encoje" de las tarjetas grandes */
-.row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; transition: background-color 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-.row:active { background: var(--off); }
+/* Efecto táctil (Squish) restaurado pero rápido */
+.row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+.row:active { transform: scale(0.98); }
 .row.off { background: var(--off); opacity: 0.8; }
 .row.pas, .dh.pas { opacity: 0.5; filter: grayscale(0.5); }
 .row > div:nth-child(2) { flex: 1; min-width: 0; }
@@ -81,13 +81,13 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
-/* Arreglo del Scroll: Añadimos blur y fondo semi-transparente a la cabecera fija */
+/* Barra Sticky con Cristal (Arreglo del scroll feo) */
 .sk { 
   position: sticky; top: env(safe-area-inset-top,0px); z-index: 5; 
   background: var(--glass); 
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   padding: 8px 0 12px; 
-  border-bottom: 0.5px solid transparent; /* Sutil borde inferior al hacer scroll */
+  border-bottom: 0.5px solid var(--bd);
 }
 .sk .seg { margin: 0; }
 
@@ -162,7 +162,17 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size: 17px; transition: transform 0.2s; }
 #lg button:active { transform: scale(0.97); }
 
-#tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding: 8px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid var(--bd); transition: transform 0.3s ease; }
+/* BARRA INFERIOR CON CRISTAL RESTAURADO */
+#tbar { 
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; 
+  display: flex; justify-content: center; 
+  padding: 8px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); 
+  background: var(--glass); 
+  -webkit-backdrop-filter: saturate(180%) blur(20px); 
+  backdrop-filter: saturate(180%) blur(20px); 
+  border-top: 0.5px solid var(--bd); 
+  transition: transform 0.3s ease; 
+}
 #tbar button { flex: 1; max-width: 140px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--mu); font: inherit; font-size: 10px; font-weight: 500; padding: 4px 0; cursor: pointer; transition: color 0.3s ease; }
 #tbar button.on { color: var(--ac); }
 #tbar button:active { transform: scale(0.9); }
@@ -170,16 +180,38 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #tbar button.on svg { animation: tabBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes tabBounce { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(-2px) scale(1); } }
 
-#hoy { position: fixed; right: 20px; bottom: calc(90px + env(safe-area-inset-bottom,0px)); z-index: 45; padding: 12px 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; border: 0.5px solid var(--bd); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.3s; }
+/* BOTÓN HOY CON CRISTAL Y REBOTE RESTAURADO */
+#hoy { 
+  position: fixed; right: 20px; bottom: calc(90px + env(safe-area-inset-bottom,0px)); 
+  z-index: 45; padding: 12px 20px; 
+  background: var(--glass); 
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); 
+  color: var(--ac); font-weight: 600; 
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15); 
+  opacity: 0; pointer-events: none; 
+  border: 0.5px solid var(--bd); 
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.3s; 
+}
 #hoy.on { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 #hoy:not(.on) { transform: translateY(20px) scale(0.9); }
 #hoy[data-dir=up]::before { content: "↑ "; }
 #hoy[data-dir=down]::before { content: "↓ "; }
 
-#ts { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
+/* TOASTS CON CRISTAL RESTAURADO */
+#ts { 
+  position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom,0px)); 
+  width: max-content; max-width: calc(100vw - 32px); text-align: center; 
+  background: var(--glass); 
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); 
+  color: var(--tx); padding: 12px 20px; border-radius: 100px; 
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15); 
+  opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; 
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; 
+}
 #ts.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #ts:not(.on) { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
 
+/* MODAL CON CRISTAL RESTAURADO */
 #cf { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #cf.on { opacity: 1; pointer-events: auto; }
 .cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
