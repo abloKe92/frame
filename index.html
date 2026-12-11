@@ -375,6 +375,20 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .mas.load svg { animation: spin 1s linear infinite; }
 .card .t { font-size: 13px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .m { font-size: 12px; color: var(--mu); }
+.inf { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); cursor: pointer; }
+.card { cursor: pointer; }
+#sh { position: fixed; inset: 0; z-index: 65; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .45s; }
+#sh.on { opacity: 1; visibility: visible; }
+.shp { position: relative; width: 100%; max-width: 560px; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 28px 28px 0 0; padding: 28px 20px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); transition: transform .45s var(--ios); }
+#sh.on .shp { transform: none; }
+.shp::before { content: ""; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--off); }
+.shh { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
+.shh .ph { width: 110px; flex: none; }
+.shh h2 { font-size: 22px; line-height: 1.2; }
+.shh p, .shp .det { color: var(--mu); font-size: 14px; margin: 6px 0 0; }
+.shx { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(118,118,128,.18); color: var(--mu); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.shp .add { width: 100%; margin-top: 20px; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; background: var(--ac); color: #fff; cursor: pointer; }
+.shp .add:disabled { background: rgba(118,118,128,.18); color: var(--mu); }
 </style>
 </head>
 <body>
@@ -391,7 +405,7 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 <div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgh">
   <form onsubmit="return false">
     <h1 id="lgh"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="var(--ac)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="display:block;margin:0 auto 8px"><rect x="3" y="4.5" width="18" height="13" rx="3"/><path d="M8.5 21h7"/></svg>Mi seguimiento</h1>
-    <input id="em" type="email" placeholder="Email" autocomplete="username">
+    <input id="em" type="email" placeholder="Correo electrónico" autocomplete="username">
     <input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password">
     <div id="lge"></div>
     <button id="lgb">Entrar</button>
@@ -413,6 +427,7 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
     </div>
   </div>
 </div>
+<div id="sh" role="dialog" aria-modal="true" aria-label="Información"><div class="shp"></div></div>
 <div id="ts" role="status" aria-live="polite"></div>
 
 <script>
@@ -451,7 +466,7 @@ let busqToken=0;
 let _infoCache=new Map();
 const TABS=[["res","Resumen"],["ser","Series"],["pel","Películas"],["exp","Explorar"],["per","Perfil"]];
 const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]];
-const ERR="No se pudo guardar. Revisa tu conexión.",MSG_VACIO="No hay nada más para ver ahora mismo.";
+const ERR="No se ha podido guardar. Comprueba tu conexión.",MSG_VACIO="No quedan episodios por marcar";
 const svg=(n,b,sw=1.7)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const RG='<circle class="rg" cx="12" cy="12" r="10"/>';
 const CHECK_ICON=svg(28,RG+'<path d="m7.5 12.4 3 3.1 6-6.8"/>',1.8);
@@ -471,14 +486,9 @@ const IC={
 const circ=(ic,attrs,lbl,cls="")=>`<button class="chk${cls?" "+cls:""}" ${attrs} aria-label="${lbl}">${ic}</button>`;
 const chk=(attrs,ok,lk,lbl,ic=CHECK_ICON)=>circ(ic,attrs+(lk?` data-lk="${esc(lk)}"`:""),lbl,ok?"ok":lk?"lock":"");
 // FIX B: msgLock distingue entre fecha futura, sin fecha y sin fecha de estreno
-const msgLock=(tp,f,msg)=>{
-  if(msg) return msg;
-  return `${tp=="episodio"?"Este":"Esta"} ${tp} se estrena el ${fechaL(f)}. Hasta entonces no se puede marcar como ${tp=="episodio"?"visto":"vista"}.`;
-};
-const msgSinFecha=(tp)=>tp=="episodio"
-  ?"Este episodio todavía no tiene fecha de emisión. No se puede marcar como visto."
-  :"Esta película todavía no tiene fecha de estreno. No se puede marcar como vista.";
-const chkE=e=>chk(`data-ep="${e.tmdb_id}"`,vistoEp(e),emitido(e)?"":e.fecha_emision?msgLock("episodio",e.fecha_emision):msgSinFecha("episodio"),"Marcar o desmarcar como visto");
+const msgLock=(tp,f,msg)=>msg||`Disponible a partir del ${fechaL(f)}`;
+const msgSinFecha=()=>"Todavía sin fecha de estreno";
+const chkE=e=>chk(`data-ep="${e.tmdb_id}"`,vistoEp(e),emitido(e)?"":e.fecha_emision?msgLock("episodio",e.fecha_emision):msgSinFecha(),"Marcar o desmarcar como visto");
 const chkP=c=>chk(`data-pt="${c.tmdb_id}"`,VIS.has("movie:"+c.tmdb_id),estrenada(c)?"":c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha("película"),"Marcar o desmarcar como vista");
 const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}" aria-expanded="${ab}" aria-controls="panel-${k}"`,"Ver episodios",ab?"open":"");
 const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH_ICON}<span>Eliminar</span></button>`;
@@ -521,7 +531,7 @@ function temporadaCheckIcon(c,n,eps){
        ok=vistos>0&&pend==0&&noEmitidos==0;
  let lk="";
  if(!ok&&pend==0&&noEmitidos>0){const f=eps.filter(e=>!vistoEp(e)&&!emitido(e)).map(e=>e.fecha_emision).filter(Boolean).sort()[0];
-  lk=f?`El siguiente episodio de esta temporada se estrena el ${fechaL(f)}.`:"Los episodios que faltan aún no tienen fecha de emisión."}
+  lk=f?`Próximo episodio el ${fechaL(f)}`:"Los episodios restantes no tienen fecha"}
  return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,lk,`Marcar o desmarcar temporada ${n} completa`,DOUBLE_CHECK_ICON);
 }
 // FIX #1: class duplicado corregido
@@ -529,7 +539,7 @@ function temporadaCheckIcon(c,n,eps){
 function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
  const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
- return `<div class="pg${cerrado?" c":""}" id="panel-${c.tmdb_id}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Aún sin episodios</div>'}</div></div></div>`}
+ return `<div class="pg${cerrado?" c":""}" id="panel-${c.tmdb_id}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Todavía no hay episodios</div>'}</div></div></div>`}
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
  return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}</div>${mas||""}`,!ab).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)}">`)+(ab?panel(c,i,false):"")}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);TS[abrir?"add":"delete"](b.dataset.sn)}
@@ -542,7 +552,7 @@ function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElemen
  op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("open");b.setAttribute("aria-expanded","true");
  void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
 let cfR=null, cfFoco=null;
-function confirmar(titulo,msg,ok="Confirmar eliminación",peligro=true){
+function confirmar(titulo,msg,ok="Eliminar",peligro=true){
  cfFoco=document.activeElement;
  return new Promise(res=>{
   cfR=res;
@@ -560,23 +570,22 @@ function cerrarCf(v){
  cfFoco=null;
  if(r)r(v);
 }
-async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:");let extra="";
- if(tv){const n=c?info(c).v.length:0;if(n)extra=n==1?" Se borrará también tu episodio visto.":` Se borrarán también tus ${n} episodios vistos.`}
- else if(VIS.has(k))extra=" Se quitará también de tus películas vistas.";
- if(await confirmar(c?c.titulo:"este elemento","¿Estás seguro de que deseas eliminar "+(tv?"esta serie":"esta película")+" de tu seguimiento?"+extra))quitarTodo(k)}
+async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:"),n=tv&&c?info(c).v.length:0;
+ const msg=n?`También se ${n==1?"borrará tu episodio visto":`borrarán tus ${n} episodios vistos`}.`:!tv&&VIS.has(k)?"También se quitará de tus películas vistas.":"Dejará de aparecer en tus listas.";
+ if(await confirmar(`¿Eliminar «${c?c.titulo:"este título"}»?`,msg))quitarTodo(k)}
 async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.slice(i,i+100),r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",L);if(r.error)return r;L.forEach(n=>VIS.delete("episode:"+n))}return{}}
 async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
 async function quitarTodo(k){
  const[t,x]=k.split(":"),id=+x;
  const r1=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",id);
- if(r1.error){await cargar();draw();return aviso("No se pudo quitar del todo")}
+ if(r1.error){await cargar();draw();return aviso("No se ha podido eliminar")}
  PEN.delete(k);
  if(t=="tv"){
   const r2=await borrarVistos((EB[id]||[]).filter(vistoEp).map(e=>e.tmdb_id));
-  if(r2.error){await cargar();draw();return aviso("No se pudo quitar del todo")}
+  if(r2.error){await cargar();draw();return aviso("No se ha podido eliminar")}
  } else {
   const r2=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);
-  if(r2.error){await cargar();draw();return aviso("No se pudo quitar del todo")}
+  if(r2.error){await cargar();draw();return aviso("No se ha podido eliminar")}
   VIS.delete(k);
  }
  if(op===id)op=null;
@@ -587,12 +596,12 @@ async function quitarTodo(k){
 async function marcarPeli(id){const r=await guardar("movie",id);if(r.error)return false;VIS.set("movie:"+id,new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
 async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return false;VIS.delete("movie:"+id);const p=await pendAdd("movie",id);if(!p.error)PEN.add("movie:"+id);return true}
 // FIX B: revalidar fecha antes de marcar
-async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));if(await marcarPeli(id))draw();else aviso("No se pudo guardar")}
-async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se pudo quitar")}
+async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));if(await marcarPeli(id))draw();else aviso(ERR)}
+async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se ha podido desmarcar")}
 async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id),c=CAT["movie:"+id];if(!on&&c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on);if(tab=="pel"&&sub.pel=="pen")setTimeout(()=>{if(tab=="pel"&&sub.pel=="pen")$("lst").innerHTML=listado()},500)}
 function flip(c){if(tab!="ser"||!c||sub.ser=="pro")return;const f=info(c);
- if(sub.ser=="pen"&&f.done)aviso("Serie completada: ya solo está en Vistas");
- else if(sub.ser=="vis"&&!f.v.length)aviso("Sin episodios vistos: sale de Vistas");
+ if(sub.ser=="pen"&&f.done)aviso("Serie completada · Movida a Vistas");
+ else if(sub.ser=="vis"&&!f.v.length)aviso("Quitada de Vistas");
  else return;
  op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700)}
 // FIX #3/#7: repintar preserva TS y usa guardias null
@@ -641,7 +650,7 @@ async function togEp(b){
 async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],eps=(EB[s]||[]).filter(e=>e.temporada==+n),des=b.classList.contains("ok"),
  L=des?eps.filter(vistoEp):eps.filter(e=>!vistoEp(e)&&emitido(e)),omit=des?0:eps.filter(e=>!vistoEp(e)&&!emitido(e)).length;
  if(!L.length&&!des)return aviso(MSG_VACIO);
- const ok=await confirmar(`${c.titulo} · Temporada ${n}`,des?`¿Quieres desmarcar toda la temporada como vista? Se quitarán ${plural(L.length,"episodio visto","episodios vistos")}.`:`¿Quieres marcar toda la temporada como vista? Se marcarán ${plural(L.length,"episodio","episodios")}${omit?` (${plural(omit,"sin emitir se omite","sin emitir se omiten")})`:""}.`,des?"Desmarcar temporada":"Marcar como vista",false);
+ const ok=await confirmar(des?`¿Desmarcar la temporada ${n}?`:`¿Marcar la temporada ${n} como vista?`,des?`Se ${L.length==1?"quitará 1 episodio":`quitarán ${L.length} episodios`} de tus vistos.`:`Se ${L.length==1?"marcará 1 episodio":`marcarán ${L.length} episodios`}.${omit?" Los que no se han emitido no se incluyen.":""}`,des?"Desmarcar":"Marcar",false);
  if(!ok)return;
  const r=await(des?borrarVistos:marcarEps)(L.map(e=>e.tmdb_id));
  if(r.error){aviso(ERR);await cargar();draw();return}
@@ -667,7 +676,7 @@ async function animateWatchingRowExit(row){
  const vw=$("vw"),g=vw&&vw.querySelector(".pgi");
  if(g&&vw.querySelectorAll(".row").length===1){
   const h0=g.offsetHeight,vh=vw.querySelector(".vh");
-  g.innerHTML=vacio(MSG_VACIO);
+  g.innerHTML=alDia();
   g.style.justifyContent="flex-start";
   if(hayAnim(g)){
    const h1=g.offsetHeight;
@@ -720,7 +729,7 @@ function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
  else series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.forEach(e=>{const f=e.fecha_emision;if(f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c,e})})});
  if(!g[hoy])g[hoy]=[];
  return Object.keys(g).sort().map(f=>{const L=g[f].sort((x,y)=>porT(x.c,y.c)||(x.e?x.e.temporada-y.e.temporada||x.e.episodio-y.e.episodio:0)),pas=f<hoy?"pas":"";
-  return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Sin estrenos hoy"))}).join("")}
+  return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Hoy no hay estrenos"))}).join("")}
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
 let ioH=null,_hoyScrollRAF=null,_ltRAF=null;
 function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=$("topbar"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
@@ -751,7 +760,7 @@ const sec=(k,t,h)=>`<div class="sec${ST[k]?" ab":""}" data-sec="${k}"><h2>${t}</
 
 function resumen(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
- return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${plural(v.length,"serie","series")}</b><span>Con episodios pendientes de ver</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):vacio(MSG_VACIO))}
+ return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${plural(v.length,"serie","series")}</b><span>Tu siguiente episodio</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):alDia())}
 
 function listado(){
  const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
@@ -772,10 +781,11 @@ const FT=[["all","Series y películas","Buscar serie o película…"],["tv","Sol
 const phF=()=>FT.find(x=>x[0]==ft)[2];
 const menuF=on=>{const m=$("fm");m.innerHTML=FT.map(x=>`<button role="menuitemradio" aria-checked="${x[0]==ft}" data-ft="${x[0]}"><span>${x[1]}</span><span>${x[0]==ft?svg(18,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.2):""}</span></button>`).join("");m.classList.toggle("on",on)};
 function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i)i.placeholder=phF();$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
-const nada=(t,x)=>`<div class="nada">${svg(44,IC.exp,1.4)}<b>${t}</b>${x}</div>`;
+const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparecerán aquí.",IC.ser);
+const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
 const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
 const MAS=svg(20,'<path d="M12 5v14M5 12h14"/>',2.4),HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6),GIRO=svg(18,'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',2.4);
-const tarjeta=(r,k,ya)=>`<div class="card"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<button class="mas${ya?" ok":""}" data-add="${k}" aria-label="${ya?"Añadido":"Añadir a pendientes"}: ${esc(r.titulo)}"${ya?" disabled":""}>${ya?HECHO:MAS}</button></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
+const tarjeta=(r,k,ya)=>`<div class="card"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<button class="mas${ya?" ok":""}" data-add="${k}" aria-label="${ya?"Añadido":"Añadir a pendientes"}: ${esc(r.titulo)}"${ya?" disabled":""}>${ya?HECHO:MAS}</button><button class="inf" data-info="${k}" aria-label="Información: ${esc(r.titulo)}">${svg(18,'<path d="M12 11v7M12 6.5v.1"/>',2.6)}</button></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
 let bus=false;
@@ -858,6 +868,7 @@ async function buscar(){
  const bqNow=$("bq");const brNow=$("br");
  if(!bqNow||!brNow||bqNow.value.trim()!==t)return;
  if(error||!data){brNow.innerHTML=nada("No se pudo buscar","Inténtalo de nuevo.");return}
+ data.resultados.forEach(r=>RES[r.tipo+":"+r.id]=r);
  const R=data.resultados.filter(r=>ft=="all"||r.tipo==ft);
  brNow.innerHTML=R.length
   ?`<div class="cards">${R.map(r=>{const k=r.tipo+":"+r.id,ya=!!(CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length));return tarjeta(r,k,ya)}).join("")}</div>`
@@ -866,14 +877,30 @@ async function buscar(){
 async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.classList.add("load");b.innerHTML=GIRO;
  const fallo=m=>{b.disabled=false;b.classList.remove("load");b.innerHTML=MAS;aviso(m)};
  const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
- if(error)return fallo("No se pudo añadir");
+ if(error)return fallo("No se ha podido añadir");
  const r=await pendAdd(tipo,+id);
- if(r.error)return fallo("No se pudo guardar");
+ if(r.error)return fallo(ERR);
  try{await cargar()}catch{aviso("Añadido, pero no se pudo recargar la lista")}
- b.classList.remove("load");b.classList.add("ok");b.innerHTML=HECHO;aviso("Añadido a Pendiente")}
+ b.classList.remove("load");b.classList.add("ok");b.innerHTML=HECHO;aviso("Añadido a Pendientes")}
+const RES={};
+function abrirInfo(k){
+ const r=RES[k];if(!r)return;const c=CAT[k]||{},mas=document.querySelector(`.mas[data-add="${k}"]`),ya=mas?.disabled;
+ const det=[(c.generos||[]).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
+ const sh=$("sh"),p=sh.firstElementChild;
+ p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${ya?"En tus listas":"Añadir a pendientes"}</button>`;
+ document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");
+ p.querySelector(".shx").onclick=cerrarInfo;
+ p.querySelector(".add").onclick=()=>{cerrarInfo();mas?.click()};
+}
+const cerrarInfo=()=>$("sh").classList.remove("on");
+$("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")cerrarInfo()});
+let shY=null;
+$("sh").addEventListener("touchstart",e=>{shY=$("sh").firstElementChild.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+$("sh").addEventListener("touchend",e=>{if(shY!==null&&e.changedTouches[0].clientY-shY>90)cerrarInfo()},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")cerrarInfo()});
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
-const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
+const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
 
 document.addEventListener("click",e=>{
@@ -886,7 +913,7 @@ document.addEventListener("click",e=>{
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
  menuF(false);
  
- if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t){const o=e.target.closest(".row")?.querySelector(":scope > .bx > [data-op]");if(o)togP(o);return}const d=t.dataset;
+ if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t){const k=e.target.closest(".card")?.querySelector("[data-info]");if(k)return abrirInfo(k.dataset.info);const o=e.target.closest(".row")?.querySelector(":scope > .bx > [data-op]");if(o)togP(o);return}const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(d.lk);
  if((d.sub||d.rs)&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
@@ -944,6 +971,7 @@ const vv=window.visualViewport;
 if(vv){const alto=()=>{const kb=innerHeight-vv.height;document.documentElement.style.setProperty("--kb",(kb>150?kb:0)+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
 document.addEventListener("touchmove",e=>{
  if(!document.body.classList.contains("fijo"))return;
+ if(e.target.closest(".shp"))return;
  const br=e.target.closest("#br");
  if(!br||br.scrollHeight<=br.clientHeight)e.preventDefault();
 },{passive:false});
@@ -1018,7 +1046,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>{
   el.classList.add("on","loading");
   el.style.transform="translate(-50%, 12px)";
   try{await cargar();draw();aviso("Actualizado")}
-  catch{aviso("No se pudo actualizar")}
+  catch{aviso("No se ha podido actualizar")}
   finally{
    el.classList.remove("on","loading");
    el.style.transform="translate(-50%, -60px)";
@@ -1033,10 +1061,10 @@ async function entrar(session){
  op=null;TS.clear();q="";eq="";busqToken++;
  $("ld").classList.add("on");
  $("app").innerHTML=Array.from({length:6},()=>`<div class="sk-row"><div class="skel sk-th"></div><div class="sk-lines"><div class="skel sk-l1"></div><div class="skel sk-l2"></div></div></div>`).join("");
- try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").classList.add("on");$("lge").textContent="No se pudieron cargar los datos";return}
+ try{await cargar()}catch(err){$("ld").classList.remove("on");$("lg").classList.add("on");$("lge").textContent="No se han podido cargar tus datos.";return}
  $("lg").classList.remove("on");draw();anim();$("ld").classList.remove("on");
 }
-$("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="Email o contraseña incorrectos";return}await entrar(data.session)};
+$("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="El correo o la contraseña no son correctos.";return}await entrar(data.session)};
 (async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").classList.add("on")})();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
