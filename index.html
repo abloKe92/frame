@@ -379,7 +379,7 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .card { cursor: pointer; }
 #sh { position: fixed; inset: 0; z-index: 65; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .45s; }
 #sh.on { opacity: 1; visibility: visible; }
-.shp { position: relative; width: 100%; max-width: 560px; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 28px 28px 0 0; padding: 28px 20px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); transition: transform .45s var(--ios); }
+.shp { position: relative; width: 100%; max-width: 560px; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 28px 28px 0 0; padding: 52px 20px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); transition: transform .45s var(--ios); }
 #sh.on .shp { transform: none; }
 .shp::before { content: ""; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--off); }
 .shh { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
@@ -399,6 +399,8 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 [data-epi] { cursor: pointer; }
 #ts button { border: 0; background: transparent; color: var(--ac); font: inherit; font-weight: 600; margin-left: 14px; cursor: pointer; }
 #ts.act { pointer-events: auto; }
+html.hoja { overflow: hidden; }
+.mas { pointer-events: none; }
 </style>
 </head>
 <body>
@@ -773,7 +775,7 @@ const sec=(k,t,h)=>`<div class="sec${ST[k]?" ab":""}" data-sec="${k}"><h2>${t}</
 
 function resumen(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
- return sec("vw","Viendo ahora",v.length?`<div class="vh"><b class="pill">${plural(v.length,"serie","series")}</b><span>Tu siguiente episodio</span></div>`+v.map(x=>viendo(x.c,x.i)).join(""):alDia())}
+ return sec("vw","Viendo ahora",v.length?v.map(x=>viendo(x.c,x.i)).join(""):alDia())}
 
 function listado(){
  const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
@@ -798,7 +800,7 @@ const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparec
 const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
 const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
 const MAS=svg(20,'<path d="M12 5v14M5 12h14"/>',2.4),HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6),GIRO=svg(18,'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',2.4);
-const tarjeta=(r,k,ya)=>`<div class="card" data-info="${k}" tabindex="0"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<button class="mas${ya?" ok":""}" data-add="${k}" aria-label="${ya?"Añadido":"Añadir a pendientes"}: ${esc(r.titulo)}"${ya?" disabled":""}>${ya?HECHO:MAS}</button></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
+const tarjeta=(r,k,ya)=>`<div class="card" data-info="${k}" tabindex="0"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}${ya?`<span class="mas ok" aria-label="En tus listas">${HECHO}</span>`:""}</div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
 let bus=false;
@@ -888,14 +890,16 @@ async function buscar(){
   ?`<div class="cards">${R.map(r=>{const k=r.tipo+":"+r.id,ya=!!(CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length));return tarjeta(r,k,ya)}).join("")}</div>`
   :nada("Sin resultados","Prueba con otro título.");
 }
-async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.classList.add("load");b.innerHTML=GIRO;
- const fallo=m=>{b.disabled=false;b.classList.remove("load");b.innerHTML=MAS;aviso(m)};
+async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textContent="Añadiendo…";
+ const fallo=m=>{b.disabled=false;b.textContent="Añadir a pendientes";aviso(m)};
  const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
  if(error)return fallo("No se ha podido añadir");
  const r=await pendAdd(tipo,+id);
  if(r.error)return fallo(ERR);
- try{await cargar()}catch{aviso("Añadido, pero no se pudo recargar la lista")}
- b.classList.remove("load");b.classList.add("ok");b.innerHTML=HECHO;aviso("Añadido a Pendientes")}
+ let msg="Añadido a Pendientes";try{await cargar()}catch{msg="Añadido, pero no se ha podido recargar la lista"}
+ cerrarInfo();
+ const ph=document.querySelector(`.card[data-info="${k}"] .ph`);if(ph&&!ph.querySelector(".mas"))ph.insertAdjacentHTML("beforeend",`<span class="mas ok" aria-label="En tus listas">${HECHO}</span>`);
+ aviso(msg)}
 function abrirEp(id){
  let ep=null;for(const sid in EB){const f=EB[sid].find(x=>x.tmdb_id==id);if(f){ep=f;break}}
  const c=ep&&CAT["tv:"+ep.serie_id];if(!c)return;
@@ -904,7 +908,7 @@ function abrirEp(id){
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
  p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button>${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>`;
- document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");
+ document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");document.documentElement.classList.add("hoja");
  p.querySelector(".shx").onclick=cerrarInfo;
  p.querySelector(".add").onclick=async()=>{cerrarInfo();const k="episode:"+id;
   if(vis)VIS.delete(k);else VIS.set(k,new Date().toISOString());draw();
@@ -915,19 +919,28 @@ const RES={};
 function abrirInfo(k){
  const c=CAT[k]||{},lista=tab!="exp",r=lista?c:RES[k];if(!r?.titulo)return;
  const vista=VIS.has(k),bloq=lista&&!vista&&!puedeMarcarPeli(c);
- const mas=document.querySelector(`.mas[data-add="${k}"]`),ya=lista?bloq:mas?.disabled;
+ const ya=lista?bloq:!!document.querySelector(`.card[data-info="${k}"] .mas.ok`);
  const det=[(c.generos||[]).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
  p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?"En tus listas":"Añadir a pendientes"}</button>`;
- document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");
+ document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");document.documentElement.classList.add("hoja");
  p.querySelector(".shx").onclick=cerrarInfo;
- p.querySelector(".add").onclick=()=>{cerrarInfo();if(!lista)mas?.click();else if(vista)quitarVista(c.tmdb_id);else peliVista(c.tmdb_id)};
+ p.querySelector(".add").onclick=()=>{if(!lista)return anadir(k,p.querySelector(".add"));cerrarInfo();if(vista)quitarVista(c.tmdb_id);else peliVista(c.tmdb_id)};
 }
-const cerrarInfo=()=>$("sh").classList.remove("on");
+const cerrarInfo=()=>{$("sh").classList.remove("on");document.documentElement.classList.remove("hoja")};
 $("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")cerrarInfo()});
-let shY=null;
-$("sh").addEventListener("touchstart",e=>{shY=$("sh").firstElementChild.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
-$("sh").addEventListener("touchend",e=>{if(shY!==null&&e.changedTouches[0].clientY-shY>90)cerrarInfo()},{passive:true});
+let shY=null,shD=0;
+const shp=()=>$("sh").firstElementChild;
+$("sh").addEventListener("touchstart",e=>{shY=shp().scrollTop<=0?e.touches[0].clientY:null;shD=0},{passive:true});
+$("sh").addEventListener("touchmove",e=>{
+ if(shY===null)return;
+ const d=e.touches[0].clientY-shY;
+ if(d<=0&&!shD)return;
+ shD=Math.max(0,d);e.preventDefault();
+ const p=shp();p.style.transition="none";p.style.transform=`translateY(${shD}px)`;
+},{passive:false});
+const soltar=()=>{if(shY===null)return;const p=shp();p.style.transition="";p.style.transform="";if(shD>110)cerrarInfo();shY=null;shD=0};
+$("sh").addEventListener("touchend",soltar);$("sh").addEventListener("touchcancel",soltar);
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden||!U||window._busy||Date.now()-ultima<60000||$("sh").classList.contains("on")||$("cf").classList.contains("on")||document.activeElement?.matches("input"))return;
  cargar().then(draw).catch(()=>{});
@@ -936,7 +949,7 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape")cerrarInfo();if(e.key
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
 const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
- qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um),add:t=>anadir(t.dataset.add,t)};
+ qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um)};
 
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
@@ -1007,6 +1020,7 @@ document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 const vv=window.visualViewport;
 if(vv){const alto=()=>{const kb=innerHeight-vv.height;document.documentElement.style.setProperty("--kb",(kb>150?kb:0)+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
 document.addEventListener("touchmove",e=>{
+ if($("sh").classList.contains("on")){if(!e.target.closest(".shp"))e.preventDefault();return}
  if(!document.body.classList.contains("fijo"))return;
  if(e.target.closest(".shp"))return;
  const br=e.target.closest("#br");
@@ -1056,15 +1070,16 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>{
  if(window.navigator.standalone!==true)return;
  const el=$("ptr");
  if(!el)return;
- let y0=0,tirando=false,activo=false;
+ let y0=0,x0=0,tirando=false,activo=false;
  const UMBRAL=80;
  document.addEventListener("touchstart",e=>{
-  if(tab=="exp"||window.scrollY>0||e.touches.length!==1)return;
-  y0=e.touches[0].clientY;activo=true;
+  if(tab=="exp"||$("sh").classList.contains("on")||window.scrollY>0||e.touches.length!==1)return;
+  y0=e.touches[0].clientY;x0=e.touches[0].clientX;activo=true;
  },{passive:true});
  document.addEventListener("touchmove",e=>{
   if(!activo)return;
   const dy=e.touches[0].clientY-y0;
+  if(!tirando&&Math.abs(e.touches[0].clientX-x0)>Math.abs(dy)){activo=false;return}
   if(dy<=0){el.style.opacity=0;el.style.transform="translate(-50%, -60px)";return}
   tirando=true;
   const p=Math.min(dy/UMBRAL,1);
