@@ -163,6 +163,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   cursor: pointer; padding: 4px 8px; border-radius: 8px;
   transition: opacity .2s ease;
 }
+#topbar .tb-btn[hidden] { display: none; }
 #topbar .tb-btn:active { opacity: 0.5; }
 
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
@@ -199,7 +200,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .row > .btn-del { position: absolute; top: 0; bottom: 0; right: 0; width: 88px; height: auto; border-radius: 0; background: var(--rd); color: #fff; flex-direction: column; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; transform: translateX(calc(100% + var(--dx, 0px))); }
 .row > .btn-del:active { background: var(--rd); opacity: .7; }
 .row.drag > * { transition: none; }
-@media (hover: hover) and (pointer: fine) { .row > .btn-del { position: static; width: 36px; height: 36px; border-radius: 50%; background: transparent; color: var(--rd); transform: none; } .row > .btn-del:active { background: transparent; } .row > .btn-del span { display: none; } }
 .snh { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .sn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(118,118,128,.1); color: var(--tx); font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; text-align: left; transition: background 0.2s; }
 .sn:active { background: rgba(118,118,128,.2); }
@@ -345,10 +345,14 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 #fm.on { visibility: visible; opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 #tbar button.on svg .f { fill: currentColor; fill-opacity: .22; }
-@media (hover: hover) and (pointer: fine) {
-  .row > .btn-del { opacity: 0; transition: opacity .2s ease; }
-  .row:hover > .btn-del, .row > .btn-del:focus-visible { opacity: 1; }
-}
+@media (hover: hover) and (pointer: fine) { .row:has(> .btn-del):hover { --dx: -88px; } }
+.tbrow { position: relative; height: 36px; display: flex; align-items: center; justify-content: space-between; }
+.tbrow > .topbar-title, .tbrow > .tb-btn { transition: opacity .25s ease; }
+.tbs { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transform: translateX(24px); transition: opacity .25s ease, transform .4s var(--ios); }
+.tbs input { padding: 6px 0; }
+.tbs .cl { height: 28px; }
+.tbrow.buscando > .tbs { opacity: 1; pointer-events: auto; transform: none; }
+.tbrow.buscando > .topbar-title, .tbrow.buscando > .tb-btn { opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -745,7 +749,17 @@ const phF=()=>FT.find(x=>x[0]==ft)[2];
 const menuF=on=>{const m=$("fm");m.innerHTML=FT.map(x=>`<button role="menuitemradio" aria-checked="${x[0]==ft}" data-ft="${x[0]}"><span>${x[1]}</span><span>${x[0]==ft?svg(18,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.2):""}</span></button>`).join("");m.classList.toggle("on",on)};
 function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i)i.placeholder=phF();$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
 const caja=(id,ph,val,at="")=>`<div class="sb"><input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
-const cuerpo=()=>enAgenda()?`<div id="lst">${agenda(tab=="pel")}</div>`:`<div class="tools">${caja("q","Buscar en tu lista…",q)}</div><div id="lst">${listado()}</div>`;
+const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
+let bus=false;
+const cabecera=label=>`<div class="tbrow${bus?" buscando":""}"><span class="topbar-title">${label}</span><button class="tb-btn" id="tb-lupa" aria-label="Buscar en tu lista"${enAgenda()?" hidden":""}>${svg(24,IC.exp,1.9)}</button><div class="tbs"${bus?"":" inert"}>${caja("q","Buscar en tu lista",q)}<button class="tb-btn" id="tb-canc">Cancelar</button></div></div>`;
+function buscarLista(on){
+ const f=document.querySelector(".tbrow");if(!f)return;
+ bus=on;f.classList.toggle("buscando",on);f.querySelector(".tbs").inert=!on;
+ const i=$("q");
+ if(on)return i.focus();
+ const habia=q;q="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");
+ if(habia)$("lst").innerHTML=listado();
+}
 const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"')}</div><div id="br"></div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
 
@@ -763,7 +777,7 @@ function draw(){
  topbar.classList.add("on");
  
  if(tab=="ser"||tab=="pel") {
-   topbar.innerHTML = `<span class="topbar-title">${label}</span>`+seg(sub[tab],"sub",SS);
+   topbar.innerHTML = cabecera(label)+seg(sub[tab],"sub",SS);
    topbar.classList.add("has-seg");
  } else if(tab=="res") {
    topbar.innerHTML = `<span class="topbar-title" id="tb-res-title">Resumen</span>`;
@@ -839,6 +853,8 @@ const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,c
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
  if(bid=="tb-perfil"){tab="per";window.scrollTo(0,0);draw();anim();return}
+ if(bid=="tb-lupa")return buscarLista(true);
+ if(bid=="tb-canc")return buscarLista(false);
  if(bid=="tb-out"){sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());return}
  if(bid=="tb-filtros"){menuF(!$("fm").classList.contains("on"));return}
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
@@ -847,8 +863,8 @@ document.addEventListener("click",e=>{
  if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t){const o=e.target.closest(".row")?.querySelector(":scope > .bx > [data-op]");if(o)togP(o);return}const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(d.lk);
  if((d.sub||d.rs)&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
- if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
- if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub[tab]=d.sub;q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
+ if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
+ if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-lupa").hidden=d.sub=="pro";q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
  if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
  if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
  if(t.id=="out")return sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());
