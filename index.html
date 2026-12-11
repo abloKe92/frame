@@ -313,9 +313,9 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   :root { --content-max: 780px; }
   main { padding-top: calc(var(--top-h) + 24px); padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
   #topbar {
-    padding-top: 12px;
-    padding-left: max(24px, calc(50vw - 390px + 24px));
-    padding-right: max(24px, calc(50vw - 390px + 24px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+    padding-left: max(24px, env(safe-area-inset-left, 0px), calc(50vw - 390px + 24px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px), calc(50vw - 390px + 24px));
   }
   #topbar .seg { margin-top: 0; max-width: 780px; width: 100%; }
   .seg { margin: 0 auto; }
@@ -548,6 +548,7 @@ function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`)
  flip(c)}
 // FIX B: togEp revalida contra CAT y usa hoyL() fresco
 async function togEp(b){
+ if(b.disabled)return;
  const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
  // buscar el episodio en EB para revalidar
  let ep=null;for(const sid in EB){const f=EB[sid].find(e=>e.tmdb_id==id);if(f){ep=f;break}}
@@ -565,7 +566,9 @@ async function togEp(b){
   const head=sd.parentElement.closest(".pg").previousElementSibling;
   const m=head&&head.querySelector(".m");if(m)m.textContent=metaS(c,info(c));
  }
+ b.disabled=true;
  const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
+ b.disabled=false;
  if(r.error){
   // Rollback
   b.classList.toggle("ok",on);
@@ -702,8 +705,8 @@ function listado(){
  else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chkP(c)}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
-  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
- return `${L.length} resultados${h}`}
+  h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min ${VIS.get("movie:"+c.tmdb_id)?"· visto "+fechaL(dstr(new Date(VIS.get("movie:"+c.tmdb_id)))):""}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
+ return `${plural(L.length,"resultado","resultados")}${h}`}
 
 let ft="all";
 const FT=[["all","Series y películas","Buscar serie o película…"],["tv","Solo series","Buscar serie…"],["movie","Solo películas","Buscar película…"]];
@@ -803,7 +806,8 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textCon
  if(error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo añadir")}
  const r=await pendAdd(tipo,+id);
  if(r.error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo guardar")}
- await cargar();b.textContent="Añadido";aviso("Añadido a Pendiente")}
+ try{await cargar()}catch{return aviso("Añadido, pero no se pudo recargar la lista")}
+ b.textContent="Añadido";aviso("Añadido a Pendiente")}
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
 const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
@@ -898,7 +902,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>{
  document.addEventListener("touchmove",e=>{
   if(!activo)return;
   const dy=e.touches[0].clientY-y0;
-  if(dy<=0)return;
+  if(dy<=0){el.style.opacity=0;el.style.transform="translate(-50%, -60px)";return}
   tirando=true;
   const p=Math.min(dy/UMBRAL,1);
   el.style.transform=`translate(-50%, ${-60+p*80}px)`;
