@@ -237,26 +237,26 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 
 #tbar {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
   z-index: 40;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 12px));
   display: flex;
-  justify-content: center;
+  align-items: stretch;
+  padding: 6px;
   background: var(--glass);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  border-top: 0.5px solid var(--bd);
-  transition: transform 0.3s ease;
-  padding: 4px max(12px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
-  border-radius: 0;
-  width: 100%;
-  height: auto;
+  border: 0.5px solid var(--bd);
+  border-radius: 32px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
 }
 #tbar button {
-  flex: 1; max-width: 140px; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  flex: 1; min-width: 0; height: 50px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   border: 0; background: transparent; color: var(--mu);
-  font: inherit; font-size: 10px; letter-spacing: -0.2px; font-weight: 500;
-  padding: 4px 0 2px; cursor: pointer; transition: color 0.3s ease;
+  font: inherit; font-size: 10px; line-height: 1.2; letter-spacing: -0.2px; font-weight: 500;
+  padding: 0; cursor: pointer; transition: color 0.3s ease;
 }
 #tbar button.on { color: var(--ac); }
 #tbar button:active { transform: scale(0.9); }
@@ -319,27 +319,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   }
   #topbar .seg { margin-top: 0; max-width: 780px; width: 100%; }
   .seg { margin: 0 auto; }
-}
-
-@media (min-width: 1024px) and (min-height: 600px) {
-  #tbar {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: auto;
-    min-width: 480px;
-    max-width: 640px;
-    /* FIX #17: margin-bottom no funciona en fixed con bottom:0; usamos bottom */
-    bottom: 16px;
-    margin: 0;
-    border-radius: 26px;
-    border: 0.5px solid var(--bd);
-    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
-    border-bottom: 0.5px solid var(--bd);
-  }
-  #tbar button { max-width: none; }
-  #hoy { bottom: 100px; right: 40px; }
-  #ts { bottom: 110px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
