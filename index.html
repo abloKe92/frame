@@ -321,7 +321,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   .seg { margin: 0 auto; }
 }
 
-@media (orientation: landscape), (min-width: 1024px) {
+@media (min-width: 1024px) and (min-height: 600px) {
   #tbar {
     left: 50%;
     right: auto;
@@ -898,6 +898,13 @@ document.addEventListener("touchmove",e=>{
  const br=e.target.closest("#br");
  if(!br||br.scrollHeight<=br.clientHeight)e.preventDefault();
 },{passive:false});
+
+window.addEventListener("orientationchange",()=>setTimeout(()=>{
+ if(document.activeElement?.tagName=="INPUT")return;
+ const y=window.scrollY;
+ document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";
+ window.scrollTo(0,y);
+},300));
 
 (function ptr(){
  if(window.navigator.standalone!==true)return;
