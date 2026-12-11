@@ -353,6 +353,28 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .tbs .cl { height: 28px; }
 .tbrow.buscando > .tbs { opacity: 1; pointer-events: auto; transform: none; }
 .tbrow.buscando > .topbar-title, .tbrow.buscando > .tb-btn { opacity: 0; pointer-events: none; }
+/* Eliminar: el contenido se contrae y el hueco es siempre rojo */
+.row > * { transform: none; }
+.row:has(> .btn-del) { padding-right: calc(16px - var(--dx, 0px)); transition: padding .35s var(--ios), background-color .45s var(--ios), filter .15s; }
+.row:has(> .btn-del) .t, .row:has(> .btn-del) .m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.off { opacity: 1; }
+.row > .btn-del, .row > .btn-del:active { width: calc(0px - var(--dx, 0px)); min-width: 0; padding: 0; overflow: hidden; white-space: nowrap; transform: none; background: var(--rd); transition: width .35s var(--ios), opacity .2s; }
+.row.drag, .row.drag > .btn-del { transition: none; }
+/* Vacíos y Explorar */
+.nada { text-align: center; color: var(--mu); padding: 64px 24px; font-size: 15px; }
+.nada svg { display: block; margin: 0 auto 12px; opacity: .6; }
+.nada b { display: block; color: var(--tx); font-size: 22px; margin-bottom: 4px; }
+.sb > svg { flex: none; color: var(--mu); margin-right: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; padding-top: 4px; }
+.card { min-width: 0; animation: up .35s var(--ios) both; }
+.ph { position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.ph img { width: 100%; height: 100%; object-fit: cover; }
+.mas { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); cursor: pointer; transition: transform .3s var(--ios), background-color .3s; }
+.mas:active { transform: scale(.9); }
+.mas.ok { background: var(--ac); color: #fff; }
+.mas.load svg { animation: spin 1s linear infinite; }
+.card .t { font-size: 13px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .m { font-size: 12px; color: var(--mu); }
 </style>
 </head>
 <body>
@@ -741,14 +763,20 @@ function listado(){
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min${futP(c)?" · estreno "+fechaES(c.fecha_estreno):""}`,`<div class="bx">${chkP(c)}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min ${VIS.get("movie:"+c.tmdb_id)?"· visto "+fechaL(dstr(new Date(VIS.get("movie:"+c.tmdb_id)))):""}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
- return `${plural(L.length,"resultado","resultados")}${h}`}
+ if(L.length)return h;
+ const que=tab=="ser"?"series":"películas";
+ return q?nada("Sin resultados",`Nada coincide con «${esc(q)}».`):nada(`No hay ${que} ${st=="pen"?"pendientes":"vistas"}`,"Aquí aparecerán cuando las tengas.")}
 
 let ft="all";
 const FT=[["all","Series y películas","Buscar serie o película…"],["tv","Solo series","Buscar serie…"],["movie","Solo películas","Buscar película…"]];
 const phF=()=>FT.find(x=>x[0]==ft)[2];
 const menuF=on=>{const m=$("fm");m.innerHTML=FT.map(x=>`<button role="menuitemradio" aria-checked="${x[0]==ft}" data-ft="${x[0]}"><span>${x[1]}</span><span>${x[0]==ft?svg(18,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.2):""}</span></button>`).join("");m.classList.toggle("on",on)};
 function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i)i.placeholder=phF();$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
-const caja=(id,ph,val,at="")=>`<div class="sb"><input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
+const nada=(t,x)=>`<div class="nada">${svg(44,IC.exp,1.4)}<b>${t}</b>${x}</div>`;
+const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
+const MAS=svg(20,'<path d="M12 5v14M5 12h14"/>',2.4),HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6),GIRO=svg(18,'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',2.4);
+const tarjeta=(r,k,ya)=>`<div class="card"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<button class="mas${ya?" ok":""}" data-add="${k}" aria-label="${ya?"Añadido":"Añadir a pendientes"}: ${esc(r.titulo)}"${ya?" disabled":""}>${ya?HECHO:MAS}</button></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
+const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
 let bus=false;
 const cabecera=label=>`<div class="tbrow${bus?" buscando":""}"><span class="topbar-title">${label}</span><button class="tb-btn" id="tb-lupa" aria-label="Buscar en tu lista"${enAgenda()?" hidden":""}>${svg(24,IC.exp,1.9)}</button><div class="tbs"${bus?"":" inert"}>${caja("q","Buscar en tu lista",q)}<button class="tb-btn" id="tb-canc">Cancelar</button></div></div>`;
@@ -760,7 +788,7 @@ function buscarLista(on){
  const habia=q;q="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");
  if(habia)$("lst").innerHTML=listado();
 }
-const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"')}</div><div id="br"></div>`;
+const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"')}</div><div id="br">${eq.trim().length>=2?"":inicio()}</div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
 
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
@@ -822,29 +850,27 @@ async function buscar(){
  const bq=$("bq");if(!bq)return;
  const t=bq.value.trim();
  const my=++busqToken;
- if(t.length<2){const br=$("br");if(br)br.innerHTML="";return}
+ if(t.length<2){const br=$("br");if(br)br.innerHTML=inicio();return}
  const br=$("br");if(!br)return;
- br.innerHTML=vacio("Buscando…");
+ br.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t}});
  if(my!==busqToken)return;
  const bqNow=$("bq");const brNow=$("br");
  if(!bqNow||!brNow||bqNow.value.trim()!==t)return;
- if(error||!data){brNow.innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
+ if(error||!data){brNow.innerHTML=nada("No se pudo buscar","Inténtalo de nuevo.");return}
  const R=data.resultados.filter(r=>ft=="all"||r.tipo==ft);
  brNow.innerHTML=R.length
-  ?R.map(r=>{
-      const k=r.tipo+":"+r.id,ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
-      return fila({titulo:r.titulo,poster:r.poster},`${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}`,`<button class="btn" data-add="${k}" ${ya?"disabled":""}>${ya?"Añadido":"＋ Pendiente"}</button>`);
-    }).join("")
-  :vacio("Sin resultados.");
+  ?`<div class="cards">${R.map(r=>{const k=r.tipo+":"+r.id,ya=!!(CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length));return tarjeta(r,k,ya)}).join("")}</div>`
+  :nada("Sin resultados","Prueba con otro título.");
 }
-async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textContent="Añadiendo…";
+async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.classList.add("load");b.innerHTML=GIRO;
+ const fallo=m=>{b.disabled=false;b.classList.remove("load");b.innerHTML=MAS;aviso(m)};
  const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
- if(error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo añadir")}
+ if(error)return fallo("No se pudo añadir");
  const r=await pendAdd(tipo,+id);
- if(r.error){b.disabled=false;b.textContent="＋ Pendiente";return aviso("No se pudo guardar")}
- try{await cargar()}catch{return aviso("Añadido, pero no se pudo recargar la lista")}
- b.textContent="Añadido";aviso("Añadido a Pendiente")}
+ if(r.error)return fallo("No se pudo guardar");
+ try{await cargar()}catch{aviso("Añadido, pero no se pudo recargar la lista")}
+ b.classList.remove("load");b.classList.add("ok");b.innerHTML=HECHO;aviso("Añadido a Pendiente")}
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
 const H={sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,cl:limpiar,
