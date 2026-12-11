@@ -401,6 +401,10 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 #ts.act { pointer-events: auto; }
 html.hoja { overflow: hidden; }
 .mas { pointer-events: none; }
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+.shp { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.shc { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 44px; padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -908,13 +912,14 @@ function abrirEp(id){
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
  p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button>${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>`;
- document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");document.documentElement.classList.add("hoja");
+ document.activeElement?.blur();envolver(p);sh.classList.add("on");document.documentElement.classList.add("hoja");
  p.querySelector(".shx").onclick=cerrarInfo;
  p.querySelector(".add").onclick=async()=>{cerrarInfo();const k="episode:"+id;
   if(vis)VIS.delete(k);else VIS.set(k,new Date().toISOString());draw();
   const r=vis?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
   if(r.error){if(vis)VIS.set(k,new Date().toISOString());else VIS.delete(k);draw();aviso(ERR)}};
 }
+const envolver=p=>{const x=p.querySelector(".shx"),c=document.createElement("div");c.className="shc";while(x.nextSibling)c.appendChild(x.nextSibling);p.appendChild(c)};
 const RES={};
 function abrirInfo(k){
  const c=CAT[k]||{},lista=tab!="exp",r=lista?c:RES[k];if(!r?.titulo)return;
@@ -923,7 +928,7 @@ function abrirInfo(k){
  const det=[(c.generos||[]).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
  p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?"En tus listas":"Añadir a pendientes"}</button>`;
- document.activeElement?.blur();p.scrollTop=0;sh.classList.add("on");document.documentElement.classList.add("hoja");
+ document.activeElement?.blur();envolver(p);sh.classList.add("on");document.documentElement.classList.add("hoja");
  p.querySelector(".shx").onclick=cerrarInfo;
  p.querySelector(".add").onclick=()=>{if(!lista)return anadir(k,p.querySelector(".add"));cerrarInfo();if(vista)quitarVista(c.tmdb_id);else peliVista(c.tmdb_id)};
 }
@@ -931,7 +936,7 @@ const cerrarInfo=()=>{$("sh").classList.remove("on");document.documentElement.cl
 $("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")cerrarInfo()});
 let shY=null,shD=0;
 const shp=()=>$("sh").firstElementChild;
-$("sh").addEventListener("touchstart",e=>{shY=shp().scrollTop<=0?e.touches[0].clientY:null;shD=0},{passive:true});
+$("sh").addEventListener("touchstart",e=>{shY=(shp().querySelector(".shc")?.scrollTop??1)<=0?e.touches[0].clientY:null;shD=0},{passive:true});
 $("sh").addEventListener("touchmove",e=>{
  if(shY===null)return;
  const d=e.touches[0].clientY-shY;
