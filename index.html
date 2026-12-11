@@ -99,6 +99,11 @@ main.con-topbar {
 }
 
 h2 { margin: 0; }
+#tb-filtros.act svg { fill: currentColor; }
+#fm { position: fixed; z-index: 60; top: calc(var(--top-h) - 4px); right: max(16px, env(safe-area-inset-right, 0px), calc((100vw - 780px) / 2)); width: 240px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 0.5px solid var(--bd); border-radius: 14px; box-shadow: 0 12px 44px rgba(0,0,0,.2); overflow: hidden; display: none; }
+#fm.on { display: block; }
+#fm button { display: flex; justify-content: space-between; width: 100%; border: 0; background: transparent; color: var(--tx); font: inherit; font-size: 17px; padding: 12px 16px; cursor: pointer; }
+#fm button + button { border-top: 0.5px solid var(--bd); }
 body.fijo #br { position: fixed; top: calc(var(--top-h) + 76px); bottom: var(--kb, 0px); left: 0; right: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 max(16px, calc((100% - var(--content-max)) / 2 + 16px)) calc(120px + env(safe-area-inset-bottom, 0px)); }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
@@ -364,6 +369,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 <div id="ld"><div class="hud"><svg class="reel" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/><g fill="currentColor" opacity=".85"><circle cx="32" cy="15" r="6"/><circle cx="48.2" cy="26.7" r="6"/><circle cx="42" cy="45.8" r="6"/><circle cx="22" cy="45.8" r="6"/><circle cx="15.8" cy="26.7" r="6"/></g></svg></div></div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
+<div id="fm" role="menu" aria-label="Filtrar búsqueda"></div>
 <nav id="tbar" aria-label="Navegación"></nav>
 <button id="hoy" class="btn" aria-label="Ir al día de hoy">Hoy</button>
 <div id="cf" role="dialog" aria-modal="true" aria-labelledby="cft">
@@ -720,15 +726,20 @@ function listado(){
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min · visto ${(VIS.get("movie:"+c.tmdb_id)||"").slice(0,10)}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}${quitar("movie:"+c.tmdb_id)}</div>`)).join("")}
  return `${L.length} resultados${h}`}
 
+let ft="all";
+const FT=[["all","Series y películas","Buscar serie o película…"],["tv","Solo series","Buscar serie…"],["movie","Solo películas","Buscar película…"]];
+const phF=()=>FT.find(x=>x[0]==ft)[2];
+const menuF=on=>{const m=$("fm");m.innerHTML=FT.map(x=>`<button role="menuitemradio" aria-checked="${x[0]==ft}" data-ft="${x[0]}"><span>${x[1]}</span><span>${x[0]==ft?"✓":""}</span></button>`).join("");m.classList.toggle("on",on)};
+function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i)i.placeholder=phF();$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
 const caja=(id,ph,val,at="")=>`<div class="sb"><input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>enAgenda()?`<div id="lst">${agenda(tab=="pel")}</div>`:`<div class="tools">${caja("q","Buscar en tu lista…",q)}</div><div id="lst">${listado()}</div>`;
-const explorar=()=>`<div class="tools">${caja("bq","Buscar serie o película…",eq,'autocomplete="off"')}</div><div id="br"></div>`;
+const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"')}</div><div id="br"></div>`;
 const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${sec("iw","Información general",seg(rs,"rs")+`<div id="rsx">${stats()}</div>`)}<p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
 
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
 
 function draw(){
- hoy=hoyL();_infoCache.clear();renderTbar();
+ hoy=hoyL();_infoCache.clear();renderTbar();menuF(false);
  const t=$("ttl"),mini=$("ttl-mini");
  const label=TABS.find(x=>x[0]==tab)[1];
  t.textContent=label; mini.textContent=label;
@@ -745,7 +756,7 @@ function draw(){
    topbar.innerHTML = `<span class="topbar-title" id="tb-res-title">Resumen</span><button class="tb-btn" id="tb-perfil" aria-label="Perfil">${svg(24,IC.per,1.8)}</button>`;
    topbar.classList.remove("has-seg");
  } else if(tab=="exp") {
-   topbar.innerHTML = `<span class="topbar-title" id="tb-exp-title">Explorar</span><button class="tb-btn" id="tb-filtros" aria-label="Filtros">${svg(24,'<path d="M4 6h16M4 12h16M4 18h16"/>',1.8)}</button>`;
+   topbar.innerHTML = `<span class="topbar-title" id="tb-exp-title">Explorar</span><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros">${svg(24,'<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',1.8)}</button>`;
    topbar.classList.remove("has-seg");
  } else if(tab=="per") {
    topbar.innerHTML = `<span class="topbar-title" id="tb-per-title">Perfil</span><button class="tb-btn" id="tb-out" aria-label="Cerrar sesión">${svg(24,'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',1.8)}</button>`;
@@ -800,8 +811,9 @@ async function buscar(){
  const bqNow=$("bq");const brNow=$("br");
  if(!bqNow||!brNow||bqNow.value.trim()!==t)return;
  if(error||!data){brNow.innerHTML=vacio("No se pudo buscar. Inténtalo de nuevo.");return}
- brNow.innerHTML=data.resultados.length
-  ?data.resultados.map(r=>{
+ const R=data.resultados.filter(r=>ft=="all"||r.tipo==ft);
+ brNow.innerHTML=R.length
+  ?R.map(r=>{
       const k=r.tipo+":"+r.id,ya=CAT[k]&&(PEN.has(k)||VIS.has(k)||r.tipo=="tv"&&info(CAT[k]).v.length);
       return fila({titulo:r.titulo,poster:r.poster},`${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}`,`<button class="btn" data-add="${k}" ${ya?"disabled":""}>${ya?"Añadido":"＋ Pendiente"}</button>`);
     }).join("")
@@ -822,11 +834,13 @@ document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
  if(bid=="tb-perfil"){tab="per";window.scrollTo(0,0);draw();anim();return}
  if(bid=="tb-out"){sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());return}
- if(bid=="tb-filtros"){aviso("Próximamente: filtros por tipo (Series/Películas)");return}
+ if(bid=="tb-filtros"){menuF(!$("fm").classList.contains("on"));return}
+ const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
+ menuF(false);
  
  if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t)return;const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(d.lk);
- if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
+ if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
  if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));return swap($("sx"),()=>{sub[tab]=d.sub;q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
  if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
  if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
