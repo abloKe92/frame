@@ -133,6 +133,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #topbar .tb-btn:active { opacity: 0.5; }
 
 .sech { padding: 0 8px; margin: 28px 0 12px; }
+#app > .sech:first-child { margin-top: 4px; }
 .sech h2 { font-size:1.4118rem; font-weight: 700; letter-spacing: -0.5px; }
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
 .sec h2 { font-size:1.4118rem; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
@@ -298,7 +299,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .seg::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 10px; background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,.15); transform: translateX(calc(var(--i) * 100%)); transition: transform .4s var(--ios); }
 @media (prefers-color-scheme: dark) { .seg::before { background: #636366; } }
 .seg button, .seg button.on { position: relative; background: transparent; box-shadow: none; }
-body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 #topbar.has-seg { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 8px; }
 #topbar.has-seg .topbar-title { padding-left: 4px; }
 #tbar button.on svg { animation: none; }
@@ -310,12 +310,12 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 #tbar button.on svg .f { fill: currentColor; fill-opacity: .22; }
 @media (hover: hover) and (pointer: fine) { .row:has(> .btn-del):hover { --dx: -88px; } }
 .tbrow { position: relative; height: 36px; display: flex; align-items: center; justify-content: space-between; }
-.tbrow > .topbar-title, .tbrow > .tb-btn { transition: opacity .25s ease; }
+.tbrow > .topbar-title, .tbrow > .tb-btn, .tbrow > .tbg { transition: opacity .25s ease; }
 .tbs { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transform: translateX(24px); transition: opacity .25s ease, transform .4s var(--ios); }
 .tbs input { padding: 6px 0; }
 .tbs .cl { height: 28px; }
 .tbrow.buscando > .tbs { opacity: 1; pointer-events: auto; transform: none; }
-.tbrow.buscando > .topbar-title, .tbrow.buscando > .tb-btn { opacity: 0; pointer-events: none; }
+.tbrow.buscando > .topbar-title, .tbrow.buscando > .tb-btn, .tbrow.buscando > .tbg { opacity: 0; pointer-events: none; }
 /* Eliminar: el contenido se contrae y el hueco es siempre rojo */
 .row > * { transform: none; }
 .row:has(> .btn-del) { padding-right: calc(16px - max(var(--dx, 0px), -88px)); transition: padding .35s var(--ios), background-color .45s var(--ios), filter .15s, transform .3s var(--ios); }
@@ -332,10 +332,6 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .card { min-width: 0; animation: up .35s var(--ios) both; }
 .ph { position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size:1.4118rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
 .ph img { width: 100%; height: 100%; object-fit: cover; }
-.mas { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); cursor: pointer; transition: transform .3s var(--ios), background-color .3s; }
-.mas:active { transform: scale(.9); }
-.mas.ok { background: var(--ac); color: #fff; }
-.mas.load svg { animation: spin 1s linear infinite; }
 .card .t { font-size:0.7647rem; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .m { font-size:0.7059rem; color: var(--mu); }
 .inf { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); cursor: pointer; }
@@ -352,7 +348,6 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .shx { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(118,118,128,.18); color: var(--mu); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .shp .add { width: 100%; margin-top: 20px; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; background: var(--ac); color: #fff; cursor: pointer; }
 .shp .add:disabled { background: rgba(118,118,128,.18); color: var(--mu); }
-@media (min-width: 640px) { body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 108px); } }
 .row[data-peli] { cursor: pointer; }
 .row[data-peli]:active, .card:active .ph { filter: brightness(.95); }
 #of { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; }
@@ -362,8 +357,7 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 [data-epi] { cursor: pointer; }
 #ts button { border: 0; background: transparent; color: var(--ac); font: inherit; font-weight: 600; margin-left: 14px; cursor: pointer; }
 #ts.act { pointer-events: auto; }
-html.hoja { overflow: hidden; }
-.mas { pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { html.hoja { overflow: hidden; } }
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
 .shp { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
@@ -388,6 +382,80 @@ html.hoja { overflow: hidden; }
 .fu{color:var(--wa);font-weight:500}
 input,#lg input{font-size:max(16px,1rem)}
 #lg button:disabled{opacity:.5}
+
+/* ---- Frame: títulos grandes que se colapsan al desplazar ---- */
+#topbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;min-height:0}
+#topbar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:.5px solid var(--bd);opacity:var(--m,1)}
+#topbar .seg{margin-top:6px}
+.tbrow{justify-content:flex-end}
+.tbrow > .topbar-title{position:absolute;left:0;right:0;text-align:center;pointer-events:none;opacity:calc((var(--c,1) - .55)*3)}
+.tbg{display:flex;gap:2px}
+.tbg[hidden]{display:none}
+.tlg{flex:none;height:calc(46px*(1 - var(--c,1)));opacity:calc(1 - var(--c,1)*1.7);overflow:hidden;display:flex;align-items:flex-end;padding:0 4px}
+.tlg h1{margin:0;height:46px;line-height:46px;font-size:min(2.0588rem,40px);font-weight:700;letter-spacing:-.8px;white-space:nowrap}
+.fmh{padding:12px 16px 8px;font-size:.7647rem;font-weight:600;color:var(--mu)}
+.fmh + button{border-top:.5px solid var(--bd)}
+
+/* ---- Frame: tarjeta ya añadida en Explorar ---- */
+.card .ph::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .35s var(--ios);pointer-events:none}
+.card.ya .ph::after{opacity:1}
+.yab{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .3s var(--ios),transform .5s cubic-bezier(.34,1.56,.64,1)}
+.card.ya .yab{opacity:1;transform:none}
+.yab span{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--ac);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.shp .add{display:flex;align-items:center;justify-content:center;gap:6px}
+.shp .alt{width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;background:rgba(118,118,128,.12);color:var(--ac);cursor:pointer}
+.shp .alt:active{opacity:.6}
+
+/* ---- Frame: aviso con detalle ---- */
+#ts{display:flex;align-items:center;gap:16px;text-align:left;border-radius:20px;padding:12px 16px 12px 18px}
+#ts .tsx{display:flex;flex-direction:column;min-width:0;gap:1px}
+#ts .tsx b{font-weight:600}
+#ts .tsx span{color:var(--mu);font-size:.7647rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(240px,55vw)}
+#ts button{margin-left:0;flex:none}
+
+/* ---- Frame: secciones, estado de serie ---- */
+.sech2{display:flex;align-items:baseline;gap:8px;padding:0 8px;margin:22px 0 10px}
+.sech2:first-child{margin-top:4px}
+.sech2 h2{font-size:1.1765rem;font-weight:700;letter-spacing:-.5px}
+.sech2 span{color:var(--mu);font-size:.8235rem}
+.est{font-weight:600}
+.est-ok{color:var(--ok)}.est-wa{color:var(--wa)}.est-rd{color:var(--rd)}.est-mu{color:var(--mu)}
+
+/* ---- Frame: Perfil ---- */
+.gen{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
+.gh{font-weight:600;margin-bottom:10px}
+.gr{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:.8824rem}
+.gn{width:96px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb{flex:1;height:8px;border-radius:4px;background:rgba(118,118,128,.2);overflow:hidden}
+.gb i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.gc{width:28px;text-align:right;color:var(--mu)}
+.act{display:flex;gap:10px;height:150px;background:var(--card);border-radius:20px;padding:14px 16px 12px;margin-bottom:12px}
+.ab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.ab b{font-size:.7647rem;font-weight:600;color:var(--mu)}
+.ab .bar{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.ab .bar i{display:block;width:100%;max-width:34px;border-radius:8px;background:var(--ac);min-height:4px}
+.ab span{font-size:.7059rem;color:var(--mu)}
+.rowb{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rowb.dis{opacity:.55}
+.ico{width:44px;height:44px;border-radius:12px;background:rgba(118,118,128,.12);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}
+.rowb:active{transform:scale(.985)}
+.frm{display:flex;flex-direction:column;gap:10px}
+.frm input{flex:none;width:100%}
+.perr{color:var(--rd);font-size:.8235rem;min-height:18px;margin:10px 0 0;text-align:center}
+
+/* ---- Frame: apariencia manual ---- */
+:root[data-tema="light"]{--bg:#f2f2f7;--card:#ffffff;--tx:#000000;--mu:#6e6e73;--ac:#5856d6;--ok:#34c759;--wa:#ff9500;--bd:rgba(60,60,67,.12);--off:#e5e5ea;--rd:#ff3b30;--glass:rgba(255,255,255,0.85);color-scheme:light}
+:root[data-tema="dark"]{--bg:#000000;--card:#1c1c1e;--tx:#ffffff;--mu:#a1a1a6;--ac:#6a68f0;--ok:#30d158;--wa:#ff9f0a;--bd:rgba(255,255,255,.1);--off:#3a3a3c;--rd:#ff453a;--glass:rgba(28,28,30,0.85);color-scheme:dark}
+:root[data-tema="dark"] .stat,:root[data-tema="dark"] .row{box-shadow:none;border:.5px solid var(--bd)}
+:root[data-tema="light"] .stat,:root[data-tema="light"] .row{border:0}
+:root[data-tema="dark"] .seg::before{background:#636366}
+:root[data-tema="light"] .seg::before{background:var(--card)}
+:root[data-tema="dark"] .skel{background:linear-gradient(90deg,var(--off) 25%,rgba(255,255,255,.06) 50%,var(--off) 75%);background-size:200% 100%}
+:root[data-tema="light"] .skel{background:linear-gradient(90deg,var(--off) 25%,var(--card) 50%,var(--off) 75%);background-size:200% 100%}
+
+/* ---- Frame: fichas y capas a pantalla completa (iOS) ---- */
+@supports (height:100lvh){#sh,#cf,#lg,#of,#ld{bottom:auto;height:100lvh}}
+.shp{box-shadow:0 80px 0 0 var(--card)}
 </style>
 </head>
 <body>
@@ -427,6 +495,9 @@ input,#lg input{font-size:max(16px,1rem)}
 <div id="ts" role="status" aria-live="polite"></div>
 
 <script>
+let TEMA="sys";try{TEMA=localStorage.getItem("frame-tema")||"sys"}catch(_){}
+function aplicarTema(){document.documentElement.dataset.tema=TEMA;const c=TEMA=="dark"?"#000000":TEMA=="light"?"#f2f2f7":null;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=c||(m.media&&m.media.includes("dark")?"#000000":"#f2f2f7")})}
+aplicarTema();
 const IMG="https://image.tmdb.org/t/p/w185",IMGL="https://image.tmdb.org/t/p/w500";
 const $=id=>document.getElementById(id);
 // FIX #23: escapar también comillas simples
@@ -454,6 +525,7 @@ const puedeMarcarEp=e=>emitido(e)||VIS.has("episode:"+e.tmdb_id);
 const puedeMarcarPeli=c=>estrenada(c)||VIS.has("movie:"+c.tmdb_id);
 
 const fmtE=(t,e)=>`T${p2(t)} | E${p2(e)}`;
+const detEp=(e,c)=>`${c.titulo} · ${fmtE(e.temporada,e.episodio)}`;
 const tit=e=>{const t=(e.titulo||"").trim();return /^(episodio|episode)\s*\d+$/i.test(t)?"":t};
 const lineasE=e=>[fmtE(e.temporada,e.episodio),tit(e)].filter(Boolean);
 const sb=window.supabase.createClient(window.SB.url,window.SB.key);
@@ -461,7 +533,7 @@ let U=null,UE="",CAT={},EB={},VIS=new Map(),PEN=new Set();
 let tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",op=null,TS=new Set(),rs="ser",tb=null,bt=null;
 let busqToken=0;
 const TABS=[["res","Resumen"],["ser","Series"],["pel","Películas"],["exp","Explorar"],["per","Perfil"]];
-const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]];
+const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]],SS_SER=[["pen","En curso"],["vis","Vistas"],["pro","Próximamente"]];
 const ERR="No se ha podido guardar. Comprueba tu conexión.",MSG_VACIO="No quedan episodios por marcar";
 const svg=(n,b,sw=1.7)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const RG='<circle class="rg" cx="12" cy="12" r="10"/>';
@@ -496,14 +568,19 @@ async function todo(t,c,ord){
  const idx=[];for(let i=1000;i<total;i+=1000)idx.push(i);
  for(let j=0;j<idx.length;j+=6){const L=await Promise.all(idx.slice(j,j+6).map(i=>pag(i,false)));for(const r of L){if(r.error)throw r.error;out=out.concat(r.data)}}
  return out}
+let ADD=new Map(),HAYADD=true;
+async function cargarPend(){
+ if(HAYADD){try{const r=await todo("pendiente","tipo,tmdb_id,anadido_en",["tmdb_id","tipo"]);ADD=new Map(r.map(x=>[x.tipo+":"+x.tmdb_id,x.anadido_en]));return r}
+  catch(e){if(e&&(e.code=="42703"||/anadido_en/.test(e.message||"")))HAYADD=false;else throw e}}
+ ADD=new Map();return todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])}
 async function cargar(){
- const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,sinopsis,fecha_emision,duracion,still",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])]);
+ const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,sinopsis,fecha_emision,duracion,still",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),cargarPend()]);
  CAT={};c.forEach(x=>CAT[x.tipo+":"+x.tmdb_id]=x);EB={};e.forEach(x=>(EB[x.serie_id]=EB[x.serie_id]||[]).push(x));
  Object.values(EB).forEach(a=>a.sort((x,y)=>x.temporada-y.temporada||x.episodio-y.episodio));
  VIS=new Map(v.map(x=>[x.tipo+":"+x.tmdb_id,x.visto_en]));PEN=new Set(p.map(x=>x.tipo+":"+x.tmdb_id));
  ultima=Date.now();
 }
-const guardar=(tipo,id)=>U?sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"}):Promise.resolve({error:new Error("no user")});
+const guardar=(tipo,id,f)=>U?sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id,...(f?{visto_en:f}:{})},{onConflict:"user_id,tipo,tmdb_id"}):Promise.resolve({error:new Error("no user")});
 const pendAdd=(tipo,id)=>U?sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"}):Promise.resolve({error:new Error("no user")});
 const vistoEp=e=>VIS.has("episode:"+e.tmdb_id);
 function info(c){
@@ -515,11 +592,17 @@ function info(c){
 const series=()=>Object.values(CAT).filter(c=>c.tipo=="tv"),pelis=()=>Object.values(CAT).filter(c=>c.tipo=="movie");
 const metaS=(c,i)=>`${c.anio||""} · ${i.v.length}/${i.a.length} episodios`;
 const pct=i=>(i.a.length?Math.round(i.v.length/i.a.length*100):0)+"%";
-const setMeta=(m,c)=>{const i=info(c);m.textContent=metaS(c,i);m.style.setProperty("--p",pct(i));m.style.setProperty("--pc",i.done?"var(--ok)":"var(--ac)")};
+const ESTADO={"Returning Series":["En emisión","ok"],"In Production":["En producción","wa"],"Planned":["Planificada","wa"],"Pilot":["Piloto","wa"],"Ended":["Finalizada","mu"],"Canceled":["Cancelada","rd"],"Cancelled":["Cancelada","rd"],"En emisión":["En emisión","ok"],"En producción":["En producción","wa"],"Finalizada":["Finalizada","mu"],"Cancelada":["Cancelada","rd"],"Pausada":["Pausada","wa"]};
+const estadoDe=c=>ESTADO[c.estado||c.status||""]||null;
+function metaHTML(c,i){const es=estadoDe(c),nx=i.a.filter(e=>e.fecha_emision&&e.fecha_emision>hoyL()&&!vistoEp(e)).sort((a,b)=>a.fecha_emision.localeCompare(b.fecha_emision))[0],p=[];
+ if(es)p.push(`<span class="est est-${es[1]}">${es[0]}</span>`);
+ if(nx)p.push(`<span class="fu">Próximo episodio el ${esc(fechaE(nx.fecha_emision))}</span>`);
+ return esc(metaS(c,i))+(p.length?"<br>"+p.join(" · "):"")}
+const setMeta=(m,c)=>{const i=info(c);m.innerHTML=metaHTML(c,i);m.style.setProperty("--p",pct(i));m.style.setProperty("--pc",i.done?"var(--ok)":"var(--ac)")};
 const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
 function fila(c,extra,btns,off,cls,at){
  const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
- const extraTxt = Array.isArray(extra) ? extra.filter(Boolean).map(x=>/^Estreno el /.test(x)?`<span class="fu">${esc(x)}</span>`:esc(x)).join("<br>") : esc(extra);
+ const extraTxt = extra&&extra.html!==undefined ? extra.html : Array.isArray(extra) ? extra.filter(Boolean).map(x=>/^Estreno el /.test(x)?`<span class="fu">${esc(x)}</span>`:esc(x)).join("<br>") : esc(extra);
  return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-peli="${c.tmdb_id}" tabindex="0" role="button"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
 }
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
@@ -543,7 +626,7 @@ function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.tempor
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
  return `<div class="pg${cerrado?" c":""}" id="panel-${c.tmdb_id}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Todavía no hay episodios</div>'}</div></div></div>`}
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
- return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}</div>${mas||""}`,!ab).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)+(ab?panel(c,i,false):"")}
+ return fila(c,{html:metaHTML(c,i)},`<div class="bx">${abrirPanel(c.tmdb_id,ab)}</div>${mas||""}`,!ab).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)+(ab?panel(c,i,false):"")}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
 function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t){t.classList.remove("open");t.setAttribute("aria-expanded","false")}pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
@@ -579,6 +662,7 @@ async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.sl
 async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
 async function quitarTodo(k){
  const[t,x]=k.split(":"),id=+x;
+ const habiaPen=PEN.has(k),idsV=t=="tv"?(EB[id]||[]).filter(vistoEp).map(e=>e.tmdb_id):[],prevV=new Map(idsV.map(n=>[n,VIS.get("episode:"+n)])),fechaV=t=="movie"?VIS.get(k):null;
  const r1=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",id);
  if(r1.error){await cargar();draw();return aviso("No se ha podido eliminar")}
  PEN.delete(k);
@@ -594,30 +678,38 @@ async function quitarTodo(k){
  const row=document.querySelector(`[data-qp="${k}"]`)?.closest(".row");
  if(hayAnim(row))await fin(row.animate([{height:row.offsetHeight+"px",opacity:1},{height:"0px",opacity:0,paddingTop:0,paddingBottom:0,marginBottom:0}],{duration:350,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}));
  draw();
+ aviso(t=="tv"?"Serie eliminada":"Película eliminada",async()=>{
+  if(habiaPen){const p=await pendAdd(t,id);if(p.error)return aviso(ERR);PEN.add(k)}
+  let r={};
+  if(t=="tv"&&idsV.length)r=await restaurarVistos(idsV,prevV);
+  else if(t=="movie"&&fechaV){r=await guardar("movie",id,fechaV);if(!r.error)VIS.set(k,fechaV)}
+  if(r.error){aviso(ERR);await cargar()}
+  draw()},`${(CAT[k]||{}).titulo||""}${idsV.length?` · ${plural(idsV.length,"episodio visto","episodios vistos")}`:""}`);
 }
-async function marcarPeli(id){const r=await guardar("movie",id);if(r.error)return false;VIS.set("movie:"+id,new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
+async function marcarPeli(id,f){const r=await guardar("movie",id,f);if(r.error)return false;VIS.set("movie:"+id,f||new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
 async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return false;VIS.delete("movie:"+id);const p=await pendAdd("movie",id);if(!p.error)PEN.add("movie:"+id);return true}
 // FIX B: revalidar fecha antes de marcar
-async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));if(await marcarPeli(id))draw();else aviso(ERR)}
-async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se ha podido desmarcar")}
-async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id),c=CAT["movie:"+id];if(!on&&c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on);if(tab=="pel"&&sub.pel=="pen")setTimeout(()=>{if(tab=="pel"&&sub.pel=="pen")$("lst").innerHTML=listado()},500)}
-function flip(c){if(tab!="ser"||!c||sub.ser=="pro")return;const f=info(c);
- if(sub.ser=="pen"&&f.done)aviso("Serie completada · Movida a Vistas");
- else if(sub.ser=="vis"&&!f.v.length)aviso("Quitada de Vistas");
- else return;
- op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700)}
+function deshacerPeli(id,eraVista,fecha){return async()=>{const ok=eraVista?await marcarPeli(id,fecha):await desmarcarPeli(id);if(!ok)aviso(ERR);draw()}}
+async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));if(await marcarPeli(id)){draw();aviso("Película marcada como vista",deshacerPeli(id,false),(CAT["movie:"+id]||{}).titulo)}else aviso(ERR)}
+async function quitarVista(id){const f=VIS.get("movie:"+id);if(await desmarcarPeli(id)){draw();aviso("Película marcada como no vista",deshacerPeli(id,true,f),(CAT["movie:"+id]||{}).titulo)}else aviso("No se ha podido desmarcar")}
+async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id),c=CAT["movie:"+id],f0=VIS.get("movie:"+id);if(!on&&c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on);if(tab=="pel"&&sub.pel=="pen")setTimeout(()=>{if(tab=="pel"&&sub.pel=="pen")$("lst").innerHTML=listado()},500);aviso(on?"Película marcada como no vista":"Película marcada como vista",deshacerPeli(id,on,f0),c&&c.titulo)}
+function flip(c){if(tab!="ser"||!c||sub.ser=="pro")return"";const f=info(c);let m="";
+ if(sub.ser=="pen"&&f.done)m="Serie completada · Movida a Vistas";
+ else if(sub.ser=="vis"&&!f.done)m="Serie movida a En curso";
+ else return"";
+ op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700);return m}
 // FIX #3/#7: repintar preserva TS y usa guardias null
-function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`);if(!ob)return;const row=ob.closest(".row"),pg=row.nextElementSibling;
+function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`);if(!ob)return"";const row=ob.closest(".row"),pg=row.nextElementSibling;
  const m=row.querySelector(".m");if(m)setMeta(m,c);
  if(pg&&pg.classList.contains("pg")){const tsPrev=new Set(TS);const t=document.createElement("div");t.innerHTML=panel(c,info(c),false);const nuevo=t.firstChild;
   // reabrir temporadas que estaban abiertas
   nuevo.querySelectorAll(".sn").forEach(sn=>{if(tsPrev.has(sn.dataset.sn)){sn.classList.add("on");const nxt=sn.parentElement.nextElementSibling;if(nxt)nxt.classList.remove("c")}});
   pg.replaceWith(nuevo)}
- flip(c)}
+ return flip(c)}
 // FIX B: togEp revalida contra CAT y usa hoyL() fresco
 async function togEp(b){
  if(b.disabled)return;
- const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
+ const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k),prevD=VIS.get(k);
  // buscar el episodio en EB para revalidar
  let ep=null;for(const sid in EB){const f=EB[sid].find(e=>e.tmdb_id==id);if(f){ep=f;break}}
  if(!on&&ep&&!puedeMarcarEp(ep))return aviso(msgLock("episodio",ep.fecha_emision||"",!ep.fecha_emision?msgSinFecha("episodio"):""));
@@ -646,7 +738,11 @@ async function togEp(b){
   draw();
   return;
  }
- if(ep)flip(CAT["tv:"+ep.serie_id]);
+ const cs=ep&&CAT["tv:"+ep.serie_id],mv=ep?flip(cs):"";
+ aviso(mv||(on?"Episodio marcado como no visto":"Episodio marcado como visto"),async()=>{
+  const u=on?await restaurarVistos([id],new Map([[id,prevD]])):await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);
+  if(u.error){aviso(ERR);await cargar()}else if(!on)VIS.delete(k);
+  draw()},ep&&cs?detEp(ep,cs):"");
 }
 // FIX B: temporada() solo marca emitidos; error -> draw(); return
 async function restaurarVistos(ids,prev){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n,visto_en:prev.get(n)})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,prev.get(n)||new Date().toISOString()))}return{}}
@@ -657,11 +753,11 @@ async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],ep
  const ids=L.map(e=>e.tmdb_id),prev=new Map(L.map(e=>[e.tmdb_id,VIS.get("episode:"+e.tmdb_id)]));
  const r=await(des?borrarVistos:marcarEps)(ids);
  if(r.error){aviso(ERR);await cargar();draw();return}
- repintar(c);
- aviso(`Temporada ${n} ${des?"desmarcada":"marcada"}${omit?" · sin los no emitidos":""}`,async()=>{
+ const mv=repintar(c);
+ aviso(mv||`Temporada ${n} ${des?"desmarcada":"marcada como vista"}`,async()=>{
   const u=des?await restaurarVistos(ids,prev):await borrarVistos(ids);
   if(u.error){aviso(ERR);await cargar()}
-  draw()});
+  draw()},`${c.titulo} · ${plural(ids.length,"episodio","episodios")}${omit?" · sin los no emitidos":""}`);
 }
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
 const hayAnim=el=>!RM.matches&&!!el&&typeof el.animate=="function";
@@ -721,16 +817,57 @@ async function sigEp(b){
  }
  const r=await guarda;
  if(r.error){VIS.delete(k);aviso(ERR);draw();return}
- aviso("Episodio marcado",async()=>{VIS.delete(k);const d=await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(d.error){VIS.set(k,new Date().toISOString());return aviso(ERR)}draw()});
+ aviso("Episodio marcado como visto",async()=>{VIS.delete(k);const d=await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(d.error){VIS.set(k,new Date().toISOString());return aviso(ERR)}draw()},ep?detEp(ep,c):"");
 }
 const sigE=i=>i.em.find(e=>!vistoEp(e));
 const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-epi="${n.tmdb_id}" tabindex="0" role="button"`)};
 const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+let rp="all",UC="";
+const RP=[["all","Todo"],["year","Este año"],["month","Este mes"]],TA=[["sys","Sistema"],["light","Claro"],["dark","Oscuro"]];
+const iniPer=()=>rp=="year"?hoyL().slice(0,4)+"-01-01":rp=="month"?hoyL().slice(0,7)+"-01":"";
+const enPer=d=>!!d&&(rp=="all"||d.slice(0,10)>=iniPer());
+const generos=(L,u)=>{const m={};L.forEach(x=>x.g.forEach(g=>m[g]=(m[g]||0)+x.n));const T=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3);if(!T.length)return"";const mx=T[0][1];
+ return `<div class="gen"><div class="gh">Géneros más vistos</div>${T.map(([g,n])=>`<div class="gr"><span class="gn">${esc(g)}</span><span class="gb"><i style="width:${Math.round(n/mx*100)}%"></i></span><span class="gc">${n}</span></div>`).join("")}</div>`};
 function stats(){
- if(rs=="ser"){const S=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length),eps=S.reduce((a,x)=>a+x.i.v.length,0),ts=S.reduce((a,x)=>a+new Set(x.i.v.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.i.v.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
-  return grid([[S.length,"series"],[ts,"temporadas"],[eps,"episodios"],[fmt(h),"tiempo viendo series"]])}
- const M=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)),h=M.reduce((a,c)=>a+(c.duracion||0),0)/60;
- return grid([[M.length,"películas"],[fmt(h),"tiempo viendo películas"],[M.length?Math.round(h*60/M.length)+" min":"—","duración media"],[pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)).length,"pendientes"]])}
+ if(rs=="ser"){const S=series().map(c=>({c,e:(EB[c.tmdb_id]||[]).filter(e=>enPer(VIS.get("episode:"+e.tmdb_id)))})).filter(x=>x.e.length),eps=S.reduce((a,x)=>a+x.e.length,0),ts=S.reduce((a,x)=>a+new Set(x.e.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.e.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
+  return grid([[S.length,"series"],[ts,"temporadas"],[eps,"episodios"],[fmt(h),"tiempo viendo series"]])+generos(S.map(x=>({g:x.c.generos||[],n:x.e.length})))}
+ const M=pelis().filter(c=>enPer(VIS.get("movie:"+c.tmdb_id))),h=M.reduce((a,c)=>a+(c.duracion||0),0)/60;
+ return grid([[M.length,"películas"],[fmt(h),"tiempo viendo películas"],[M.length?Math.round(h*60/M.length)+" min":"—","duración media"],[pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)).length,"pendientes"]])+generos(M.map(c=>({g:c.generos||[],n:1})))}
+function actividad(){const B=[],d0=new Date();
+ for(let k=5;k>=0;k--){const d=new Date(d0.getFullYear(),d0.getMonth()-k,1);B.push({k:d.getFullYear()+"-"+p2(d.getMonth()+1),l:d.toLocaleDateString("es-ES",{month:"short"}).replace(".",""),n:0})}
+ VIS.forEach((v,k)=>{if(v&&(k.startsWith("episode:")||k.startsWith("movie:"))){const b=B.find(x=>x.k==v.slice(0,7));if(b)b.n++}});
+ const mx=Math.max(1,...B.map(b=>b.n));
+ return `<div class="act">${B.map(b=>`<div class="ab"><b>${b.n}</b><div class="bar"><i style="height:${b.n?Math.max(6,Math.round(b.n/mx*100)):0}%"></i></div><span>${b.l}</span></div>`).join("")}</div>`}
+const PASS_ON=false;
+function abrirPass(){
+ if(!PASS_ON)return aviso("Cambiar contraseña está temporalmente inactivo");
+ const sh=$("sh"),p=sh.firstElementChild;
+ p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><h2>Cambiar contraseña</h2><p class="det" style="margin:6px 0 16px">Introduce tu contraseña actual y elige una nueva (mínimo 8 caracteres).</p><div class="frm"><input id="pa" type="password" placeholder="Contraseña actual" autocomplete="current-password"><input id="pn" type="password" placeholder="Nueva contraseña" autocomplete="new-password"><input id="pr" type="password" placeholder="Repite la nueva contraseña" autocomplete="new-password"></div><div id="pe" class="perr"></div><button class="add">Guardar contraseña</button>`;
+ abrirHoja(p);p.querySelector(".shx").onclick=cerrarInfo;
+ const b=p.querySelector(".add"),err=m=>{p.querySelector("#pe").textContent=m};
+ b.onclick=async()=>{
+  const a=p.querySelector("#pa").value,n=p.querySelector("#pn").value,r=p.querySelector("#pr").value;
+  if(!a||!n||!r)return err("Rellena los tres campos.");
+  if(n.length<8)return err("La nueva contraseña debe tener al menos 8 caracteres.");
+  if(n!==r)return err("Las contraseñas nuevas no coinciden.");
+  if(n===a)return err("La nueva contraseña debe ser distinta de la actual.");
+  b.disabled=true;b.textContent="Guardando…";err("");
+  try{
+   const v=await sb.auth.signInWithPassword({email:UE,password:a});
+   if(v.error){err("La contraseña actual no es correcta.");return}
+   const u=await sb.auth.updateUser({password:n});
+   if(u.error){err("No se ha podido cambiar la contraseña. Inténtalo de nuevo.");return}
+   cerrarInfo();aviso("Contraseña cambiada");
+  }catch(_){err("Sin conexión. Inténtalo de nuevo.")}
+  finally{b.disabled=false;b.textContent="Guardar contraseña"}
+ }}
+async function exportar(){
+ const out={app:"Frame",exportado:new Date().toISOString(),usuario:UE,
+  series:series().filter(c=>PEN.has("tv:"+c.tmdb_id)||info(c).v.length).map(c=>({id:c.tmdb_id,titulo:c.titulo,en_pendientes:PEN.has("tv:"+c.tmdb_id),episodios_vistos:info(c).v.map(e=>({temporada:e.temporada,episodio:e.episodio,visto_en:VIS.get("episode:"+e.tmdb_id)}))})),
+  peliculas:pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id)).map(c=>({id:c.tmdb_id,titulo:c.titulo,en_pendientes:PEN.has("movie:"+c.tmdb_id),vista:VIS.has("movie:"+c.tmdb_id),visto_en:VIS.get("movie:"+c.tmdb_id)||null}))};
+ const nombre=`frame-datos-${hoyL()}.json`,file=new File([JSON.stringify(out,null,2)],nombre,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Datos de Frame"});return}catch(e){if(e&&e.name=="AbortError")return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);aviso("Datos exportados")}
 const dhead=f=>{const h=f==hoy;return `<div class="dh${f<hoy?" pas":""}"${h?' id="hoyh"':""}><h2>${esc(fechaLarga(f))}</h2>${h?'<b class="pill">Hoy</b>':""}</div>`};
 function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
  if(pel)pelis().forEach(c=>{const f=c.fecha_estreno;if((PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id))&&f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c})});
@@ -740,12 +877,15 @@ function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
   return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas,` data-epi="${e.tmdb_id}" tabindex="0" role="button"`):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Hoy no hay estrenos"))}).join("")}
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
 let ioH=null,_hoyScrollRAF=null;
-function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=$("topbar"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
+function colapsar(){const tb=$("topbar");if(!tb)return;const lt=tb.dataset.lt==="1",c=lt?Math.min(1,Math.max(0,window.scrollY)/46):1;tb.style.setProperty("--c",c);tb.style.setProperty("--m",lt?Math.min(1,c*4):1)}
+function medirBarra(){const tb=$("topbar");if(!tb)return;const tl=tb.querySelector(".tlg");document.documentElement.style.setProperty("--top-h",(tb.offsetHeight+(tl?46-tl.offsetHeight:0))+"px")}
+function barraC(){const tb=$("topbar");if(!tb)return 0;const tl=tb.querySelector(".tlg");return tb.offsetHeight-(tl?tl.offsetHeight:0)}
+function irHoy(suave){const h=$("hoyh");if(!h)return;const off=barraC()+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
 function actualizarFlechaHoy(){
  const b=$("hoy"),h=$("hoyh");
  if(!b||!h||!enAgenda())return;
  const rect=h.getBoundingClientRect();
- const topbarH=$("topbar")?$("topbar").offsetHeight:0;
+ const topbarH=barraC();
  const dir=rect.top<topbarH?"up":"down";
  if(b.dataset.dir!==dir)b.dataset.dir=dir;
 }
@@ -757,7 +897,7 @@ function ajustarHoy(ir){
   if(!enAgenda()||!$("hoyh"))return;
   if(ir)irHoy(false);
   if(!("IntersectionObserver" in window))return;
-  ioH=new IntersectionObserver(es=>{const en=es[es.length-1];b.classList.toggle("on",!en.isIntersecting)},{rootMargin:"-104px 0px -110px 0px"});
+  ioH=new IntersectionObserver(es=>{const en=es[es.length-1];b.classList.toggle("on",!en.isIntersecting)},{rootMargin:`-${Math.round(barraC())}px 0px -110px 0px`});
   ioH.observe($("hoyh"));
   actualizarFlechaHoy();
  });
@@ -770,34 +910,54 @@ function resumen(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
  return cab("Viendo ahora")+`<div id="vw"><div class="pgi">${v.length?v.map(x=>viendo(x.c,x.i)).join(""):alDia()}</div></div>`}
 
+const porFecha=f=>(a,b)=>{const x=f(a)||"",y=f(b)||"";return x==y?0:!x?1:!y?-1:y.localeCompare(x)};
+const CMP_SER={titulo:(a,b)=>porT(a.c,b.c),vista:porFecha(x=>x.i.ult),anadida:porFecha(x=>ADD.get("tv:"+x.c.tmdb_id)),anio:porFecha(x=>String(x.c.anio||"")),
+ progreso:(a,b)=>(b.i.a.length?b.i.v.length/b.i.a.length:0)-(a.i.a.length?a.i.v.length/a.i.a.length:0)};
+const CMP_PEL={titulo:porT,vista:porFecha(c=>VIS.get("movie:"+c.tmdb_id)),anadida:porFecha(c=>ADD.get("movie:"+c.tmdb_id)),estreno:porFecha(c=>c.fecha_estreno),
+ duracion:(a,b)=>(a.duracion||1e9)-(b.duracion||1e9)};
+const ORD={ser:{pen:[["vista","Última vista"],["titulo","Título"],["anadida","Última añadida"],["anio","Año"],["progreso","Progreso"]],vis:[["vista","Última vista"],["titulo","Título"],["anio","Año"],["progreso","Progreso"]]},
+ pel:{pen:[["titulo","Título"],["anadida","Última añadida"],["estreno","Fecha de estreno"],["duracion","Duración (más corta)"]],vis:[["vista","Última vista"],["titulo","Título"],["estreno","Fecha de estreno"],["duracion","Duración (más corta)"]]}};
+let SORT={};try{SORT=JSON.parse(localStorage.getItem("frame-orden")||"{}")}catch(_){}
+const opcionesOrd=()=>((ORD[tab]||{})[sub[tab]]||[]).filter(o=>o[0]!="anadida"||HAYADD);
+const ordenAct=()=>{const o=opcionesOrd();if(!o.length)return"";const k=tab+":"+sub[tab];return(o.find(x=>x[0]==SORT[k])||o[0])[0]};
+function ponerOrden(v){SORT[tab+":"+sub[tab]]=v;try{localStorage.setItem("frame-orden",JSON.stringify(SORT))}catch(_){}menuF(false);const l=$("lst");if(l)l.innerHTML=listado()}
+const sh2=(t,n)=>`<div class="sech2"><h2>${t}</h2><span>${n}</span></div>`;
 function listado(){
  const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
  if(tab=="ser"){
-  L=series().map(c=>({c,i:info(c)})).filter(x=>f(x.c)&&(st=="pen"?(PEN.has("tv:"+x.c.tmdb_id)||x.i.v.length)&&!x.i.done:x.i.v.length));
-  L=st=="pen"?L.sort((a,b)=>porT(a.c,b.c)):L.sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
-  h=L.map(x=>serie(x.c,quitar("tv:"+x.c.tmdb_id))).join("")}
- else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c)).sort(porT);
+  L=series().map(c=>({c,i:info(c)})).filter(x=>f(x.c)&&(st=="pen"?(PEN.has("tv:"+x.c.tmdb_id)||x.i.v.length)&&!x.i.done:x.i.done));
+  {const o=ordenAct();L.sort((a,b)=>CMP_SER[o](a,b)||porT(a.c,b.c))}
+  const fl=x=>serie(x.c,quitar("tv:"+x.c.tmdb_id));
+  if(st=="pen"){const A=L.filter(x=>x.i.v.length),B=L.filter(x=>!x.i.v.length);
+   h=(A.length?sh2("Viendo",A.length)+A.map(fl).join(""):"")+(B.length?sh2("Por empezar",B.length)+B.map(fl).join(""):"")}
+  else h=L.map(fl).join("")}
+ else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c));{const o=ordenAct();L.sort((a,b)=>CMP_PEL[o](a,b)||porT(a,b))}
   h=L.map(c=>fila(c,[`${c.anio||""} · ${c.duracion||"?"} min`,futP(c)?"Estreno el "+fechaE(c.fecha_estreno):""],`<div class="bx">${chkP(c)}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
- else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c)).sort((a,b)=>(VIS.get("movie:"+b.tmdb_id)||"").localeCompare(VIS.get("movie:"+a.tmdb_id)||""));
+ else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c));{const o=ordenAct();L.sort((a,b)=>CMP_PEL[o](a,b)||porT(a,b))}
   h=L.map(c=>fila(c,`${c.anio||""} · ${c.duracion||"?"} min ${VIS.get("movie:"+c.tmdb_id)?"· visto "+fechaL(dstr(new Date(VIS.get("movie:"+c.tmdb_id)))):""}`,`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,"Quitar de vistas","ok")}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
  if(L.length)return h;
  const que=tab=="ser"?"series":"películas";
- return q?nada("Sin resultados",`Nada coincide con «${esc(q)}».`):nada(`No hay ${que} ${st=="pen"?"pendientes":"vistas"}`,"Aquí aparecerán cuando las tengas.")}
+ return q?nada("Sin resultados",`Nada coincide con «${esc(q)}».`):tab=="ser"?(st=="pen"?nada("No hay series en curso","Aquí aparecerán las que estés viendo o tengas por empezar."):nada("No hay series vistas","Aquí aparecerán las que hayas visto al 100 %.")):nada(`No hay películas ${st=="pen"?"pendientes":"vistas"}`,"Aquí aparecerán cuando las tengas.")}
 
 let ft="all";
 const FT=[["all","Series y películas","Buscar serie o película…"],["tv","Solo series","Buscar serie…"],["movie","Solo películas","Buscar película…"]];
 const phF=()=>FT.find(x=>x[0]==ft)[2];
-const menuF=on=>{const m=$("fm");m.innerHTML=FT.map(x=>`<button role="menuitemradio" aria-checked="${x[0]==ft}" data-ft="${x[0]}"><span>${x[1]}</span><span>${x[0]==ft?svg(18,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.2):""}</span></button>`).join("");m.classList.toggle("on",on)};
+const CK=svg(18,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.2);
+const menuF=on=>{const m=$("fm");
+ if(tab=="exp")m.innerHTML=FT.map(x=>`<button role="menuitemradio" aria-checked="${x[0]==ft}" data-ft="${x[0]}"><span>${x[1]}</span><span>${x[0]==ft?CK:""}</span></button>`).join("");
+ else{const a=ordenAct();m.innerHTML=`<div class="fmh">Ordenar por</div>`+opcionesOrd().map(o=>`<button role="menuitemradio" aria-checked="${o[0]==a}" data-so="${o[0]}"><span>${o[1]}</span><span>${o[0]==a?CK:""}</span></button>`).join("")}
+ m.classList.toggle("on",on)};
 function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i)i.placeholder=phF();$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
 const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparecerán aquí.",IC.ser);
 const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
 const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
 const MAS=svg(20,'<path d="M12 5v14M5 12h14"/>',2.4),HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6),GIRO=svg(18,'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',2.4);
-const tarjeta=(r,k,ya)=>`<div class="card" data-info="${k}" tabindex="0" role="button"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}${ya?`<span class="mas ok" aria-label="En tus listas">${HECHO}</span>`:""}</div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
+const tarjeta=(r,k,ya)=>`<div class="card${ya?" ya":""}" data-info="${k}" tabindex="0" role="button" aria-label="${esc(r.titulo)}${ya?", en tus listas":""}"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<span class="yab" aria-hidden="true"><span>${HECHO}</span></span></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
 let bus=false;
-const cabecera=label=>`<div class="tbrow${bus?" buscando":""}"><span class="topbar-title">${label}</span><button class="tb-btn" id="tb-lupa" aria-label="Buscar en tu lista"${enAgenda()?" hidden":""}>${svg(24,IC.exp,1.9)}</button><div class="tbs"${bus?"":" inert"}>${caja("q","Buscar en tu lista",q)}<button class="tb-btn" id="tb-canc">Cancelar</button></div></div>`;
+const ORD_IC='<path d="M4 7h16M7 12h10M10 17h4"/>';
+const cabecera=label=>`<div class="tbrow${bus?" buscando":""}"><span class="topbar-title">${label}</span><div class="tbg" id="tb-grp"${enAgenda()?" hidden":""}><button class="tb-btn" id="tb-orden" aria-label="Ordenar" aria-haspopup="menu">${svg(24,ORD_IC,1.9)}</button><button class="tb-btn" id="tb-lupa" aria-label="Buscar en tu lista">${svg(24,IC.exp,1.9)}</button></div><div class="tbs"${bus?"":" inert"}>${caja("q","Buscar en tu lista",q)}<button class="tb-btn" id="tb-canc">Cancelar</button></div></div>`;
 function buscarLista(on){
  const f=document.querySelector(".tbrow");if(!f)return;
  bus=on;f.classList.toggle("buscando",on);f.querySelector(".tbs").inert=!on;
@@ -807,7 +967,8 @@ function buscarLista(on){
  if(habia)$("lst").innerHTML=listado();
 }
 const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"')}</div><div id="br">${eq.trim().length>=2?"":inicio()}</div>`;
-const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")}">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>${cab("Información general")}${seg(rs,"rs")}<div id="rsx">${stats()}</div><p style="text-align:center;margin-top:24px"><button class="btn" id="out">Cerrar sesión</button></p><p class="m" style="text-align:center;margin:14px 0">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
+const KEY_IC='<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/>',SHARE_IC='<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>';
+const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"?")};width:60px;height:60px;border-radius:50%;font-size:1.3rem">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">${UC?"Miembro desde "+fL(UC.slice(0,10),{month:"long",year:"numeric"}):"Sesión iniciada"}</div></div></div>${cab("Información general")}${seg(rs,"rs")}<div style="height:8px"></div>${seg(rp,"rp",RP)}<div id="rsx">${stats()}</div>${cab("Actividad")}${actividad()}${cab("Apariencia")}${seg(TEMA,"ta",TA)}${cab("Cuenta")}<button class="row rowb${PASS_ON?"":" dis"}" data-pass aria-disabled="${!PASS_ON}"><div class="ico">${svg(22,KEY_IC,1.8)}</div><div><div class="t">Cambiar contraseña</div><div class="m">${PASS_ON?"Actualiza tu contraseña de acceso":"Temporalmente inactivo"}</div></div></button><button class="row rowb" data-expd><div class="ico">${svg(22,SHARE_IC,1.8)}</div><div><div class="t">Exportar mis datos</div><div class="m">Copia de seguridad en un archivo JSON</div></div></button><p class="m" style="text-align:center;margin:14px 0;color:var(--mu);font-size:.7647rem">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`;
 
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
 
@@ -816,24 +977,15 @@ function draw(){
  const label=TABS.find(x=>x[0]==tab)[1];
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div id="sx">${cuerpo()}</div>`;
 
- const topbar = $("topbar");
+ const topbar=$("topbar"),TL=t=>`<div class="tlg"><h1>${t}</h1></div>`;
  topbar.classList.add("on");
- 
- if(tab=="ser"||tab=="pel") {
-   topbar.innerHTML = cabecera(label)+seg(sub[tab],"sub",SS);
-   topbar.classList.add("has-seg");
- } else if(tab=="res") {
-   topbar.innerHTML = `<span class="topbar-title" id="tb-res-title">Resumen</span>`;
-   topbar.classList.remove("has-seg");
- } else if(tab=="exp") {
-   topbar.innerHTML = `<span class="topbar-title" id="tb-exp-title">Explorar</span><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button>`;
-   topbar.classList.remove("has-seg");
- } else if(tab=="per") {
-   topbar.innerHTML = `<span class="topbar-title" id="tb-per-title">Perfil</span>`;
-   topbar.classList.remove("has-seg");
- }
+ if(tab=="ser"||tab=="pel")topbar.innerHTML=cabecera(label)+TL(label)+seg(sub[tab],"sub",tab=="ser"?SS_SER:SS);
+ else if(tab=="res")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title">Resumen</span></div>`+TL("Resumen");
+ else if(tab=="exp")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title">Explorar</span><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button></div>`;
+ else topbar.innerHTML=`<div class="tbrow"><span class="topbar-title">Perfil</span><button class="tb-btn" id="out" aria-label="Cerrar sesión">${svg(24,'<path d="M10 4H6.5A2.500 2.500 0 0 0 4 6.500v11A2.500 2.500 0 0 0 6.500 20H10"/><path d="m15 8 4 4-4 4M19 12H9"/>',1.8)}</button></div>`+TL("Perfil");
+ if(tab=="exp")delete topbar.dataset.lt;else topbar.dataset.lt="1";
  $("main").classList.add("con-topbar");
- document.body.classList.toggle("conseg",tab=="ser"||tab=="pel");
+ colapsar();medirBarra();
  document.body.classList.toggle("fijo",tab=="exp");
 
  if(tab=="exp"&&eq.trim().length>=2)buscar();
@@ -847,7 +999,7 @@ async function swap(el,fn){
 }
 function anim(){const a=$("app");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");setTimeout(()=>a.classList.remove("go"),1500)}
 let UNDO=null;
-function aviso(m,acc){const t=$("ts");UNDO=acc||null;t.innerHTML=esc(m)+(acc?`<button id="ts-u">Deshacer</button>`:"");t.classList.toggle("act",!!acc);t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),acc?5000:3400)}
+function aviso(m,acc,det){const t=$("ts");UNDO=acc||null;t.innerHTML=`<div class="tsx"><b>${esc(m)}</b>${det?`<span>${esc(det)}</span>`:""}</div>`+(acc?`<button id="ts-u">Deshacer</button>`:"");t.classList.toggle("act",!!acc);t.classList.add("on");clearTimeout(tb);tb=setTimeout(()=>t.classList.remove("on"),acc?6000:3400)}
 // FIX #8: guardias null en buscar()
 async function buscar(){
  const bq=$("bq");if(!bq)return;
@@ -873,10 +1025,10 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textCon
  if(error)return fallo("No se ha podido añadir");
  const r=await pendAdd(tipo,+id);
  if(r.error)return fallo(ERR);
- let msg="Añadido a Pendientes";try{await cargar()}catch{msg="Añadido, pero no se ha podido recargar la lista"}
+ let msg=tipo=="tv"?"Serie añadida":"Película añadida";try{await cargar()}catch{msg="Añadido, pero no se ha podido recargar la lista"}
  cerrarInfo();
- const ph=document.querySelector(`.card[data-info="${k}"] .ph`);if(ph&&!ph.querySelector(".mas"))ph.insertAdjacentHTML("beforeend",`<span class="mas ok" aria-label="En tus listas">${HECHO}</span>`);
- aviso(msg)}
+ document.querySelector(`.card[data-info="${k}"]`)?.classList.add("ya");
+ aviso(msg,async()=>{const d=await sb.from("pendiente").delete().eq("tipo",tipo).eq("tmdb_id",+id);if(d.error)return aviso(ERR);PEN.delete(k);document.querySelector(`.card[data-info="${k}"]`)?.classList.remove("ya")},(RES[k]||{}).titulo||"")}
 function abrirEp(id){
  let ep=null;for(const sid in EB){const f=EB[sid].find(x=>x.tmdb_id==id);if(f){ep=f;break}}
  const c=ep&&CAT["tv:"+ep.serie_id];if(!c)return;
@@ -884,14 +1036,22 @@ function abrirEp(id){
  const img=ep.still?`<img class="shi" src="${IMGL}${esc(ep.still)}" alt="">`:`<div class="shi" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
- p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button>${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>`;
+ p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button>${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>${tab=="ser"&&op===c.tmdb_id?"":`<button class="alt">Ver serie</button>`}`;
  abrirHoja(p);
+ const alt=p.querySelector(".alt");if(alt)alt.onclick=()=>irSerie(c.tmdb_id,ep);
  p.querySelector(".shx").onclick=cerrarInfo;
- p.querySelector(".add").onclick=async()=>{cerrarInfo();const k="episode:"+id;
+ p.querySelector(".add").onclick=async()=>{cerrarInfo();const k="episode:"+id,prevD=VIS.get(k);
   if(vis)VIS.delete(k);else VIS.set(k,new Date().toISOString());draw();
   const r=vis?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
-  if(r.error){if(vis)VIS.set(k,new Date().toISOString());else VIS.delete(k);draw();aviso(ERR)}};
+  if(r.error){if(vis)VIS.set(k,new Date().toISOString());else VIS.delete(k);draw();aviso(ERR);return}
+  aviso(vis?"Episodio marcado como no visto":"Episodio marcado como visto",async()=>{const u=vis?await restaurarVistos([id],new Map([[id,prevD]])):await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(u.error)aviso(ERR);else if(!vis)VIS.delete(k);draw()},detEp(ep,c))};
 }
+function irSerie(id,ep){
+ const c=CAT["tv:"+id];if(!c)return;cerrarInfo();
+ const i=info(c),t=ep||sigE(i);
+ swap($("app"),()=>{tab="ser";sub.ser=i.done?"vis":"pen";ft="all";bus=false;q="";op=id;TS.clear();if(t)TS.add(id+":"+t.temporada);
+  window.scrollTo(0,0);draw();anim();
+  requestAnimationFrame(()=>{const b=document.querySelector(`[data-op="${id}"]`),row=b&&b.closest(".row");if(row)window.scrollTo({top:Math.max(0,row.getBoundingClientRect().top+window.scrollY-barraC()-10)})})})}
 let fichaFoco=null;
 const fondo=on=>["main","topbar","tbar"].forEach(i=>{const e=$(i);if(e)e.inert=on});
 const envolver=p=>{
@@ -913,10 +1073,10 @@ const RES={};
 function abrirInfo(k){
  const c=CAT[k]||{},lista=tab!="exp",r=lista?c:RES[k];if(!r?.titulo)return;
  const vista=VIS.has(k),bloq=lista&&!vista&&!puedeMarcarPeli(c);
- const ya=lista?bloq:!!document.querySelector(`.card[data-info="${k}"] .mas.ok`);
+ const ya=lista?bloq:!!document.querySelector(`.card.ya[data-info="${k}"]`);
  const det=[(c.generos||[]).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
- p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?"En tus listas":"Añadir a pendientes"}</button>`;
+ p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?`${HECHO} En tus listas`:"Añadir a pendientes"}</button>`;
  abrirHoja(p);
  p.querySelector(".shx").onclick=cerrarInfo;
  p.querySelector(".add").onclick=()=>{if(!lista)return anadir(k,p.querySelector(".add"));cerrarInfo();if(vista)quitarVista(c.tmdb_id);else peliVista(c.tmdb_id)};
@@ -945,7 +1105,7 @@ document.addEventListener("visibilitychange",()=>{
 document.addEventListener("keydown",e=>{if(e.key=="Escape")cerrarInfo();if(e.key=="Enter"&&e.target.matches(".card,.row[data-peli],[data-epi]"))e.target.click()});
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
-const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,cl:limpiar,
+const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,pass:abrirPass,expd:exportar,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um)};
 
 document.addEventListener("click",e=>{
@@ -954,19 +1114,22 @@ document.addEventListener("click",e=>{
  if(bid=="ts-u"){const f=UNDO;UNDO=null;$("ts").classList.remove("on");if(f)f();return}
  if(bid=="tb-lupa")return buscarLista(true);
  if(bid=="tb-canc")return buscarLista(false);
- if(bid=="tb-filtros"){menuF(!$("fm").classList.contains("on"));return}
+ if(bid=="tb-filtros"||bid=="tb-orden"){const m=$("fm"),abrir=!m.classList.contains("on");menuF(abrir);if(abrir)m.style.top=(e.target.closest("button").getBoundingClientRect().bottom+6)+"px";return}
+ const opS=e.target.closest("[data-so]");if(opS)return ponerOrden(opS.dataset.so);
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
  menuF(false);
  
  if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button");if(!t){const ep=e.target.closest("[data-epi]");if(ep)return abrirEp(+ep.dataset.epi);const k=e.target.closest(".card[data-info]");if(k)return abrirInfo(k.dataset.info);const pl=e.target.closest(".row[data-peli]");if(pl)return abrirInfo("movie:"+pl.dataset.peli);const o=e.target.closest(".row")?.querySelector(":scope > .bx > [data-op]");if(o)togP(o);return}const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(d.lk);
  if(t.classList.contains("chk")&&d.op===undefined&&d.nx===undefined)animateCheckBounce(t);
- if((d.sub||d.rs)&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
+ if((d.sub||d.rs||d.rp||d.ta)&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
- if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-lupa").hidden=d.sub=="pro";q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
+ if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-grp").hidden=d.sub=="pro";q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
+ if(d.rp){if(window._busy||rp==d.rp)return;document.querySelectorAll("[data-rp]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rp=d.rp;$("rsx").innerHTML=stats()})}
+ if(d.ta){if(TEMA==d.ta)return;document.querySelectorAll("[data-ta]").forEach(x=>x.classList.toggle("on",x===t));TEMA=d.ta;try{localStorage.setItem("frame-tema",TEMA)}catch(_){}aplicarTema();return}
  if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
  if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
- if(t.id=="out")return sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());
+ if(t.id=="out")return confirmar("¿Cerrar sesión?","Tendrás que volver a entrar con tu correo y contraseña.","Cerrar sesión",false).then(ok=>{if(ok)sb.auth.signOut().catch(()=>{}).finally(()=>location.reload())});
  for(const k in H)if(d[k]!==undefined)return H[k](t)});
 
 document.addEventListener("keydown",e=>{
@@ -994,9 +1157,10 @@ window.addEventListener("scroll",()=>{
  if(_hoyScrollRAF)return;
  _hoyScrollRAF=requestAnimationFrame(()=>{
   _hoyScrollRAF=null;
-  actualizarFlechaHoy();
+  colapsar();actualizarFlechaHoy();
  });
 },{passive:true});
+window.addEventListener("resize",()=>{medirBarra();colapsar()});
 
 // Sin zoom táctil (Safari)
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
@@ -1016,7 +1180,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>{
  if(document.activeElement?.tagName=="INPUT")return;
  const y=window.scrollY;
  document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";
- window.scrollTo(0,y);
+ window.scrollTo(0,y);medirBarra();colapsar();
 },300));
 
 // Deslizar a la izquierda para mostrar "Eliminar"
@@ -1096,10 +1260,10 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>{
 
 let SES=null,ultima=Date.now();
 async function entrar(session){
- U=session.user.id;UE=session.user.email||"";
+ U=session.user.id;UE=session.user.email||"";UC=session.user.created_at||"";
  CAT={};EB={};VIS=new Map();PEN=new Set();
  op=null;TS.clear();q="";eq="";busqToken++;
- $("ld").classList.add("on");
+ $("ld").classList.add("on");renderTbar();
  $("app").innerHTML="";
  SES=session;$("of").classList.remove("on");
  try{await cargar()}catch(err){$("ld").classList.remove("on");$("of").classList.add("on");return}
