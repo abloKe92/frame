@@ -1,6 +1,51 @@
-// Service worker mínimo: no guarda nada en caché, solo permite que el móvil trate la web como app.
+// Frame · service worker
+// - Archivos propios (index.html, config.js, iconos): primero red, caché solo si no hay conexión.
+// - Carátulas de TMDB y supabase-js (versión fija): primero caché.
+// - Todo lo demás (Supabase, funciones) no se toca.
+const V = "frame-v2";
+const IMG = "frame-img-v2";
+const MAX_IMG = 300;
+
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
-self.addEventListener("fetch", e => {
-  if (e.request.mode === "navigate") e.respondWith(fetch(e.request));
+
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== V && k !== IMG) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+async function redPrimero(req) {
+  try {
+    const res = await fetch(req, { cache: "no-cache" });
+    if (res.ok) { const c = await caches.open(V); c.put(req, res.clone()); }
+    return res;
+  } catch (_) {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+    if (req.mode === "navigate") {
+      const idx = (await caches.match("index.html")) || (await caches.match("./"));
+      if (idx) return idx;
+    }
+    return Response.error();
+  }
+}
+
+async function cachePrimero(req, nombre, tope) {
+  const c = await caches.open(nombre);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === "opaque") {
+    c.put(req, res.clone());
+    if (tope) { const ks = await c.keys(); if (ks.length > tope) await c.delete(ks[0]); }
+  }
+  return res;
+}
+
+self.addEventListener("fetch", (e) => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  if (u.origin === location.origin) return e.respondWith(redPrimero(r));
+  if (u.hostname === "image.tmdb.org") return e.respondWith(cachePrimero(r, IMG, MAX_IMG));
+  if (u.hostname === "cdn.jsdelivr.net") return e.respondWith(cachePrimero(r, V, 0));
 });
