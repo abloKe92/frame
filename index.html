@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<title>Mi seguimiento de series y películas</title>
+<title>Frame</title>
 <style>
 :root {
-  --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #6e6e73; --ac: #007aff;
+  --bg: #f2f2f7; --card: #ffffff; --tx: #000000; --mu: #6e6e73; --ac: #5856d6; --ok: #34c759; --wa: #ff9500;
   --bd: rgba(60,60,67,.12); --off: #e5e5ea; --rd: #ff3b30;
   --glass: rgba(255,255,255,0.85); --blur: blur(20px);
   --top-h: calc(env(safe-area-inset-top, 0px) + 64px);
@@ -26,11 +26,13 @@
 }
 @media(prefers-color-scheme:dark) {
   :root {
-    --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #a1a1a6; --ac: #0a84ff;
+    --bg: #000000; --card: #1c1c1e; --tx: #ffffff; --mu: #a1a1a6; --ac: #6a68f0; --ok: #30d158; --wa: #ff9f0a;
     --bd: rgba(255,255,255,.1); --off: #3a3a3c; --rd: #ff453a; --glass: rgba(28,28,30,0.85);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html{font-size:1rem}
+@supports (font: -apple-system-body){html{font:-apple-system-body}}
 html {
   color-scheme: light dark;
   scroll-padding-top: calc(env(safe-area-inset-top,0px) + 64px);
@@ -39,7 +41,7 @@ html {
 html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--tx);
-  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font: .9412rem/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: -0.4px; -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
   min-height: 100dvh;
@@ -63,53 +65,17 @@ main.con-topbar {
   padding-top: calc(var(--top-h) + 12px);
 }
 
-#ttl-wrap {
-  position: relative;
-  margin: 0 0 20px 0;
-  padding-left: 4px;
-}
-#ttl {
-  font-size: 34px; font-weight: 700; letter-spacing: -1px;
-  margin: 0;
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity .25s ease, transform .25s ease;
-  will-change: opacity, transform;
-}
-#ttl.hide {
-  opacity: 0;
-  transform: translateY(-4px);
-  pointer-events: none;
-}
-#ttl-mini {
-  position: absolute;
-  left: 4px;
-  bottom: 0;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity .25s ease, transform .25s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-#ttl-mini.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 h2 { margin: 0; }
 #tb-filtros.act svg { fill: currentColor; }
 #fm { position: fixed; z-index: 60; top: calc(var(--top-h) - 4px); right: max(16px, env(safe-area-inset-right, 0px), calc((100vw - 780px) / 2)); width: 240px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 0.5px solid var(--bd); border-radius: 14px; box-shadow: 0 12px 44px rgba(0,0,0,.2); overflow: hidden; display: none; }
 #fm.on { display: block; }
-#fm button { display: flex; justify-content: space-between; width: 100%; border: 0; background: transparent; color: var(--tx); font: inherit; font-size: 17px; padding: 12px 16px; cursor: pointer; }
+#fm button { display: flex; justify-content: space-between; width: 100%; border: 0; background: transparent; color: var(--tx); font: inherit; font-size:1rem; padding: 12px 16px; cursor: pointer; }
 #fm button + button { border-top: 0.5px solid var(--bd); }
 body.fijo #br { position: fixed; top: calc(var(--top-h) + 76px); bottom: var(--kb, 0px); left: 0; right: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 max(16px, calc((100% - var(--content-max)) / 2 + 16px)) calc(120px + env(safe-area-inset-bottom, 0px)); }
 .btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:active { opacity: 0.7; }
 .btn:disabled { opacity: 0.4; }
-input { font: inherit; font-size: 17px; color: var(--tx); background: rgba(118,118,128,.12); border: 0; border-radius: 12px; padding: 10px 14px; flex: 1; min-width: 140px; -webkit-appearance: none; letter-spacing: 0; }
+input { font: inherit; font-size:1rem; color: var(--tx); background: rgba(118,118,128,.12); border: 0; border-radius: 12px; padding: 10px 14px; flex: 1; min-width: 140px; -webkit-appearance: none; letter-spacing: 0; }
 input::placeholder { color: var(--mu); }
 input:focus { outline: none; background: rgba(118,118,128,.18); }
 .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -120,21 +86,21 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .xc { width: 20px; height: 20px; border-radius: 50%; background: rgba(118,118,128,.4); display: flex; align-items: center; justify-content: center; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; margin: 16px 0 24px; }
-.stat { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-.stat b { display: block; font-size: 28px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.6px; }
-.stat span { color: var(--mu); font-size: 13px; font-weight: 500; }
+.stat { background: var(--card); border-radius: 20px; padding: 16px; }
+.stat b { display: block; font-size:1.6471rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.6px; }
+.stat span { color: var(--mu); font-size:0.7647rem; font-weight: 500; }
 
-.row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+.row { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; }
 .row.off { background: var(--off); opacity: 0.8; }
 .row.pas, .dh.pas { opacity: 0.5; filter: grayscale(0.5); }
 .row > div:nth-child(2) { flex: 1; min-width: 0; }
-.row .t { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; margin-bottom: 2px; }
-.row .m { color: var(--mu); font-size: 15px; line-height: 1.35; }
-.th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.row .t { font-weight: 600; font-size:1rem; overflow-wrap: anywhere; margin-bottom: 2px; }
+.row .m { color: var(--mu); font-size:0.8824rem; line-height: 1.35; }
+.th { width: 56px; height: 84px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size:1.0588rem; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 .bx { display: flex; gap: 8px; align-items: center; }
 
 .seg { display: flex; gap: 2px; background: rgba(118,118,128,.15); padding: 2px; border-radius: 12px; margin: 0; border: 0.5px solid var(--bd); width: 100%; }
-.seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.seg button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 8px; font: inherit; font-size:0.8235rem; font-weight: 500; color: var(--tx); cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .seg button.on { background: rgba(118,118,128,.3); box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-weight: 600; }
 
 #topbar {
@@ -153,12 +119,12 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #topbar .seg { margin-top: 0; }
 /* FIX #14: quitado margin-top que descuadraba el centrado vertical */
 #topbar .topbar-title {
-  font-size: 17px; font-weight: 600; letter-spacing: -0.4px;
+  font-size:1rem; font-weight: 600; letter-spacing: -0.4px;
 }
 
 #topbar .tb-btn {
   border: 0; background: transparent; color: var(--ac);
-  font: inherit; font-size: 17px; font-weight: 500;
+  font: inherit; font-size:1rem; font-weight: 500;
   display: flex; align-items: center; gap: 6px;
   cursor: pointer; padding: 4px 8px; border-radius: 8px;
   transition: opacity .2s ease;
@@ -167,13 +133,13 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #topbar .tb-btn:active { opacity: 0.5; }
 
 .sec { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin: 28px 0 12px; cursor: pointer; color: var(--mu); }
-.sec h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
-.vh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 0 0 12px; color: var(--mu); font-size: 14px; }
-.pill { background: var(--ac); color: #fff; border-radius: 100px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
+.sec h2 { font-size:1.4118rem; font-weight: 700; letter-spacing: -0.5px; color: var(--tx); }
+.vh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 0 0 12px; color: var(--mu); font-size:0.8235rem; }
+.pill { background: var(--ac); color: #fff; border-radius: 100px; padding: 4px 12px; font-size:0.7059rem; font-weight: 600; }
 .dh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 32px 0 12px; }
-.dh h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.dh h2 { font-size:1.1765rem; font-weight: 700; letter-spacing: -0.5px; }
 
-.pg { display: grid; position: relative; grid-template-rows: 1fr; margin-top: 0; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pg { display: grid; position: relative; grid-template-rows: 1fr; margin-top: 0; }
 .pg.c { grid-template-rows: 0fr; margin-top: 0; }
 .pgi { overflow: hidden; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .pgi > * { flex: none; }
@@ -197,22 +163,22 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .row:has(> .btn-del) { touch-action: pan-y; }
 .row:has(> .btn-del:focus-visible) { --dx: -88px; }
 .row > * { transform: translateX(var(--dx, 0px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.row > .btn-del { position: absolute; top: 0; bottom: 0; right: 0; width: 88px; height: auto; border-radius: 0; background: var(--rd); color: #fff; flex-direction: column; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; transform: translateX(calc(100% + var(--dx, 0px))); }
+.row > .btn-del { position: absolute; top: 0; bottom: 0; right: 0; width: 88px; height: auto; border-radius: 0; background: var(--rd); color: #fff; flex-direction: column; gap: 4px; font: inherit; font-size:0.7647rem; font-weight: 600; transform: translateX(calc(100% + var(--dx, 0px))); }
 .row > .btn-del:active { background: var(--rd); opacity: .7; }
 .row.drag > * { transition: none; }
 .snh { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .sn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: rgba(118,118,128,.1); color: var(--tx); font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; text-align: left; transition: background 0.2s; }
 .sn:active { background: rgba(118,118,128,.2); }
-.sn .snt { flex: 1; font-size: 15px; }
-.sn .snr { color: var(--mu); font-size: 14px; }
+.sn .snt { flex: 1; font-size:0.8824rem; }
+.sn .snr { color: var(--mu); font-size:0.8235rem; }
 
 .er { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 0.5px solid var(--bd); }
 .el .er:first-child { border-top: 0; }
 .er.fut { opacity: 0.5; }
 .er .ec { flex: 1; min-width: 0; }
-.er .t { font-weight: 600; font-size: 15px; }
-.er .m { color: var(--mu); font-size: 13px; }
-.eth { width: 96px; aspect-ratio: 16/9; height: auto; flex: none; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.er .t { font-weight: 600; font-size:0.8824rem; }
+.er .m { color: var(--mu); font-size:0.7647rem; }
+.eth { width: 96px; aspect-ratio: 16/9; height: auto; flex: none; border-radius: 8px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size:0.8235rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 
 @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #app.go > * { animation: up .35s var(--ios) both; }
@@ -226,10 +192,10 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #lg { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; opacity: 0; transition: opacity 0.4s ease; }
 #lg.on { display: flex; opacity: 1; }
 #lg form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
-#lg h1 { text-align: center; font-size: 28px; margin-bottom: 10px; }
-#lge { color: var(--rd); font-size: 14px; min-height: 20px; text-align: center; font-weight: 500; }
-#lg input { width: 100%; padding: 14px; font-size: 17px; }
-#lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size: 17px; transition: transform 0.2s; }
+#lg h1 { text-align: center; font-size:1.6471rem; margin-bottom: 10px; }
+#lge { color: var(--rd); font-size:0.8235rem; min-height: 20px; text-align: center; font-weight: 500; }
+#lg input { width: 100%; padding: 14px; font-size:1rem; }
+#lg button { background: var(--ac); color: #fff; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; font-size:1rem; transition: transform 0.2s; }
 #lg button:active { transform: scale(0.97); }
 
 #tbar {
@@ -252,7 +218,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
   flex: 1; min-width: 0; height: 50px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   border: 0; background: transparent; color: var(--mu);
-  font: inherit; font-size: 10px; line-height: 1.2; letter-spacing: -0.2px; font-weight: 500;
+  font: inherit; font-size:0.5882rem; line-height: 1.2; letter-spacing: -0.2px; font-weight: 500;
   padding: 0; cursor: pointer; transition: color 0.3s ease;
 }
 #tbar button.on { color: var(--ac); }
@@ -267,18 +233,18 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 #hoy[data-dir=up]::before { content: "↑ "; }
 #hoy[data-dir=down]::before { content: "↓ "; }
 
-#ts { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size: 15px; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
+#ts { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom,0px)); width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--tx); padding: 12px 20px; border-radius: 100px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; z-index: 70; font-size:0.8824rem; font-weight: 500; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
 #ts.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #ts:not(.on) { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
 
 #cf { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #cf.on { opacity: 1; pointer-events: auto; }
-.cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cfb { width: 100%; max-width: 300px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 20px; overflow: hidden; text-align: center; box-shadow: 0 12px 44px rgba(0,0,0,0.2); }
 #cf.on .cfb { transform: none; }
 #cft { padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
-#cft b { font-size: 18px; font-weight: 600; } #cft span { color: var(--mu); font-size: 15px; }
+#cft b { font-size:1.0588rem; font-weight: 600; } #cft span { color: var(--mu); font-size:0.8824rem; }
 .cfa { display: flex; flex-direction: column; }
-.cfa button { border: 0; border-top: 0.5px solid var(--bd); background: transparent; font: inherit; font-size: 17px; padding: 16px 8px; cursor: pointer; color: var(--ac); }
+.cfa button { border: 0; border-top: 0.5px solid var(--bd); background: transparent; font: inherit; font-size:1rem; padding: 16px 8px; cursor: pointer; color: var(--ac); }
 .cfa button + button { color: var(--rd); font-weight: 600; }
 .cfa button.neu { color: var(--ac); }
 .cfa button:active { opacity: 0.5; }
@@ -323,14 +289,14 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .pgi { justify-content: flex-start; }
 .pgi > * { transition: opacity .3s ease, transform .45s var(--ios), background-color .45s var(--ios); }
 .pg.c > .pgi > * { opacity: 0; transform: translateY(-8px); }
-.row { transition: background-color .45s var(--ios), opacity .45s var(--ios), filter .15s; }
+.row { transition: background-color .45s var(--ios), opacity .45s var(--ios), filter .15s, transform .3s var(--ios); }
 .row:has(> .bx > [data-op]) { cursor: pointer; }
 .row:has(> .bx > [data-op]):active { filter: brightness(.95); }
 .chk[data-op] svg, .chv svg { transition: transform .45s var(--ios); }
 .chv { display: flex; color: var(--mu); }
 .sn.on .chv svg, .sec.ab .chv svg { transform: rotate(90deg); }
 .chk:active { transform: scale(.9); }
-.row .m.pr::after { content: ""; display: block; height: 4px; margin-top: 7px; border-radius: 2px; background: linear-gradient(var(--ac), var(--ac)) left / var(--p) 100% no-repeat, rgba(118,118,128,.2); transition: background-size .45s var(--ios); }
+.row .m.pr::after { content: ""; display: block; height: 4px; margin-top: 7px; border-radius: 2px; background: linear-gradient(var(--pc,var(--ac)), var(--pc,var(--ac))) left / var(--p) 100% no-repeat, rgba(118,118,128,.2); transition: background-size .45s var(--ios); }
 .seg { position: relative; gap: 0; }
 .seg::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 10px; background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,.15); transform: translateX(calc(var(--i) * 100%)); transition: transform .4s var(--ios); }
 @media (prefers-color-scheme: dark) { .seg::before { background: #636366; } }
@@ -343,7 +309,7 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 #hoy, #ts { transition: transform .45s var(--ios), opacity .3s ease; }
 #fm { display: block; visibility: hidden; opacity: 0; transform: scale(.6); transform-origin: top right; transition: transform .35s var(--ios), opacity .2s ease, visibility .35s; }
 #fm.on { visibility: visible; opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
 #tbar button.on svg .f { fill: currentColor; fill-opacity: .22; }
 @media (hover: hover) and (pointer: fine) { .row:has(> .btn-del):hover { --dx: -88px; } }
 .tbrow { position: relative; height: 36px; display: flex; align-items: center; justify-content: space-between; }
@@ -355,26 +321,26 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .tbrow.buscando > .topbar-title, .tbrow.buscando > .tb-btn { opacity: 0; pointer-events: none; }
 /* Eliminar: el contenido se contrae y el hueco es siempre rojo */
 .row > * { transform: none; }
-.row:has(> .btn-del) { padding-right: calc(16px - var(--dx, 0px)); transition: padding .35s var(--ios), background-color .45s var(--ios), filter .15s; }
+.row:has(> .btn-del) { padding-right: calc(16px - var(--dx, 0px)); transition: padding .35s var(--ios), background-color .45s var(--ios), filter .15s, transform .3s var(--ios); }
 .row:has(> .btn-del) .t, .row:has(> .btn-del) .m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row.off { opacity: 1; }
 .row > .btn-del, .row > .btn-del:active { width: calc(0px - var(--dx, 0px)); min-width: 0; padding: 0; overflow: hidden; white-space: nowrap; transform: none; background: var(--rd); transition: width .35s var(--ios), opacity .2s; }
 .row.drag, .row.drag > .btn-del { transition: none; }
 /* Vacíos y Explorar */
-.nada { text-align: center; color: var(--mu); padding: 64px 24px; font-size: 15px; }
+.nada { text-align: center; color: var(--mu); padding: 64px 24px; font-size:0.8824rem; }
 .nada svg { display: block; margin: 0 auto 12px; opacity: .6; }
-.nada b { display: block; color: var(--tx); font-size: 22px; margin-bottom: 4px; }
+.nada b { display: block; color: var(--tx); font-size:1.2941rem; margin-bottom: 4px; }
 .sb > svg { flex: none; color: var(--mu); margin-right: 8px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; padding-top: 4px; }
 .card { min-width: 0; animation: up .35s var(--ios) both; }
-.ph { position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.ph { position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size:1.4118rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
 .ph img { width: 100%; height: 100%; object-fit: cover; }
 .mas { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); cursor: pointer; transition: transform .3s var(--ios), background-color .3s; }
 .mas:active { transform: scale(.9); }
 .mas.ok { background: var(--ac); color: #fff; }
 .mas.load svg { animation: spin 1s linear infinite; }
-.card .t { font-size: 13px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card .m { font-size: 12px; color: var(--mu); }
+.card .t { font-size:0.7647rem; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .m { font-size:0.7059rem; color: var(--mu); }
 .inf { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ac); cursor: pointer; }
 .card { cursor: pointer; }
 #sh { position: fixed; inset: 0; z-index: 65; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .45s; }
@@ -384,8 +350,8 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .shp::before { content: ""; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--off); }
 .shh { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
 .shh .ph { width: 110px; flex: none; }
-.shh h2 { font-size: 22px; line-height: 1.2; }
-.shh p, .shp .det { color: var(--mu); font-size: 14px; margin: 6px 0 0; }
+.shh h2 { font-size:1.2941rem; line-height: 1.2; }
+.shh p, .shp .det { color: var(--mu); font-size:0.8235rem; margin: 6px 0 0; }
 .shx { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(118,118,128,.18); color: var(--mu); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .shp .add { width: 100%; margin-top: 20px; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; background: var(--ac); color: #fff; cursor: pointer; }
 .shp .add:disabled { background: rgba(118,118,128,.18); color: var(--mu); }
@@ -394,8 +360,8 @@ body.conseg { --top-h: calc(env(safe-area-inset-top, 0px) + 96px); }
 .row[data-peli]:active, .card:active .ph { filter: brightness(.95); }
 #of { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; }
 #of.on { display: flex; }
-.shi { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/9; border-radius: 14px; object-fit: cover; margin-bottom: 14px; color: #fff; font-weight: 700; font-size: 28px; }
-.shp h2 { font-size: 22px; line-height: 1.2; }
+.shi { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/9; border-radius: 14px; object-fit: cover; margin-bottom: 14px; color: #fff; font-weight: 700; font-size:1.6471rem; }
+.shp h2 { font-size:1.2941rem; line-height: 1.2; }
 [data-epi] { cursor: pointer; }
 #ts button { border: 0; background: transparent; color: var(--ac); font: inherit; font-weight: 600; margin-left: 14px; cursor: pointer; }
 #ts.act { pointer-events: auto; }
@@ -404,23 +370,39 @@ html.hoja { overflow: hidden; }
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
 .shp { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
-.shc { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 44px; padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.shc { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 0; padding: 56px 20px calc(28px + env(safe-area-inset-bottom, 0px)); scroll-padding-top: 56px; }
+
+/* ---- Frame: ficha con bordes que aparecen al desplazar ---- */
+.shp::before{z-index:3;pointer-events:none}
+.shx{z-index:3;top:12px;right:12px;width:32px;height:32px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 .5px var(--bd)}
+.shp::after{content:"";position:absolute;inset:0 0 auto 0;height:68px;pointer-events:none;z-index:2;background:linear-gradient(var(--card) 40%,transparent);opacity:0;transition:opacity .25s ease}
+.shp.sc::after{opacity:1}
+.shb{position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;z-index:2;background:linear-gradient(transparent,var(--card) 85%);opacity:0;transition:opacity .25s ease}
+.shp.mb .shb{opacity:1}
+.shg{position:absolute;top:0;left:0;right:0;height:48px;z-index:2;touch-action:none}
+.sht{position:absolute;top:0;left:56px;right:56px;height:56px;padding-top:8px;z-index:3;display:flex;align-items:center;justify-content:center;font-size:.8824rem;font-weight:600;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .3s var(--ios)}
+.shp.st .sht{opacity:1;transform:none}
+
+/* ---- Frame: pulsación, color con significado, accesibilidad ---- */
+.row[data-peli]:active,.row[data-epi]:active,.row:has(> .bx > [data-op]):active{transform:scale(.985)}
+.row.drag{transform:none !important}
+.card .ph{transition:transform .3s var(--ios),filter .15s}
+.card:active .ph{transform:scale(.97)}
+.fu{color:var(--wa);font-weight:500}
+input,#lg input{font-size:max(16px,1rem)}
+#lg button:disabled{opacity:.5}
 </style>
 </head>
 <body>
 <div id="topbar"></div>
 
 <main id="main">
-  <div id="ttl-wrap">
-    <h1 id="ttl">Resumen</h1>
-    <span id="ttl-mini" aria-hidden="true">Resumen</span>
-  </div>
   <div id="app"></div>
 </main>
 
 <div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgh">
   <form onsubmit="return false">
-    <h1 id="lgh"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="var(--ac)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="display:block;margin:0 auto 8px"><rect x="3" y="4.5" width="18" height="13" rx="3"/><path d="M8.5 21h7"/></svg>Mi seguimiento</h1>
+    <h1 id="lgh"><svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="var(--ac)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:0 auto 10px"><path d="M4 9V7a3 3 0 0 1 3-3h2M15 4h2a3 3 0 0 1 3 3v2M20 15v2a3 3 0 0 1-3 3h-2M9 20H7a3 3 0 0 1-3-3v-2"/><path d="M10.2 9v6l4.8-3z" fill="var(--ac)"/></svg>Frame</h1>
     <input id="em" type="email" placeholder="Correo electrónico" autocomplete="username">
     <input id="pw2" type="password" placeholder="Contraseña" autocomplete="current-password">
     <div id="lge"></div>
@@ -481,7 +463,6 @@ const sb=window.supabase.createClient(window.SB.url,window.SB.key);
 let U=null,UE="",CAT={},EB={},VIS=new Map(),PEN=new Set();
 let tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",op=null,TS=new Set(),rs="ser",ST={vw:true,iw:true},tb=null,bt=null;
 let busqToken=0;
-let _infoCache=new Map();
 const TABS=[["res","Resumen"],["ser","Series"],["pel","Películas"],["exp","Explorar"],["per","Perfil"]];
 const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]];
 const ERR="No se ha podido guardar. Comprueba tu conexión.",MSG_VACIO="No quedan episodios por marcar";
@@ -511,13 +492,19 @@ const chkP=c=>chk(`data-pt="${c.tmdb_id}"`,VIS.has("movie:"+c.tmdb_id),estrenada
 const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}" aria-expanded="${ab}" aria-controls="panel-${k}"`,"Ver episodios",ab?"open":"");
 const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH_ICON}<span>Eliminar</span></button>`;
 // FIX #19: paginación con tiebreaker único
-async function todo(t,c,ord){let out=[],i=0;for(;;){let r=sb.from(t).select(c);for(const o of ord)r=r.order(o);r=r.order("tmdb_id",{ascending:true});const{data,error}=await r.range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)return out;i+=1000}}
+async function todo(t,c,ord){
+ const pag=(i,cnt)=>{let r=sb.from(t).select(c,cnt?{count:"exact"}:{});for(const o of ord)r=r.order(o);r=r.order("tmdb_id",{ascending:true});return r.range(i,i+999)};
+ const p0=await pag(0,true);if(p0.error)throw p0.error;
+ let out=p0.data;const total=p0.count??out.length;
+ const idx=[];for(let i=1000;i<total;i+=1000)idx.push(i);
+ for(let j=0;j<idx.length;j+=6){const L=await Promise.all(idx.slice(j,j+6).map(i=>pag(i,false)));for(const r of L){if(r.error)throw r.error;out=out.concat(r.data)}}
+ return out}
 async function cargar(){
  const[c,e,v,p]=await Promise.all([todo("catalogo","*",["tmdb_id","tipo"]),todo("episodios","tmdb_id,serie_id,temporada,episodio,titulo,sinopsis,fecha_emision,duracion,still",["tmdb_id"]),todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id",["tmdb_id","tipo"])]);
  CAT={};c.forEach(x=>CAT[x.tipo+":"+x.tmdb_id]=x);EB={};e.forEach(x=>(EB[x.serie_id]=EB[x.serie_id]||[]).push(x));
  Object.values(EB).forEach(a=>a.sort((x,y)=>x.temporada-y.temporada||x.episodio-y.episodio));
  VIS=new Map(v.map(x=>[x.tipo+":"+x.tmdb_id,x.visto_en]));PEN=new Set(p.map(x=>x.tipo+":"+x.tmdb_id));
- _infoCache.clear();ultima=Date.now();
+ ultima=Date.now();
 }
 const guardar=(tipo,id)=>U?sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"}):Promise.resolve({error:new Error("no user")});
 const pendAdd=(tipo,id)=>U?sb.from("pendiente").upsert({user_id:U,tipo,tmdb_id:id},{onConflict:"user_id,tipo,tmdb_id"}):Promise.resolve({error:new Error("no user")});
@@ -531,16 +518,16 @@ function info(c){
 const series=()=>Object.values(CAT).filter(c=>c.tipo=="tv"),pelis=()=>Object.values(CAT).filter(c=>c.tipo=="movie");
 const metaS=(c,i)=>`${c.anio||""} · ${i.v.length}/${i.a.length} episodios`;
 const pct=i=>(i.a.length?Math.round(i.v.length/i.a.length*100):0)+"%";
-const setMeta=(m,c)=>{const i=info(c);m.textContent=metaS(c,i);m.style.setProperty("--p",pct(i))};
+const setMeta=(m,c)=>{const i=info(c);m.textContent=metaS(c,i);m.style.setProperty("--p",pct(i));m.style.setProperty("--pc",i.done?"var(--ok)":"var(--ac)")};
 const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
 function fila(c,extra,btns,off,cls,at){
  const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
- const extraTxt = Array.isArray(extra) ? extra.filter(Boolean).map(esc).join("<br>") : esc(extra);
- return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-peli="${c.tmdb_id}" tabindex="0"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
+ const extraTxt = Array.isArray(extra) ? extra.filter(Boolean).map(x=>/^Estreno el /.test(x)?`<span class="fu">${esc(x)}</span>`:esc(x)).join("<br>") : esc(extra);
+ return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-peli="${c.tmdb_id}" tabindex="0" role="button"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
 }
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
 const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
-const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}" data-epi="${e.tmdb_id}" tabindex="0">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
+const erow=(e,c)=>{const L=lineasE(e);return `<div class="er${futE(e)?" fut":""}" data-epi="${e.tmdb_id}" tabindex="0" role="button">${eth(e,c)}<div class="ec"><div class="t">${esc(L[0])}</div>${L[1]?`<div class="m">${esc(L[1])}</div>`:""}</div>${chkE(e)}</div>`};
 // FIX B: temporadaCheckIcon usa emitido() y distingue futuros vs sin fecha
 function temporadaCheckIcon(c,n,eps){
  const vistos=eps.filter(vistoEp).length,
@@ -559,7 +546,7 @@ function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.tempor
   return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
  return `<div class="pg${cerrado?" c":""}" id="panel-${c.tmdb_id}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Todavía no hay episodios</div>'}</div></div></div>`}
 function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
- return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}</div>${mas||""}`,!ab).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)}">`)+(ab?panel(c,i,false):"")}
+ return fila(c,metaS(c,i),`<div class="bx">${abrirPanel(c.tmdb_id,ab)}</div>${mas||""}`,!ab).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)+(ab?panel(c,i,false):"")}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
 function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t){t.classList.remove("open");t.setAttribute("aria-expanded","false")}pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
@@ -735,7 +722,7 @@ async function sigEp(b){
  aviso("Episodio marcado",async()=>{VIS.delete(k);const d=await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(d.error){VIS.set(k,new Date().toISOString());return aviso(ERR)}draw()});
 }
 const sigE=i=>i.em.find(e=>!vistoEp(e));
-const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-epi="${n.tmdb_id}" tabindex="0"`)};
+const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-epi="${n.tmdb_id}" tabindex="0" role="button"`)};
 const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
 function stats(){
  if(rs=="ser"){const S=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length),eps=S.reduce((a,x)=>a+x.i.v.length,0),ts=S.reduce((a,x)=>a+new Set(x.i.v.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.i.v.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
@@ -748,9 +735,9 @@ function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
  else series().forEach(c=>{const i=info(c);if(!(i.v.length||PEN.has("tv:"+c.tmdb_id)))return;i.a.forEach(e=>{const f=e.fecha_emision;if(f&&f>=a&&f<=z)(g[f]=g[f]||[]).push({c,e})})});
  if(!g[hoy])g[hoy]=[];
  return Object.keys(g).sort().map(f=>{const L=g[f].sort((x,y)=>porT(x.c,y.c)||(x.e?x.e.temporada-y.e.temporada||x.e.episodio-y.e.episodio:0)),pas=f<hoy?"pas":"";
-  return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas,` data-epi="${e.tmdb_id}" tabindex="0"`):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Hoy no hay estrenos"))}).join("")}
+  return dhead(f)+(L.length?L.map(({c,e})=>e?fila(c,lineasE(e),f<=hoy?chkE(e):"",false,pas,` data-epi="${e.tmdb_id}" tabindex="0" role="button"`):fila(c,[[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ")],f<=hoy?chkP(c):"",false,pas)).join(""):vacio("Hoy no hay estrenos"))}).join("")}
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
-let ioH=null,_hoyScrollRAF=null,_ltRAF=null;
+let ioH=null,_hoyScrollRAF=null;
 function irHoy(suave){const h=$("hoyh");if(!h)return;const sk=$("topbar"),off=(sk?sk.offsetHeight:0)+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
 function actualizarFlechaHoy(){
  const b=$("hoy"),h=$("hoyh");
@@ -804,7 +791,7 @@ const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparec
 const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
 const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
 const MAS=svg(20,'<path d="M12 5v14M5 12h14"/>',2.4),HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6),GIRO=svg(18,'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>',2.4);
-const tarjeta=(r,k,ya)=>`<div class="card" data-info="${k}" tabindex="0"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}${ya?`<span class="mas ok" aria-label="En tus listas">${HECHO}</span>`:""}</div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
+const tarjeta=(r,k,ya)=>`<div class="card" data-info="${k}" tabindex="0" role="button"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}${ya?`<span class="mas ok" aria-label="En tus listas">${HECHO}</span>`:""}</div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
 let bus=false;
@@ -823,11 +810,8 @@ const perfil=()=>`<div class="row"><div class="th" style="background:${col(UE||"
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
 
 function draw(){
- hoy=hoyL();_infoCache.clear();renderTbar();menuF(false);
- const t=$("ttl"),mini=$("ttl-mini");
+ hoy=hoyL();renderTbar();menuF(false);
  const label=TABS.find(x=>x[0]==tab)[1];
- t.textContent=label; mini.textContent=label;
- t.classList.remove("hide"); mini.classList.remove("show");
  $("app").innerHTML=tab=="res"?resumen():tab=="exp"?explorar():tab=="per"?perfil():`<div id="sx">${cuerpo()}</div>`;
 
  const topbar = $("topbar");
@@ -847,7 +831,6 @@ function draw(){
    topbar.classList.remove("has-seg");
  }
  $("main").classList.add("con-topbar");
- $("ttl-wrap").style.display="none";
  document.body.classList.toggle("conseg",tab=="ser"||tab=="pel");
  document.body.classList.toggle("fijo",tab=="exp");
 
@@ -912,14 +895,30 @@ function abrirEp(id){
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
  p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button>${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>`;
- document.activeElement?.blur();envolver(p);sh.classList.add("on");document.documentElement.classList.add("hoja");
+ abrirHoja(p);
  p.querySelector(".shx").onclick=cerrarInfo;
  p.querySelector(".add").onclick=async()=>{cerrarInfo();const k="episode:"+id;
   if(vis)VIS.delete(k);else VIS.set(k,new Date().toISOString());draw();
   const r=vis?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
   if(r.error){if(vis)VIS.set(k,new Date().toISOString());else VIS.delete(k);draw();aviso(ERR)}};
 }
-const envolver=p=>{const x=p.querySelector(".shx"),c=document.createElement("div");c.className="shc";while(x.nextSibling)c.appendChild(x.nextSibling);p.appendChild(c)};
+let fichaFoco=null;
+const fondo=on=>["main","topbar","tbar"].forEach(i=>{const e=$(i);if(e)e.inert=on});
+const envolver=p=>{
+ const x=p.querySelector(".shx"),c=document.createElement("div");c.className="shc";
+ while(x.nextSibling)c.appendChild(x.nextSibling);p.appendChild(c);
+ const h=c.querySelector("h2");
+ p.insertAdjacentHTML("afterbegin",`<div class="shg"></div><div class="sht">${esc(h?h.textContent:"")}</div>`);
+ p.insertAdjacentHTML("beforeend",'<div class="shb"></div>');
+ p.classList.remove("sc","mb","st");
+ const f=()=>{const top=p.getBoundingClientRect().top;
+  p.classList.toggle("sc",c.scrollTop>2);
+  p.classList.toggle("mb",c.scrollHeight-c.scrollTop-c.clientHeight>2);
+  p.classList.toggle("st",!!h&&h.getBoundingClientRect().bottom<top+56)};
+ c.addEventListener("scroll",f,{passive:true});c.addEventListener("load",f,true);
+ requestAnimationFrame(f);setTimeout(f,450)};
+const abrirHoja=p=>{fichaFoco=document.activeElement;envolver(p);$("sh").classList.add("on");document.documentElement.classList.add("hoja");fondo(true);
+ requestAnimationFrame(()=>{const x=p.querySelector(".shx");if(x)x.focus({preventScroll:true})})};
 const RES={};
 function abrirInfo(k){
  const c=CAT[k]||{},lista=tab!="exp",r=lista?c:RES[k];if(!r?.titulo)return;
@@ -928,23 +927,26 @@ function abrirInfo(k){
  const det=[(c.generos||[]).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
  const sh=$("sh"),p=sh.firstElementChild;
  p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?"En tus listas":"Añadir a pendientes"}</button>`;
- document.activeElement?.blur();envolver(p);sh.classList.add("on");document.documentElement.classList.add("hoja");
+ abrirHoja(p);
  p.querySelector(".shx").onclick=cerrarInfo;
  p.querySelector(".add").onclick=()=>{if(!lista)return anadir(k,p.querySelector(".add"));cerrarInfo();if(vista)quitarVista(c.tmdb_id);else peliVista(c.tmdb_id)};
 }
-const cerrarInfo=()=>{$("sh").classList.remove("on");document.documentElement.classList.remove("hoja")};
+const cerrarInfo=()=>{const sh=$("sh");if(!sh.classList.contains("on"))return;
+ sh.classList.remove("on");document.documentElement.classList.remove("hoja");fondo(false);
+ const f=fichaFoco;fichaFoco=null;if(f&&f.isConnected){try{f.focus({preventScroll:true})}catch(_){}}};
 $("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")cerrarInfo()});
-let shY=null,shD=0;
+let shY=null,shD=0,shV=0,shL=0,shT=0;
 const shp=()=>$("sh").firstElementChild;
-$("sh").addEventListener("touchstart",e=>{shY=(shp().querySelector(".shc")?.scrollTop??1)<=0?e.touches[0].clientY:null;shD=0},{passive:true});
+$("sh").addEventListener("touchstart",e=>{const asa=!!e.target.closest(".shg");shY=asa||(shp().querySelector(".shc")?.scrollTop??1)<=0?e.touches[0].clientY:null;shD=0;shV=0;shL=0;shT=0},{passive:true});
 $("sh").addEventListener("touchmove",e=>{
  if(shY===null)return;
  const d=e.touches[0].clientY-shY;
  if(d<=0&&!shD)return;
  shD=Math.max(0,d);e.preventDefault();
+ const ahora=performance.now();if(shT)shV=(shD-shL)/Math.max(1,ahora-shT);shL=shD;shT=ahora;
  const p=shp();p.style.transition="none";p.style.transform=`translateY(${shD}px)`;
 },{passive:false});
-const soltar=()=>{if(shY===null)return;const p=shp();p.style.transition="";p.style.transform="";if(shD>110)cerrarInfo();shY=null;shD=0};
+const soltar=()=>{if(shY===null)return;const p=shp();p.style.transition="";p.style.transform="";if(shD>110||(shD>30&&shV>.5))cerrarInfo();shY=null;shD=0};
 $("sh").addEventListener("touchend",soltar);$("sh").addEventListener("touchcancel",soltar);
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden||!U||window._busy||Date.now()-ultima<60000||$("sh").classList.contains("on")||$("cf").classList.contains("on")||document.activeElement?.matches("input"))return;
@@ -958,18 +960,17 @@ const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp
 
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
- if(bid=="tb-perfil"){tab="per";window.scrollTo(0,0);draw();anim();return}
  if(bid=="of-r")return entrar(SES);
  if(bid=="ts-u"){const f=UNDO;UNDO=null;$("ts").classList.remove("on");if(f)f();return}
  if(bid=="tb-lupa")return buscarLista(true);
  if(bid=="tb-canc")return buscarLista(false);
- if(bid=="tb-out"){sb.auth.signOut().catch(()=>{}).finally(()=>location.reload());return}
  if(bid=="tb-filtros"){menuF(!$("fm").classList.contains("on"));return}
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
  menuF(false);
  
  if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button,.sec");if(!t){const ep=e.target.closest("[data-epi]");if(ep)return abrirEp(+ep.dataset.epi);const k=e.target.closest(".card[data-info]");if(k)return abrirInfo(k.dataset.info);const pl=e.target.closest(".row[data-peli]");if(pl)return abrirInfo("movie:"+pl.dataset.peli);const o=e.target.closest(".row")?.querySelector(":scope > .bx > [data-op]");if(o)togP(o);return}const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(d.lk);
+ if(t.classList.contains("chk")&&d.op===undefined&&d.nx===undefined)animateCheckBounce(t);
  if((d.sub||d.rs)&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
  if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
  if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-lupa").hidden=d.sub=="pro";q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
@@ -999,17 +1000,6 @@ document.addEventListener("input",e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&hoyL()!==hoy&&!window._busy)draw()});
 setInterval(()=>{if(U&&!document.hidden&&!window._busy&&hoyL()!==hoy)draw()},60000);
 
-window.addEventListener("scroll",()=>{
- if(_ltRAF)return;
- _ltRAF=requestAnimationFrame(()=>{
-  _ltRAF=null;
-  const t=$("ttl"),mini=$("ttl-mini");
-  if(!t||!mini)return;
-  const colapsado=window.scrollY>40;
-  t.classList.toggle("hide",colapsado);
-  mini.classList.toggle("show",colapsado);
- });
-},{passive:true});
 window.addEventListener("scroll",()=>{
  if(_hoyScrollRAF)return;
  _hoyScrollRAF=requestAnimationFrame(()=>{
@@ -1115,7 +1105,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>{
 let SES=null,ultima=Date.now();
 async function entrar(session){
  U=session.user.id;UE=session.user.email||"";
- CAT={};EB={};VIS=new Map();PEN=new Set();_infoCache.clear();
+ CAT={};EB={};VIS=new Map();PEN=new Set();
  op=null;TS.clear();q="";eq="";busqToken++;
  $("ld").classList.add("on");
  $("app").innerHTML=Array.from({length:6},()=>`<div class="sk-row"><div class="skel sk-th"></div><div class="sk-lines"><div class="skel sk-l1"></div><div class="skel sk-l2"></div></div></div>`).join("");
@@ -1123,9 +1113,23 @@ async function entrar(session){
  try{await cargar()}catch(err){$("ld").classList.remove("on");$("of").classList.add("on");return}
  $("lg").classList.remove("on");draw();anim();$("ld").classList.remove("on");
 }
-$("lgb").onclick=async()=>{$("lge").textContent="";const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});if(error){$("lge").textContent="El correo o la contraseña no son correctos.";return}await entrar(data.session)};
+$("lgb").onclick=async()=>{
+ const b=$("lgb");if(b.disabled)return;
+ $("lge").textContent="";b.disabled=true;b.textContent="Entrando…";
+ try{
+  const{data,error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw2").value});
+  if(error){$("lge").textContent=(error.name=="AuthRetryableFetchError"||!error.status)?"Sin conexión. Inténtalo de nuevo.":"El correo o la contraseña no son correctos.";return}
+  await entrar(data.session);
+ }catch(_){$("lge").textContent="No se ha podido iniciar sesión. Inténtalo de nuevo."}
+ finally{b.disabled=false;b.textContent="Entrar"}
+};
 (async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else $("lg").classList.add("on")})();
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator){
+ const habia=!!navigator.serviceWorker.controller;let nueva=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia)nueva=true});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&nueva)location.reload()});
+ addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update().catch(()=>{})).catch(()=>{}));
+}
 </script>
 </body>
 </html>
