@@ -550,10 +550,6 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .pie{margin:4px 8px 12px;color:var(--mu);font-size:.7647rem;text-align:center}
 
 /* ---- Frame: listas agrupadas, páginas y hoja rápida (Ajustes de iOS) ---- */
-.lista{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:12px}
-.lista .row{margin:0;border:0!important;border-radius:0;background:transparent;box-shadow:none}
-.lista>*+.row::before{content:"";position:absolute;top:0;left:74px;right:0;height:.5px;background:var(--bd)}
-.lista .th{width:44px;height:66px;border-radius:8px;box-shadow:none}
 .sec3{margin:22px 16px 8px;font-size:.7647rem;font-weight:600;color:var(--mu);text-transform:uppercase}
 .row.ab .chv svg{transform:rotate(90deg)}
 .dentro{padding:0 16px 12px}
@@ -593,6 +589,30 @@ body.bloq{position:fixed;left:0;right:0;width:100%}
  body.conpg #topbar{right:55%;padding-left:16px;padding-right:16px}
  body.conpg.fijo #br{right:55%;padding-left:16px;padding-right:16px}
 }
+
+/* ---- Frame: tarjetas sueltas, detalle en dos columnas e importación ---- */
+.el .er{background:var(--card);border:0;border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.snh{padding-right:12px}
+.hero2{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.hero2 .cart{width:112px;flex:none;aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.hero2 .cart img{width:100%;height:100%;object-fit:cover}
+.hero2>div:last-child{flex:1;min-width:0}
+.hero2 h2{font-size:1.2941rem;line-height:1.2}
+.hero2 .det{margin:4px 0 8px;color:var(--mu);font-size:.8235rem}
+.hero2 .sin{font-size:.8824rem}
+:root{--hoja:rgba(242,242,247,.76)}
+@media(prefers-color-scheme:dark){:root{--hoja:rgba(28,28,30,.72)}}
+:root[data-tema="light"]{--hoja:rgba(242,242,247,.76)}
+:root[data-tema="dark"]{--hoja:rgba(28,28,30,.72)}
+.shp{background:var(--hoja);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);box-shadow:0 80px 0 0 var(--hoja)}
+.pill2 button.rojo{color:var(--rd)}
+#imo{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);touch-action:none;padding:24px}
+#imo.on{display:flex}
+#imo .cfb{transform:none;padding:24px 20px 8px}
+#imo b{display:block;font-size:2rem}
+#imo p{margin:4px 0 14px;color:var(--mu)}
+#imo .gb{display:block;margin-bottom:8px}
+#imo button{border:0;background:transparent;color:var(--rd);font:inherit;font-weight:600;font-size:1rem;padding:12px;width:100%;cursor:pointer}
 </style>
 </head>
 <body>
@@ -631,6 +651,7 @@ body.bloq{position:fixed;left:0;right:0;width:100%}
 <div id="sh" role="dialog" aria-modal="true" aria-label="Información"><div class="shp"></div></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <div id="pg" role="region" aria-label="Detalle"></div>
+<div id="imo" role="alertdialog" aria-modal="true" aria-label="Importando datos"><div class="cfb"><b id="imp-n">0 %</b><p id="imp-t"></p><span class="gb"><i id="imp-b" style="width:0"></i></span><button id="imp-x">Cancelar</button></div></div>
 <div id="ts" role="status" aria-live="polite"></div>
  
 <script>
@@ -743,7 +764,7 @@ const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
 function fila(c,extra,btns,off,cls,at){
  const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
  const extraTxt = extra&&extra.html!==undefined ? extra.html : Array.isArray(extra) ? extra.filter(Boolean).map(x=>/^Estreno el /.test(x)?`<span class="fu">${esc(x)}</span>`:esc(x)).join("<br>") : esc(extra);
- return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-k="m:${c.tmdb_id}" data-peli="${c.tmdb_id}" tabindex="0" role="button"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
+ return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-k="m:${c.tmdb_id}" data-peli="${c.tmdb_id}" tabindex="0" role="button"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}${c.tipo=="movie"?`<span class="chv">${CHEVRON_ICON}</span>`:""}</div>`;
 }
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
 const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
@@ -763,16 +784,11 @@ const numT=id=>[...new Set((EB[id]||[]).map(e=>e.tmdb_id&&e.temporada))].sort((a
 const epsT=(id,n)=>(EB[id]||[]).filter(e=>e.temporada==n);
 function temporadas(c){return numT(c.tmdb_id).map(n=>{const eps=epsT(c.tmdb_id,n),k=c.tmdb_id+":"+n,ab=TS.has(k);
  return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("")||'<p class="det">Todavía no hay episodios</p>'}
-const panel=(c,k,cerrado)=>`<div class="pg acor${cerrado?" c":""}" data-k="p${k}"><div class="pgi"><div class="dentro">${temporadas(c)}<button class="enlace" data-pag="tv:${c.tmdb_id}">Ver detalle de la serie</button></div></div></div>`;
 const claveS=(c,i)=>`${i.v.length?i.rest?"v":"a":"e"}:${c.tmdb_id}`;
-function togP(row){const id=+row.dataset.serie,abrir=op!==id;
- document.querySelectorAll(".pg.acor").forEach(p=>{p.previousElementSibling?.classList.remove("ab");p.classList.add("c");setTimeout(()=>p.remove(),500)});
- op=null;if(!abrir)return;op=id;TS.clear();row.classList.add("ab");
- row.insertAdjacentHTML("afterend",panel(CAT["tv:"+id],row.dataset.k,true));const p=row.nextElementSibling;void p.offsetHeight;p.classList.remove("c")}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.parentElement.parentElement.querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
-function serie(c,mas){const i=info(c),k=claveS(c,i),ab=op===c.tmdb_id;
- return fila(c,{html:metaHTML(c,i)},`<span class="chv">${CHEVRON_ICON}</span>${mas||""}`,false,ab?"ab":"",` data-k="${k}" data-serie="${c.tmdb_id}" tabindex="0" role="button"`).replace('<div class="m">',`<div class="m pr" data-meta="${c.tmdb_id}" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)+(ab?panel(c,k,false):"")}
+function serie(c,mas){const i=info(c);
+ return fila(c,{html:metaHTML(c,i)},`<span class="chv">${CHEVRON_ICON}</span>${mas||""}`,false,"",` data-k="${claveS(c,i)}" data-serie="${c.tmdb_id}" tabindex="0" role="button"`).replace('<div class="m">',`<div class="m pr" data-meta="${c.tmdb_id}" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)}
 let cfR=null, cfFoco=null;
 function confirmar(titulo,msg,ok="Eliminar",peligro=true){
  cfFoco=document.activeElement;
@@ -794,7 +810,7 @@ function cerrarCf(v){
 }
 async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:"),n=tv&&c?info(c).v.length:0;
  const msg=n?`También se ${n==1?"borrará tu episodio visto":`borrarán tus ${n} episodios vistos`}.`:!tv&&VIS.has(k)?"También se quitará de tus películas vistas.":"Dejará de aparecer en tus listas.";
- if(await confirmar(`¿Eliminar «${c?c.titulo:"este título"}»?`,msg))quitarTodo(k)}
+ if(await confirmar(`¿Eliminar «${c?c.titulo:"este título"}»?`,msg)){quitarTodo(k);if(PG==k&&tab!="exp")atras()}}
 async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.slice(i,i+100),r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",L);if(r.error)return r;L.forEach(n=>VIS.delete("episode:"+n))}return{}}
 async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
 async function quitarTodo(k){
@@ -908,7 +924,7 @@ async function sigEp(b){
  animateCheckBounce(b);
  const guarda=guardar("episode",id),n=sigE(info(c));
  if(n){
-  await animateTextChange(tx,lineasE(n).map(esc).join("<br>"));
+  const ai=info(c);tx.style.setProperty("--p",pct(ai));await animateTextChange(tx,metaV(ai));
   b.dataset.nx=n.tmdb_id;row.dataset.epi=n.tmdb_id;b.classList.remove("ok");
   b.disabled=false;
  }else{
@@ -919,7 +935,8 @@ async function sigEp(b){
  aviso("Episodio marcado como visto",async()=>{VIS.delete(k);const d=await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(d.error){VIS.set(k,new Date().toISOString());return aviso(ERR)}refrescar()},ep?detEp(ep,c):"");
 }
 const sigE=i=>i.em.find(e=>!vistoEp(e));
-const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-k="r:${c.tmdb_id}" data-epi="${n.tmdb_id}" tabindex="0" role="button"`)};
+const metaV=i=>lineasE(sigE(i)).map(esc).join("<br>")+`<br>${i.rest==1?"Queda 1 episodio":`Quedan ${i.rest} episodios`}`;
+const viendo=(c,i)=>{const n=sigE(i);return fila(c,{html:metaV(i)},circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-k="r:${c.tmdb_id}" data-epi="${n.tmdb_id}" tabindex="0" role="button"`).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)}">`)};
 const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
 let rp="all";
 const RP=[["all","Todo"],["year","Este año"],["month","Este mes"]],TA=[["sys",svg(16,'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',1.8)+"Sistema"],["light",svg(16,'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M5 19l1.8-1.8M17.2 6.8 19 5"/>',1.8)+"Claro"],["dark",svg(16,'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',1.8)+"Oscuro"]];
@@ -970,30 +987,40 @@ async function exportar(){
  if(!file)return;
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Datos de Frame"});return}catch(e){if(e&&e.name=="AbortError")return}}
  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);aviso("Datos exportados")}
+let CANC=false;
+const avance=(p,t)=>{$("imp-n").textContent=Math.round(p)+" %";$("imp-b").style.width=p+"%";if(t)$("imp-t").textContent=t};
+$("imp-x").onclick=()=>{CANC=true;$("imp-x").disabled=true;$("imp-t").textContent="Cancelando…"};
 async function importar(f){
  let d;try{d=JSON.parse(await f.text())}catch(_){}
  if(!d||d.app!="Frame"||!Array.isArray(d.series)||!Array.isArray(d.peliculas))return aviso("Archivo no válido",null,"Usa un archivo exportado desde Frame");
  const L=[...d.series.map(x=>({...x,tipo:"tv"})),...d.peliculas.map(x=>({...x,tipo:"movie"}))].filter(x=>Number.isInteger(+x.id)&&+x.id>0);
- if(!await confirmar("¿Importar datos?",`Se añadirán ${plural(d.series.length,"serie","series")} y ${plural(d.peliculas.length,"película","películas")}. No se borra nada de lo que ya tienes.`,"Importar",false))return;
- window._busy=true;
- const res=await conSpinner("[data-impd]","Importando…",async()=>{
-  const ok=[],m=document.querySelector("[data-impd] .m");let n=0;
-  for(const x of L){if(m)m.textContent=`Importando ${++n} de ${L.length}…`;
+ if(!await confirmar("¿Importar datos?",`Se añadirán ${plural(d.series.length,"serie","series")} y ${plural(d.peliculas.length,"película","películas")}.`,"Importar",false))return;
+ window._busy=true;CANC=false;$("imp-x").disabled=false;avance(0,"Preparando…");$("imo").classList.add("on");fondo(true);
+ const PEN0=new Set(PEN),V=new Map(),P=[],ok=[];let res="ok";
+ const parar=()=>{if(CANC)throw new Error("cancelado")};
+ try{
+  for(let n=0;n<L.length;n++){parar();const x=L[n];avance(n/L.length*85,`${n+1} de ${L.length} títulos`);
    if(!CAT[x.tipo+":"+ +x.id]){const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo:x.tipo,id:+x.id}});if(error)continue}
    ok.push(x)}
-  await cargar();
-  const V=new Map(),P=[],ahora=new Date().toISOString();
-  const ver=(tipo,id,f)=>V.set(tipo+id,{user_id:U,tipo,tmdb_id:id,visto_en:f||ahora});
+  parar();avance(88,"Guardando…");await cargar();parar();
+  const ahora=new Date().toISOString(),ver=(tipo,id,fe)=>V.set(tipo+id,{user_id:U,tipo,tmdb_id:id,visto_en:fe||ahora});
   for(const x of ok){const id=+x.id,k=x.tipo+":"+id;
    if(x.tipo=="tv")for(const v of x.episodios_vistos||[]){const e=(EB[id]||[]).find(e=>e.temporada==v.temporada&&e.episodio==v.episodio);if(e&&!vistoEp(e))ver("episode",e.tmdb_id,v.visto_en)}
    else if(x.vista&&!VIS.has(k))ver("movie",id,x.visto_en);
    if(x.en_pendientes&&!PEN.has(k)&&!(x.tipo=="movie"&&(x.vista||VIS.has(k))))P.push({user_id:U,tipo:x.tipo,tmdb_id:id,...(HAYADD?{anadido_en:x.anadida||ahora}:{})})}
-  for(const[t,R]of[["visto",[...V.values()]],["pendiente",P]])for(let i=0;i<R.length;i+=500){const r=await sb.from(t).upsert(R.slice(i,i+500),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)throw r.error}
-  await cargar();return{fallos:L.length-ok.length,hechos:ok.length}
- }).catch(()=>null);
- window._busy=false;draw();
- if(!res)return aviso("No se ha podido importar",null,"Revisa la conexión e inténtalo de nuevo");
- aviso("Datos importados",null,`${plural(res.hechos,"título","títulos")}${res.fallos?` · ${res.fallos} con error`:""}`)}
+  for(const[t,R]of[["visto",[...V.values()]],["pendiente",P]])for(let i=0;i<R.length;i+=500){parar();const r=await sb.from(t).upsert(R.slice(i,i+500),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)throw r.error}
+  parar();await cargar();avance(100,"Listo")
+ }catch(_){
+  res=CANC?"cancelado":"error";$("imp-t").textContent="Deshaciendo cambios…";$("imp-x").disabled=true;
+  try{await cargar();
+   const quitar_=async(t,R)=>{for(const tipo of["tv","movie","episode"]){const ids=R.filter(x=>x.tipo==tipo).map(x=>x.tmdb_id);for(let i=0;i<ids.length;i+=100){const r=await sb.from(t).delete().eq("tipo",tipo).in("tmdb_id",ids.slice(i,i+100));if(r.error)throw r.error}}};
+   await quitar_("visto",[...V.values()]);
+   await quitar_("pendiente",L.map(x=>({tipo:x.tipo,tmdb_id:+x.id})).filter(x=>{const k=x.tipo+":"+x.tmdb_id;return PEN.has(k)&&!PEN0.has(k)}));
+   await cargar()}catch(_){res="sucio"}
+ }
+ window._busy=false;$("imo").classList.remove("on");fondo(false);draw();
+ if(res=="ok"){cerrarPg();const f_=L.length-ok.length;return aviso("Datos importados",null,`${plural(ok.length,"título","títulos")}${f_?` · ${f_} con error`:""}`)}
+ aviso(res=="cancelado"?"Importación cancelada":res=="error"?"No se ha podido importar":"No se ha podido deshacer del todo",null,res=="sucio"?"Revisa tus listas":"No se ha cambiado nada")}
 $("imp").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importar(f)};
 async function actualizarDatos(){
  const ok=await conSpinner("[data-refd]","Actualizando…",async()=>{try{await cargar();return true}catch(_){return false}});
@@ -1052,6 +1079,9 @@ let SORT={};try{SORT=JSON.parse(localStorage.getItem("frame-orden")||"{}")}catch
 const opcionesOrd=()=>((ORD[tab]||{})[sub[tab]]||[]).filter(o=>o[0]!="anadida"||HAYADD);
 const ordenAct=()=>{const o=opcionesOrd();if(!o.length)return"";const k=tab+":"+sub[tab];return(o.find(x=>x[0]==SORT[k])||o[0])[0]};
 function ponerOrden(v){SORT[tab+":"+sub[tab]]=v;try{localStorage.setItem("frame-orden",JSON.stringify(SORT))}catch(_){}menuF(false);const l=$("lst");if(l)l.innerHTML=listado()}
+let SEC=null;try{SEC=localStorage.getItem("frame-sec2")}catch(_){}
+const ponSec=(b,ab)=>{b.classList.toggle("ab",ab);b.setAttribute("aria-expanded",ab);$("g-"+b.dataset.sec).classList.toggle("c",!ab)};
+function togSec(b){const ab=!b.classList.contains("ab");if(ab&&!q)document.querySelectorAll("[data-sec].ab").forEach(o=>ponSec(o,false));ponSec(b,ab);SEC=ab?b.dataset.sec:"";try{localStorage.setItem("frame-sec2",SEC)}catch(_){}}
 function listado(){
  const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
  if(tab=="ser"){
@@ -1059,7 +1089,8 @@ function listado(){
   {const o=ordenAct();L.sort((a,b)=>CMP_SER[o](a,b)||porT(a.c,b.c))}
   const fl=x=>serie(x.c,quitar("tv:"+x.c.tmdb_id));
   if(st=="pen"){const A=L.filter(x=>x.i.v.length&&x.i.rest),C=L.filter(x=>x.i.v.length&&!x.i.rest),B=L.filter(x=>!x.i.v.length);
-      const grp=(k,t,X)=>X.length?`<div class="grp" data-k="sec:${k}"><h3 class="sec3">${t}</h3><div class="lista">${X.map(fl).join("")}</div></div>`:"";
+      const hay={viendo:A.length,empezar:B.length,aldia:C.length},ab=SEC===""||hay[SEC]?SEC:A.length?"viendo":B.length?"empezar":"aldia";
+   const grp=(k,t,X)=>X.length?`<div class="grp" data-k="sec:${k}"><button class="sech2${q||ab==k?" ab":""}" data-sec="${k}" aria-expanded="${!!q||ab==k}"><h2>${t}</h2><span class="cnt">${X.length}</span><span class="chv">${CHEVRON_ICON}</span></button><div id="g-${k}" class="cg${q||ab==k?"":" c"}"><div class="cgi">${X.map(fl).join("")}</div></div></div>`:"";
    h=grp("viendo","Viendo",A)+grp("empezar","Por empezar",B)+grp("aldia","Al día",C)}
   else h=L.length?`<div class="lista">${L.map(fl).join("")}</div>`:""}
  else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c));{const o=ordenAct();L.sort((a,b)=>CMP_PEL[o](a,b)||porT(a,b))}
@@ -1101,7 +1132,7 @@ const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"'
 const REFRESH_IC='<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M17.8 3v4h-4"/>';
 const KEY_IC='<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/>',SHARE_IC='<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>';
 const perfil=()=>{
- const fila=(at,ic,t,m,cls="")=>`<button class="row rowb${cls}" ${at}><div class="ico">${svg(22,ic,1.8)}</div><div><div class="t">${t}</div><div class="m">${m}</div></div></button>`;
+ const fila=(at,ic,t,m,cls="")=>`<button class="row rowb${cls}" ${at}><div class="ico">${svg(22,ic,1.8)}</div><div><div class="t">${t}</div><div class="m">${m}</div></div>${/stats|pass|impd/.test(at)?`<span class="chv">${CHEVRON_ICON}</span>`:""}</button>`;
  return `<div class="row"><div class="th" style="background:${col(UE||"?")};width:60px;height:60px;border-radius:50%;font-size:1.3rem">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div></div></div>`
  +`<div class="grupo">${fila("data-stats",IC.res,"Estadísticas","Lo que has visto y tu actividad")}</div>`
  +`<h3 class="sec3">Apariencia</h3>`+seg(TEMA,"ta",TA)
@@ -1170,7 +1201,7 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;const tx=
  const r=await pendAdd(tipo,+id);
  if(r.error)return fallo(ERR);
  let msg=tipo=="tv"?"Serie añadida":"Película añadida";try{await cargar()}catch{msg="Añadido, pero no se ha podido recargar la lista"}
- cerrarInfo();
+ pintar();
  document.querySelector(`.card[data-info="${k}"]`)?.classList.add("ya");
  aviso(msg,null,(RES[k]||{}).titulo||"")}
 const enListas=k=>!!(CAT[k]&&(PEN.has(k)||VIS.has(k)||k.startsWith("tv:")&&info(CAT[k]).v.length));
@@ -1189,7 +1220,8 @@ function actualizarSerie(){
  document.querySelectorAll("[data-ep]").forEach(b=>{const ok=VIS.has("episode:"+b.dataset.ep);b.classList.toggle("ok",ok);b.classList.toggle("lock",!ok&&!!b.dataset.lk)});
  document.querySelectorAll("[data-meta]").forEach(m=>{const c=CAT["tv:"+m.dataset.meta];if(c)setMeta(m,c)});
  if(tab=="ser"&&!enAgenda())setTimeout(refrescar,600)}
-const pintar=()=>{actualizarSerie();refrescar();if(PG&&PG!="stats"&&PG!="pass"&&!PG.startsWith("tv:"))pintarPg(true)};
+const pintar=()=>{actualizarSerie();refrescar();if(PG&&!["stats","pass","imp"].includes(PG))pintarPg(true);
+ if(HK)hoja(HK.startsWith("ep:")?htmlEp(+HK.slice(3),true):htmlT(HK,true))};
 async function repintarVista(){
  if(tab=="exp"){document.querySelectorAll(".card[data-info]").forEach(x=>x.classList.toggle("ya",enListas(x.dataset.info)));return}
  if(tab=="per")return draw();
@@ -1211,14 +1243,15 @@ const bot=(cls,at,txt)=>`<button class="${cls}" ${at}><span>${txt}</span></butto
 function htmlEp(id,corta){const ep=buscarEp(id),c=ep&&CAT["tv:"+ep.serie_id];if(!c)return"";
  const vis=vistoEp(ep),bloq=!vis&&!puedeMarcarEp(ep),L=lineasE(ep),img=ep.still?IMGL+ep.still:"";
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
- return `${img?`<img class="shi" src="${esc(img)}" alt="">`:`<div class="shi" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 12px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><div class="pill2">${bot("pri",bloq?"disabled":`data-epv="${id}"`,vis?"Desmarcar":bloq?(ep.fecha_emision?"Sin estrenar":"Sin fecha"):"Marcar visto")}${corta||PG==="ep:"+id?bot("",`data-pag="tv:${c.tmdb_id}"`,"Ver serie"):""}</div>`}
+ return `${img?`<img class="shi" src="${esc(img)}" alt="">`:`<div class="shi" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 12px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><div class="pill2">${bot("pri",bloq?"disabled":`data-epv="${id}"`,vis?"Desmarcar":bloq?(ep.fecha_emision?"Sin estrenar":"Sin fecha"):"Marcar visto")}${(corta||PG==="ep:"+id)&&PG!=="tv:"+c.tmdb_id&&PILA[PILA.length-1]?.pg!=="tv:"+c.tmdb_id?bot("",`data-pag="tv:${c.tmdb_id}"`,"Detalle de la serie"):""}</div>`}
 function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";
  const tv=k.startsWith("tv:"),ya=enListas(k),id=k.split(":")[1],vista=VIS.has(k),bloq=!tv&&ya&&!vista&&!puedeMarcarPeli(c);
- const pri=!ya?bot("pri",`data-add="${k}"`,"Añadir"):tv?"":bot("pri",bloq?"disabled":`data-peli="${id}"`,bloq?(c.fecha_estreno?"Estreno el "+fechaE(c.fecha_estreno):"Sin fecha"):vista?"No vista":"Marcar vista");
- const datos=[["Año",r.anio],["Duración",!tv&&r.duracion?r.duracion+" min":""],["Géneros",(r.generos||[]).map(gen).join(", ")],["Estado",tv&&estadoDe(r)?estadoDe(r)[0]:""]].filter(x=>x[1]);
- const hero=`<div class="hero">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:""}<h2>${esc(r.titulo)}</h2><p>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</p></div>`;
- if(corta)return hero+`<div class="pill2">${pri}${bot("",`data-pag="${k}"`,tv?"Ver serie":"Ver película")}</div>`;
- return hero+(datos.length?`<div class="lista">${datos.map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join("")}</div>`:"")+(pri?`<div class="pill2">${pri}</div>`:"")+(tv&&ya?`<h3 class="sec3">Temporadas</h3><div class="lista"><div class="dentro">${temporadas(c)}</div></div>`:"")+(ya?bot("enlace rojo",`data-quitar="${k}"`,"Eliminar de mis listas"):"")}
+ const meta=[tv?"Serie":"Película",r.anio,!tv&&r.duracion?r.duracion+" min":"",(r.generos||[]).map(gen).join(", "),tv&&estadoDe(r)?estadoDe(r)[0]:""].filter(Boolean).join(" · ");
+ const hero=`<div class="hero2"><div class="cart" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p class="det">${esc(meta)}</p><div class="sin">${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div></div></div>`;
+ const add=bot("pri",`data-add="${k}"`,"Añadir"),del=bot("rojo",`data-quitar="${k}"`,"Eliminar");
+ if(corta)return hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`;
+ const ver=!tv&&ya?bot("pri",bloq?"disabled":`data-peli="${id}"`,bloq?(c.fecha_estreno?"Estreno el "+fechaE(c.fecha_estreno):"Sin fecha"):vista?"Desmarcar":"Marcar vista"):"";
+ return hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+(tv&&ya?`<h3 class="sec3">Temporadas</h3>${temporadas(c)}`:"")+(ya?`<div class="pill2">${del}</div>`:"")}
 function hoja(html){const p=$("sh").firstElementChild;
  p.innerHTML=`<div class="shg"></div><button class="shx" aria-label="Cerrar">${XS}</button><div class="shc">${html}</div>`;
  p.querySelector(".shx").onclick=cerrarInfo;
@@ -1228,27 +1261,35 @@ const cerrarInfo=()=>{const sh=$("sh");if(!sh.classList.contains("on"))return;
  const f=fichaFoco;fichaFoco=null;if(f&&f.isConnected){try{f.focus({preventScroll:true})}catch(_){}}};
 const abrirEp=id=>{if(ancho())return abrirPg("ep:"+id);HK="ep:"+id;hoja(htmlEp(id,true))};
 const abrirInfo=k=>{if(ancho())return abrirPg(k);HK=k;hoja(htmlT(k,true))};
-function abrirPg(k){const p=$("pg"),ya=p.classList.contains("on");
- if(k.startsWith("tv:")&&PG!==k){const c=CAT[k],n=c&&sigE(info(c));TS.clear();if(n)TS.add(c.tmdb_id+":"+n.temporada)}
+let PILA=[];
+function ver(k,volver){const p=$("pg"),ya=p.classList.contains("on");
+ if(k.startsWith("tv:")&&!volver){const c=CAT[k],n=c&&sigE(info(c));TS.clear();if(n)TS.add(c.tmdb_id+":"+n.temporada)}
  PG=k;pintarPg();p.classList.add("on");document.body.classList.add("conpg");medirBarra();
- if(ya&&hayAnim(p))p.lastElementChild.animate([{opacity:0,transform:"translateX(40px)"},{opacity:1,transform:"none"}],{duration:300,easing:CURVA})}
-function cerrarPg(){$("pg").classList.remove("on");document.body.classList.remove("conpg");PG=null;medirBarra();colapsar()}
+ if(ya&&hayAnim(p))p.lastElementChild.animate([{opacity:0,transform:`translateX(${volver?-40:40}px)`},{opacity:1,transform:"none"}],{duration:300,easing:CURVA})}
+function abrirPg(k){PILA=[];ver(k)}
+function irA(k){PILA.push({pg:PG,y:$("pg").querySelector(".pgc").scrollTop});ver(k)}
+function atras(){const a=PILA.pop();if(!a)return cerrarPg();
+ if(a.pg){ver(a.pg,true);$("pg").querySelector(".pgc").scrollTop=a.y;return}
+ cerrarPg();a.hoja.startsWith("ep:")?abrirEp(+a.hoja.slice(3)):abrirInfo(a.hoja)}
+function cerrarPg(){$("pg").classList.remove("on");document.body.classList.remove("conpg");PG=null;PILA=[];medirBarra();colapsar()}
 function pintarPg(mantener){const p=$("pg"),y=mantener?p.querySelector(".pgc")?.scrollTop||0:0;
  const esEp=PG.startsWith("ep:"),e=esEp&&buscarEp(+PG.slice(3));
- const tit_=PG=="stats"?"Estadísticas":PG=="pass"?"Contraseña":esEp?(e?fmtE(e.temporada,e.episodio):""):((CAT[PG]||RES[PG]||{}).titulo||"");
+ const tit_=PG=="imp"?"Importar datos":PG=="stats"?"Estadísticas":PG=="pass"?"Contraseña":esEp?(e?fmtE(e.temporada,e.episodio):""):((CAT[PG]||RES[PG]||{}).titulo||"");
  p.innerHTML=`<div class="pgh"><button data-atras="1">${CHEVRON_ICON}Atrás</button><b>${esc(tit_)}</b></div><div class="pgc"></div>`;
  const c=p.lastElementChild,h=p.firstElementChild;
  if(PG=="stats")c.innerHTML=`<div>${seg(rs,"rs")}<div style="height:8px"></div>${seg(rp,"rp",RP)}<div id="rsx">${stats()}</div><h3 class="sec3">Actividad</h3>${actividad()}</div>`;
  else if(PG=="pass")abrirPass(c);
+ else if(PG=="imp")c.innerHTML=`<div><p class="det">Elige un archivo exportado desde Frame. Los datos se suman a los tuyos y no se borra nada.</p><div class="pill2">${bot("pri",'data-elegir="1"',"Elegir archivo")}</div></div>`;
  else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3)):htmlT(PG)}</div>`;
  c.addEventListener("scroll",()=>h.classList.toggle("s",c.scrollTop>24),{passive:true});c.scrollTop=y}
 async function accion(e){const t=e.target.closest("button");
- if(!t){const r=e.target.closest(".er[data-epi]");if(r){const id=+r.dataset.epi;abrirEp(id)}return}
+ if(!t){const r=e.target.closest(".er[data-epi]");if(r){const id=+r.dataset.epi;if(e.currentTarget.id=="pg"&&ancho())irA("ep:"+id);else abrirEp(id)}return}
  const d=t.dataset;
- if(d.atras)return PG&&PG.startsWith("ep:")?abrirPg("tv:"+buscarEp(+PG.slice(3)).serie_id):cerrarPg();
- if(d.pag){cerrarInfo();return abrirPg(d.pag)}
- if(d.quitar){cerrarInfo();return pedirQuitar(d.quitar)}
- if(d.add){await anadir(d.add,t);if(PG)pintarPg(true);return}
+ if(d.atras)return atras();
+ if(d.elegir)return $("imp").click();
+ if(d.pag){if($("sh").classList.contains("on")){const h=HK;cerrarInfo();if(PG)irA(d.pag);else{abrirPg(d.pag);PILA=[{hoja:h}]}}else irA(d.pag);return}
+ if(d.quitar)return pedirQuitar(d.quitar);
+ if(d.add){return anadir(d.add,t)}
  if(d.peli){const id=+d.peli;cerrarInfo();await(VIS.has("movie:"+id)?quitarVista(id):peliVista(id));if(PG)pintarPg(true);return}
  if(d.epv){const id=+d.epv,k="episode:"+id,on=VIS.has(k),prev=VIS.get(k),ep=buscarEp(id),c=CAT["tv:"+ep.serie_id],antes=info(c).done;
   cerrarInfo();if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());pintar();
@@ -1264,7 +1305,7 @@ $("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")re
 $("pg").addEventListener("click",e=>{e.stopPropagation();accion(e)});
 let px=null,py=0;
 $("pg").addEventListener("touchstart",e=>{const x=e.touches[0].clientX-$("pg").getBoundingClientRect().left;px=x<28?e.touches[0].clientX:null;py=e.touches[0].clientY},{passive:true});
-$("pg").addEventListener("touchend",e=>{if(px!==null&&e.changedTouches[0].clientX-px>70&&Math.abs(e.changedTouches[0].clientY-py)<60)cerrarPg();px=null});
+$("pg").addEventListener("touchend",e=>{if(px!==null&&e.changedTouches[0].clientX-px>70&&Math.abs(e.changedTouches[0].clientY-py)<60)atras();px=null});
 let G=null;
 const shp=()=>$("sh").firstElementChild;
 $("sh").addEventListener("touchstart",e=>{const p=shp();G=null;if(!p.contains(e.target)||e.touches.length!==1)return;
@@ -1283,11 +1324,11 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden||!U||window._busy||Date.now()-ultima<60000||$("sh").classList.contains("on")||$("cf").classList.contains("on")||document.activeElement?.matches("input"))return;
  cargar().then(draw).catch(()=>{});
 });
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("sh").classList.contains("on"))cerrarInfo();else if(PG)cerrarPg()}if(e.key=="Enter"&&e.target.matches(".card,.row[data-peli],.row[data-serie],[data-epi]"))e.target.click()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("sh").classList.contains("on"))cerrarInfo();else if(PG)atras()}if(e.key=="Enter"&&e.target.matches(".card,.row[data-peli],.row[data-serie],[data-epi]"))e.target.click()});
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
 const H={info:t=>abrirInfo(t.dataset.info),pt:togPeli,ep:togEp,nx:sigEp,ss:temporada,stats:()=>abrirPg("stats"),sn:togSn,pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
- qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um,t),impd:()=>$("imp").click()};
+ qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um,t),impd:()=>abrirPg("imp"),sec:togSec};
  
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
@@ -1300,7 +1341,7 @@ document.addEventListener("click",e=>{
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
  menuF(false);
  
- if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button");if(!t){const ep=e.target.closest("[data-epi]");if(ep)return abrirEp(+ep.dataset.epi);const k=e.target.closest(".card[data-info]");if(k)return abrirInfo(k.dataset.info);const pl=e.target.closest(".row[data-peli]");if(pl)return abrirInfo("movie:"+pl.dataset.peli);const en=e.target.closest("[data-pag]");if(en)return abrirPg(en.dataset.pag);const sr=e.target.closest(".row[data-serie]");if(sr)togP(sr);return}const d=t.dataset;
+ if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button");if(!t){const ep=e.target.closest("[data-epi]");if(ep)return abrirEp(+ep.dataset.epi);const k=e.target.closest(".card[data-info]");if(k)return abrirInfo(k.dataset.info);const pl=e.target.closest(".row[data-peli]");if(pl)return abrirPg("movie:"+pl.dataset.peli);const en=e.target.closest("[data-pag]");if(en)return abrirPg(en.dataset.pag);const sr=e.target.closest(".row[data-serie]");if(sr)abrirPg("tv:"+sr.dataset.serie);return}const d=t.dataset;
  if(d.pag)return abrirPg(d.pag);
  if(t.classList.contains("lock"))return aviso(d.lk);
  if(t.classList.contains("chk")&&d.nx===undefined)animateCheckBounce(t);
