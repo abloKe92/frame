@@ -481,6 +481,31 @@ button.sech,button.sech2{border:0;background:transparent;font:inherit;color:inhe
 .est{white-space:nowrap}
 .row:has(> .bx > [data-op]){gap:12px}
 .bx .chk[data-op]{width:28px}
+
+/* ---- Frame: series, fichas translúcidas e iOS ---- */
+.row[data-serie]{cursor:pointer;gap:12px}
+.row[data-serie]:active{transform:scale(.985)}
+.chk[data-ss]{background:rgba(118,118,128,.12)}
+.chk[data-ss].ok{background:var(--ac);color:#fff}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+.shp{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);box-shadow:0 80px 0 0 var(--glass)}
+.shp::after,.shb{display:none}
+.shc{--ft:0px;--fb:0px;-webkit-mask-image:linear-gradient(transparent calc(var(--ft)*.5),#000 var(--ft),#000 calc(100% - var(--fb)),transparent);mask-image:linear-gradient(transparent calc(var(--ft)*.5),#000 var(--ft),#000 calc(100% - var(--fb)),transparent)}
+.shp.sc .shc{--ft:60px}
+.shp.mb .shc{--fb:48px}
+.shp .smeta{margin:0 0 14px;color:var(--mu);font-size:.8235rem}
+.shp .smeta::after{content:"";display:block;height:4px;margin-top:8px;border-radius:2px;background:linear-gradient(var(--pc),var(--pc)) left/var(--p) 100% no-repeat,rgba(118,118,128,.2);transition:background-size .45s var(--ios)}
+.shp .alt.rojo{color:var(--rd)}
+.shv{position:absolute;top:12px;left:12px;z-index:3;height:32px;border:0;border-radius:16px;padding:0 12px 0 6px;background:rgba(118,118,128,.18);color:var(--ac);font:inherit;font-weight:600;display:flex;align-items:center;cursor:pointer}
+.shv svg{transform:rotate(180deg)}
+.shv~.sht{left:132px}
+.gn{width:40%;white-space:normal;line-height:1.2}
+.grp+.grp>.sech2{margin-top:22px}
+.nada{animation:up .35s var(--ios) both}
+body.cargando #tbar{visibility:hidden}
+html.ios-app #tbar{bottom:calc(100% - 100lvh + max(12px,env(safe-area-inset-bottom,0px) - 12px))}
+html.ios-app #hoy{bottom:calc(100% - 100lvh + 100px + env(safe-area-inset-bottom,0px))}
+html.ios-app #ts{bottom:calc(100% - 100lvh + 90px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -517,12 +542,16 @@ button.sech,button.sech2{border:0;background:transparent;font:inherit;color:inhe
 </div>
 <div id="of" class="nada"><div><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M8.5 8.8A11 11 0 0 0 2 12M22 12a11 11 0 0 0-8.3-4.9M6 15.5a7 7 0 0 1 3.600-2M14.400 13.500a7 7 0 0 1 3.600 2M12 19.500v.1"/></svg><b>Sin conexión</b>No se han podido cargar tus datos.<p><button class="btn" id="of-r">Reintentar</button></p></div></div>
 <div id="sh" role="dialog" aria-modal="true" aria-label="Información"><div class="shp"></div></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
 <div id="ts" role="status" aria-live="polite"></div>
  
 <script>
 let TEMA="sys";try{TEMA=localStorage.getItem("frame-tema")||"sys"}catch(_){}
 function aplicarTema(){document.documentElement.dataset.tema=TEMA;const c=TEMA=="dark"?"#000000":TEMA=="light"?"#f2f2f7":null;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=c||(m.media&&m.media.includes("dark")?"#000000":"#f2f2f7")})}
 aplicarTema();
+if(window.navigator.standalone===true)document.documentElement.classList.add("ios-app");
+const GEN={"Action & Adventure":"Acción y aventura","Sci-Fi & Fantasy":"Ciencia ficción y fantasía","War & Politics":"Guerra y política",Kids:"Infantil",News:"Noticias",Reality:"Telerrealidad",Soap:"Telenovela",Talk:"Entrevistas",Action:"Acción",Adventure:"Aventura",Animation:"Animación",Comedy:"Comedia",Crime:"Crimen",Documentary:"Documental",Family:"Familia",Fantasy:"Fantasía",History:"Historia",Horror:"Terror",Music:"Música",Mystery:"Misterio","Science Fiction":"Ciencia ficción","TV Movie":"Película de TV",Thriller:"Suspense",War:"Bélica"};
+const gen=g=>GEN[g]||g;
 const IMG="https://image.tmdb.org/t/p/w185",IMGL="https://image.tmdb.org/t/p/w500";
 const $=id=>document.getElementById(id);
 // FIX #23: escapar también comillas simples
@@ -555,7 +584,7 @@ const tit=e=>{const t=(e.titulo||"").trim();return /^(episodio|episode)\s*\d+$/i
 const lineasE=e=>[fmtE(e.temporada,e.episodio),tit(e)].filter(Boolean);
 const sb=window.supabase.createClient(window.SB.url,window.SB.key);
 let U=null,UE="",CAT={},EB={},VIS=new Map(),PEN=new Set();
-let tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",op=null,TS=new Set(),rs="ser",tb=null,bt=null;
+let tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",TS=new Set(),rs="ser",tb=null,bt=null;
 let busqToken=0;
 const TABS=[["res","Resumen"],["ser","Series"],["pel","Películas"],["exp","Explorar"],["per","Perfil"]];
 const SP=[["ser","Series"],["pel","Películas"]],SS=[["pen","Pendientes"],["vis","Vistas"],["pro","Próximamente"]],SS_SER=[["pen","En curso"],["vis","Vistas"],["pro","Próximamente"]];
@@ -563,7 +592,7 @@ const ERR="No se ha podido guardar. Comprueba tu conexión.",MSG_VACIO="No queda
 const svg=(n,b,sw=1.7)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const RG='<circle class="rg" cx="12" cy="12" r="10"/>';
 const CHECK_ICON=svg(28,RG+'<path d="m7.5 12.4 3 3.1 6-6.8"/>',1.8);
-const DOUBLE_CHECK_ICON=svg(28,RG+'<path d="m5.8 12.4 2.8 3 5-6"/><path d="m12.2 14.7.7.7 5.3-6.4"/>',1.8);
+const LIST_ICON=svg(20,'<path d="m3 5.5 1.7 1.7 3-3.2M3 12l1.7 1.7 3-3.2M3 18.5l1.7 1.7 3-3.2M11 6h10M11 12.5h10M11 19h10"/>',2);
 const CHEVRON_ICON=svg(20,'<path d="m9 5 7 7-7 7"/>',2.3);
 const TRASH_ICON=svg(22,'<path d="M4 6.5h16M9.5 6V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.500 5v1M6 6.500l.9 12.200a2 2 0 0 0 2 1.800h6.200a2 2 0 0 0 2-1.800L18 6.500M9.700 10l.3 7M12 10v7M14.300 10l-.3 7"/>');
 const XS='<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
@@ -583,7 +612,7 @@ const msgLock=(tp,f,msg)=>msg||`Disponible a partir del ${fechaL(f)}`;
 const msgSinFecha=()=>"Todavía sin fecha de estreno";
 const chkE=e=>chk(`data-ep="${e.tmdb_id}"`,vistoEp(e),emitido(e)?"":e.fecha_emision?msgLock("episodio",e.fecha_emision):msgSinFecha(),"Marcar o desmarcar como visto");
 const chkP=c=>chk(`data-pt="${c.tmdb_id}"`,VIS.has("movie:"+c.tmdb_id),estrenada(c)?"":c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha("película"),"Marcar o desmarcar como vista");
-const abrirPanel=(k,ab)=>circ(CHEVRON_ICON,`data-op="${k}" aria-expanded="${ab}" aria-controls="panel-${k}"`,"Ver episodios",ab?"open":"");
+
 const quitar=k=>`<button class="btn-del" data-qp="${k}" aria-label="Eliminar de mi seguimiento">${TRASH_ICON}<span>Eliminar</span></button>`;
 // FIX #19: paginación con tiebreaker único
 async function todo(t,c,ord){
@@ -626,7 +655,7 @@ const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
 function fila(c,extra,btns,off,cls,at){
  const t=c.poster?`<img class="th" loading="lazy" src="${IMG}${esc(c.poster)}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
  const extraTxt = extra&&extra.html!==undefined ? extra.html : Array.isArray(extra) ? extra.filter(Boolean).map(x=>/^Estreno el /.test(x)?`<span class="fu">${esc(x)}</span>`:esc(x)).join("<br>") : esc(extra);
- return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-peli="${c.tmdb_id}" tabindex="0" role="button"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
+ return `<div class="row${off?" off":""}${cls?" "+cls:""}"${c.tipo=="movie"?` data-k="m:${c.tmdb_id}" data-peli="${c.tmdb_id}" tabindex="0" role="button"`:""}${at||""}>${t}<div><div class="t">${esc(c.titulo)}</div><div class="m">${extraTxt}</div></div>${btns||""}</div>`;
 }
 const vacio=t=>`<div class="m" style="padding:4px 16px 12px">${t}</div>`;
 const eth=(e,c)=>{const u=e.still?IMG+e.still:c.poster?IMG+c.poster:"";return u?`<img class="eth" loading="lazy" src="${esc(u)}" alt="">`:`<div class="eth" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`};
@@ -640,25 +669,15 @@ function temporadaCheckIcon(c,n,eps){
  let lk="";
  if(!ok&&pend==0&&noEmitidos>0){const f=eps.filter(e=>!vistoEp(e)&&!emitido(e)).map(e=>e.fecha_emision).filter(Boolean).sort()[0];
   lk=f?`Próximo episodio el ${fechaL(f)}`:"Los episodios restantes no tienen fecha"}
- return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,lk,`Marcar o desmarcar temporada ${n} completa`,DOUBLE_CHECK_ICON);
+ return chk(`data-ss="${c.tmdb_id}:${n}"`,ok,lk,`Marcar o desmarcar temporada ${n} completa`,LIST_ICON);
 }
-// FIX #1: class duplicado corregido
-// FIX #7: guardias null en el repintado del contador de temporada
-function panel(c,i,cerrado){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
- const ss=Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
-  return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("");
- return `<div class="pg${cerrado?" c":""}" id="panel-${c.tmdb_id}"><div class="pgi"><div class="row" style="display:block">${c.sinopsis?`<div class="m" style="margin-bottom:6px">${esc(c.sinopsis)}</div>`:""}${ss||'<div class="m">Todavía no hay episodios</div>'}</div></div></div>`}
-function serie(c,mas){const i=info(c),ab=op===c.tmdb_id;
- return fila(c,{html:metaHTML(c,i)},`<div class="bx">${abrirPanel(c.tmdb_id,ab)}</div>${mas||""}`,!ab).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)+(ab?panel(c,i,false):"")}
+function temporadas(c,i){const g={};i.a.forEach(e=>(g[e.temporada]=g[e.temporada]||[]).push(e));
+ return Object.keys(g).map(Number).sort((a,b)=>a-b).map(n=>{const eps=g[n],k=c.tmdb_id+":"+n,ab=TS.has(k);
+  return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${eps.filter(vistoEp).length}/${eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c)).join("")}</div></div></div>`}).join("")||'<p class="det">Todavía no hay episodios</p>'}
+function serie(c,mas){const i=info(c);
+ return fila(c,{html:metaHTML(c,i)},`<span class="chv">${CHEVRON_ICON}</span>${mas||""}`,false,"",` data-k="${i.v.length?"v":"e"}:${c.tmdb_id}" data-serie="${c.tmdb_id}" tabindex="0" role="button"`).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)};--pc:${i.done?"var(--ok)":"var(--ac)"}">`)}
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);TS[abrir?"add":"delete"](b.dataset.sn)}
-function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".row").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
-function shut(pg){const h=pg.previousElementSibling,t=h&&h.querySelector("[data-op]");if(h)h.classList.add("off");if(t){t.classList.remove("open");t.setAttribute("aria-expanded","false")}pg.classList.add("mx","c");setTimeout(()=>pg.remove(),650)}
-function togP(b){const k=+b.dataset.op,head=b.closest(".row"),nx=head.nextElementSibling,c=CAT["tv:"+k];
- if(op===k){op=null;if(nx&&nx.classList.contains("pg"))shut(nx);return}
- const prev=document.querySelector(".pg.mv, .pg:not(.c):not(.sd)");if(prev)shut(prev);
- if(nx&&nx.classList.contains("pg"))nx.remove();
- op=k;const t=document.createElement("div");t.innerHTML=panel(c,info(c),true);const pg=t.firstChild;head.after(pg);b.classList.add("open");b.setAttribute("aria-expanded","true");
- void pg.offsetHeight;head.classList.remove("off");pg.classList.add("mv");pg.classList.remove("c");setTimeout(()=>pg.classList.remove("mv"),850)}
+function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.closest(".temps").querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
 let cfR=null, cfFoco=null;
 function confirmar(titulo,msg,ok="Eliminar",peligro=true){
  cfFoco=document.activeElement;
@@ -684,99 +703,65 @@ async function pedirQuitar(k){const c=CAT[k],tv=k.startsWith("tv:"),n=tv&&c?info
 async function borrarVistos(ids){for(let i=0;i<ids.length;i+=100){const L=ids.slice(i,i+100),r=await sb.from("visto").delete().eq("tipo","episode").in("tmdb_id",L);if(r.error)return r;L.forEach(n=>VIS.delete("episode:"+n))}return{}}
 async function marcarEps(ids){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,new Date().toISOString()))}return{}}
 async function quitarTodo(k){
- const[t,x]=k.split(":"),id=+x;
+ const[t,x]=k.split(":"),id=+x,titulo=(CAT[k]||{}).titulo||"";
  const habiaPen=PEN.has(k),idsV=t=="tv"?(EB[id]||[]).filter(vistoEp).map(e=>e.tmdb_id):[],prevV=new Map(idsV.map(n=>[n,VIS.get("episode:"+n)])),fechaV=t=="movie"?VIS.get(k):null;
- const r1=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",id);
- if(r1.error){await cargar();draw();return aviso("No se ha podido eliminar")}
- PEN.delete(k);
- if(t=="tv"){
-  const r2=await borrarVistos((EB[id]||[]).filter(vistoEp).map(e=>e.tmdb_id));
-  if(r2.error){await cargar();draw();return aviso("No se ha podido eliminar")}
- } else {
-  const r2=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);
-  if(r2.error){await cargar();draw();return aviso("No se ha podido eliminar")}
-  VIS.delete(k);
- }
- if(op===id)op=null;
- const row=document.querySelector(`[data-qp="${k}"]`)?.closest(".row");
- if(hayAnim(row))await fin(row.animate([{height:row.offsetHeight+"px",opacity:1},{height:"0px",opacity:0,paddingTop:0,paddingBottom:0,marginBottom:0}],{duration:350,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}));
- draw();
+ PEN.delete(k);if(t=="tv")idsV.forEach(n=>VIS.delete("episode:"+n));else VIS.delete(k);
+ pintar();
+ let r=await sb.from("pendiente").delete().eq("tipo",t).eq("tmdb_id",id);
+ if(!r.error)r=t=="tv"?await borrarVistos(idsV):await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);
+ if(r.error){await cargar().catch(()=>{});pintar();return aviso("No se ha podido eliminar")}
  aviso(t=="tv"?"Serie eliminada":"Película eliminada",async()=>{
   if(habiaPen){const p=await pendAdd(t,id);if(p.error)return aviso(ERR);PEN.add(k)}
-  let r={};
-  if(t=="tv"&&idsV.length)r=await restaurarVistos(idsV,prevV);
-  else if(t=="movie"&&fechaV){r=await guardar("movie",id,fechaV);if(!r.error)VIS.set(k,fechaV)}
-  if(r.error){aviso(ERR);await cargar()}
-  draw()},`${(CAT[k]||{}).titulo||""}${idsV.length?` · ${plural(idsV.length,"episodio visto","episodios vistos")}`:""}`);
+  let u={};
+  if(idsV.length)u=await restaurarVistos(idsV,prevV);
+  else if(fechaV){u=await guardar("movie",id,fechaV);if(!u.error)VIS.set(k,fechaV)}
+  if(u.error){aviso(ERR);await cargar()}
+  pintar()},`${titulo}${idsV.length?` · ${plural(idsV.length,"episodio visto","episodios vistos")}`:""}`);
 }
 async function marcarPeli(id,f){const r=await guardar("movie",id,f);if(r.error)return false;VIS.set("movie:"+id,f||new Date().toISOString());await sb.from("pendiente").delete().eq("tipo","movie").eq("tmdb_id",id);PEN.delete("movie:"+id);return true}
 async function desmarcarPeli(id){const r=await sb.from("visto").delete().eq("tipo","movie").eq("tmdb_id",id);if(r.error)return false;VIS.delete("movie:"+id);const p=await pendAdd("movie",id);if(!p.error)PEN.add("movie:"+id);return true}
-// FIX B: revalidar fecha antes de marcar
-async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));if(await marcarPeli(id))draw();else aviso(ERR)}
-async function quitarVista(id){if(await desmarcarPeli(id))draw();else aviso("No se ha podido desmarcar")}
-async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id),c=CAT["movie:"+id];if(!on&&c&&!puedeMarcarPeli(c))return aviso(msgLock("película",c.fecha_estreno||"",!c.fecha_estreno?msgSinFecha("película"):""));b.disabled=true;const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;if(!ok)return aviso(ERR);b.classList.toggle("ok",!on);if(b.dataset.lk)b.classList.toggle("lock",on);if(tab=="pel"&&sub.pel=="pen")setTimeout(()=>{if(tab=="pel"&&sub.pel=="pen")$("lst").innerHTML=listado()},500)}
-function flip(c){if(tab!="ser"||!c||sub.ser=="pro")return"";const f=info(c);let m="";
- if(sub.ser=="pen"&&f.done)m="Serie completada · Movida a Vistas";
- else if(sub.ser=="vis"&&!f.done)m="Serie movida a En curso";
- else return"";
- op=null;TS.clear();setTimeout(()=>{if(tab=="ser")draw()},700);return m}
-// FIX #3/#7: repintar preserva TS y usa guardias null
-function repintar(c){const ob=document.querySelector(`[data-op="${c.tmdb_id}"]`);if(!ob)return"";const row=ob.closest(".row"),pg=row.nextElementSibling;
- const m=row.querySelector(".m");if(m)setMeta(m,c);
- if(pg&&pg.classList.contains("pg")){const tsPrev=new Set(TS);const t=document.createElement("div");t.innerHTML=panel(c,info(c),false);const nuevo=t.firstChild;
-  // reabrir temporadas que estaban abiertas
-  nuevo.querySelectorAll(".sn").forEach(sn=>{if(tsPrev.has(sn.dataset.sn)){sn.classList.add("on");const nxt=sn.parentElement.nextElementSibling;if(nxt)nxt.classList.remove("c")}});
-  pg.replaceWith(nuevo)}
- return flip(c)}
-// FIX B: togEp revalida contra CAT y usa hoyL() fresco
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+const avisoPeli=(id,v)=>aviso(v?"Película vista":"Película pendiente",null,`${(CAT["movie:"+id]||{}).titulo||""} · movida a ${v?"Vistas":"Pendientes"}`);
+const noEstrenada=c=>aviso(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha());
+async function peliVista(id){const c=CAT["movie:"+id];if(c&&!puedeMarcarPeli(c))return noEstrenada(c);if(!await marcarPeli(id))return aviso(ERR);avisoPeli(id,true);refrescar()}
+async function quitarVista(id,b){if(b){b.disabled=true;b.classList.remove("ok")}
+ if(!await desmarcarPeli(id)){if(b){b.classList.add("ok");b.disabled=false}return aviso("No se ha podido desmarcar")}
+ avisoPeli(id,false);await esperar(250);refrescar()}
+async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has("movie:"+id),c=CAT["movie:"+id];if(!on&&c&&!puedeMarcarPeli(c))return noEstrenada(c);
+ b.disabled=true;b.classList.toggle("ok",!on);const ok=on?await desmarcarPeli(id):await marcarPeli(id);b.disabled=false;
+ if(!ok){b.classList.toggle("ok",on);return aviso(ERR)}
+ if(!enAgenda()){avisoPeli(id,!on);await esperar(350);refrescar()}}
+const buscarEp=id=>{for(const s in EB){const f=EB[s].find(e=>e.tmdb_id==id);if(f)return f}return null};
+function avisoEstado(c,antes){const d=info(c).done;if(d!=antes)aviso(d?"Serie completada":"Serie en curso",null,`${c.titulo} · movida a ${d?"Vistas":"En curso"}`)}
 async function togEp(b){
  if(b.disabled)return;
- const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k);
- // buscar el episodio en EB para revalidar
- let ep=null;for(const sid in EB){const f=EB[sid].find(e=>e.tmdb_id==id);if(f){ep=f;break}}
- if(!on&&ep&&!puedeMarcarEp(ep))return aviso(msgLock("episodio",ep.fecha_emision||"",!ep.fecha_emision?msgSinFecha("episodio"):""));
- // Optimistic UI
- b.classList.toggle("ok",!on);
- if(b.dataset.lk)b.classList.toggle("lock",on);
- if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
- 
- const sd=b.closest(".pg.sd");
- if(sd){
-  const c=CAT["tv:"+op],snh=sd.previousElementSibling,n=+snh.querySelector(".sn").dataset.sn.split(":")[1],eps=(EB[op]||[]).filter(e=>e.temporada==n);
-  const snc=snh.querySelector(".snc");if(snc)snc.textContent=eps.filter(vistoEp).length+"/"+eps.length;
-  const ssEl=snh.querySelector("[data-ss]");if(ssEl)ssEl.outerHTML=temporadaCheckIcon(c,n,eps);
-  const head=sd.parentElement.closest(".pg").previousElementSibling;
-  const m=head&&head.querySelector(".m");if(m)setMeta(m,c);
- }
+ const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k),prev=VIS.get(k),ep=buscarEp(id);
+ if(!on&&ep&&!puedeMarcarEp(ep))return aviso(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha());
+ const c=ep&&CAT["tv:"+ep.serie_id],antes=c&&info(c).done;
+ const pon=v=>{b.classList.toggle("ok",v);if(b.dataset.lk)b.classList.toggle("lock",!v)};
+ pon(!on);if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+ actualizarSerie();
  b.disabled=true;
  const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
  b.disabled=false;
- if(r.error){
-  // Rollback
-  b.classList.toggle("ok",on);
-  if(b.dataset.lk)b.classList.toggle("lock",!on);
-  if(on)VIS.set(k,new Date().toISOString());else VIS.delete(k);
-  aviso(ERR);
-  draw();
-  return;
- }
- const mv=ep?flip(CAT["tv:"+ep.serie_id]):"";
- if(mv)aviso(mv);
+ if(r.error){pon(on);if(on)VIS.set(k,prev);else VIS.delete(k);actualizarSerie();return aviso(ERR)}
+ if(c)avisoEstado(c,antes);
 }
 // FIX B: temporada() solo marca emitidos; error -> draw(); return
 async function restaurarVistos(ids,prev){for(let i=0;i<ids.length;i+=500){const L=ids.slice(i,i+500),r=await sb.from("visto").upsert(L.map(n=>({user_id:U,tipo:"episode",tmdb_id:n,visto_en:prev.get(n)})),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)return r;L.forEach(n=>VIS.set("episode:"+n,prev.get(n)||new Date().toISOString()))}return{}}
-async function temporada(b){const[s,n]=b.dataset.ss.split(":"),c=CAT["tv:"+s],eps=(EB[s]||[]).filter(e=>e.temporada==+n),des=b.classList.contains("ok"),
+async function temporada(b){const[sid,n]=b.dataset.ss.split(":"),c=CAT["tv:"+sid],eps=(EB[sid]||[]).filter(e=>e.temporada==+n),des=b.classList.contains("ok"),
  L=des?eps.filter(vistoEp):eps.filter(e=>!vistoEp(e)&&emitido(e)),omit=des?0:eps.filter(e=>!vistoEp(e)&&!emitido(e)).length;
  if(!L.length&&!des)return aviso(MSG_VACIO);
  if(b.disabled)return;b.disabled=true;
- const ids=L.map(e=>e.tmdb_id),prev=new Map(L.map(e=>[e.tmdb_id,VIS.get("episode:"+e.tmdb_id)]));
+ const antes=info(c).done,ids=L.map(e=>e.tmdb_id),prev=new Map(L.map(e=>[e.tmdb_id,VIS.get("episode:"+e.tmdb_id)]));
  const r=await(des?borrarVistos:marcarEps)(ids);
- if(r.error){aviso(ERR);await cargar();draw();return}
- const mv=repintar(c);
- aviso(mv||`Temporada ${n} ${des?"desmarcada":"marcada como vista"}`,async()=>{
+ if(r.error){aviso(ERR);await cargar();actualizarSerie();return}
+ actualizarSerie();
+ const d=info(c).done,mov=d!=antes?` · movida a ${d?"Vistas":"En curso"}`:omit?" · sin los no emitidos":"";
+ aviso(`Temporada ${n} ${des?"desmarcada":"marcada como vista"}`,async()=>{
   const u=des?await restaurarVistos(ids,prev):await borrarVistos(ids);
   if(u.error){aviso(ERR);await cargar()}
-  draw()},`${c.titulo} · ${plural(ids.length,"episodio","episodios")}${omit?" · sin los no emitidos":""}`);
+  pintar()},`${c.titulo} · ${plural(ids.length,"episodio","episodios")}${mov}`);
 }
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion:reduce)"):{matches:false};
 const hayAnim=el=>!RM.matches&&!!el&&typeof el.animate=="function";
@@ -835,17 +820,17 @@ async function sigEp(b){
   await animateWatchingRowExit(row);
  }
  const r=await guarda;
- if(r.error){VIS.delete(k);aviso(ERR);draw();return}
- aviso("Episodio marcado como visto",async()=>{VIS.delete(k);const d=await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(d.error){VIS.set(k,new Date().toISOString());return aviso(ERR)}draw()},ep?detEp(ep,c):"");
+ if(r.error){VIS.delete(k);aviso(ERR);refrescar();return}
+ aviso("Episodio marcado como visto",async()=>{VIS.delete(k);const d=await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id);if(d.error){VIS.set(k,new Date().toISOString());return aviso(ERR)}refrescar()},ep?detEp(ep,c):"");
 }
 const sigE=i=>i.em.find(e=>!vistoEp(e));
-const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-epi="${n.tmdb_id}" tabindex="0" role="button"`)};
+const viendo=(c,i)=>{const n=sigE(i);return fila(c,lineasE(n),circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,"Marcar como visto"),false,"",` data-k="r:${c.tmdb_id}" data-epi="${n.tmdb_id}" tabindex="0" role="button"`)};
 const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
 let rp="all";
-const RP=[["all","Todo"],["year","Este año"],["month","Este mes"]],TA=[["sys","Sistema"],["light","Claro"],["dark","Oscuro"]];
+const RP=[["all","Todo"],["year","Este año"],["month","Este mes"]],TA=[["sys",svg(16,'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',1.8)+"Sistema"],["light",svg(16,'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M5 19l1.8-1.8M17.2 6.8 19 5"/>',1.8)+"Claro"],["dark",svg(16,'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',1.8)+"Oscuro"]];
 const iniPer=()=>rp=="year"?hoyL().slice(0,4)+"-01-01":rp=="month"?hoyL().slice(0,7)+"-01":"";
 const enPer=d=>!!d&&(rp=="all"||d.slice(0,10)>=iniPer());
-const generos=(L,u)=>{const m={};L.forEach(x=>x.g.forEach(g=>m[g]=(m[g]||0)+x.n));const T=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3);if(!T.length)return"";const mx=T[0][1];
+const generos=(L,u)=>{const m={};L.forEach(x=>x.g.forEach(g=>{g=gen(g);m[g]=(m[g]||0)+x.n}));const T=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3);if(!T.length)return"";const mx=T[0][1];
  return `<div class="gen"><div class="gh">Géneros más vistos</div>${T.map(([g,n])=>`<div class="gr"><span class="gn">${esc(g)}</span><span class="gb"><i style="width:${Math.round(n/mx*100)}%"></i></span><span class="gc">${n}</span></div>`).join("")}</div>`};
 function stats(){
  if(rs=="ser"){const S=series().map(c=>({c,e:(EB[c.tmdb_id]||[]).filter(e=>enPer(VIS.get("episode:"+e.tmdb_id)))})).filter(x=>x.e.length),eps=S.reduce((a,x)=>a+x.e.length,0),ts=S.reduce((a,x)=>a+new Set(x.e.map(e=>e.temporada)).size,0),h=S.reduce((a,x)=>a+x.e.reduce((b,e)=>b+(e.duracion||x.c.duracion||0),0),0)/60;
@@ -886,12 +871,37 @@ async function conSpinner(sel,txt,fn){const r=document.querySelector(sel);if(!r|
 async function exportar(){
  const file=await conSpinner("[data-expd]","Preparando archivo…",async()=>{
   const out={app:"Frame",exportado:new Date().toISOString(),usuario:UE,
-   series:series().filter(c=>PEN.has("tv:"+c.tmdb_id)||info(c).v.length).map(c=>({id:c.tmdb_id,titulo:c.titulo,en_pendientes:PEN.has("tv:"+c.tmdb_id),episodios_vistos:info(c).v.map(e=>({temporada:e.temporada,episodio:e.episodio,visto_en:VIS.get("episode:"+e.tmdb_id)}))})),
-   peliculas:pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id)).map(c=>({id:c.tmdb_id,titulo:c.titulo,en_pendientes:PEN.has("movie:"+c.tmdb_id),vista:VIS.has("movie:"+c.tmdb_id),visto_en:VIS.get("movie:"+c.tmdb_id)||null}))};
+   series:series().filter(c=>PEN.has("tv:"+c.tmdb_id)||info(c).v.length).map(c=>({id:c.tmdb_id,titulo:c.titulo,en_pendientes:PEN.has("tv:"+c.tmdb_id),anadida:ADD.get("tv:"+c.tmdb_id)||null,episodios_vistos:info(c).v.map(e=>({temporada:e.temporada,episodio:e.episodio,visto_en:VIS.get("episode:"+e.tmdb_id)}))})),
+   peliculas:pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)||VIS.has("movie:"+c.tmdb_id)).map(c=>({id:c.tmdb_id,titulo:c.titulo,en_pendientes:PEN.has("movie:"+c.tmdb_id),anadida:ADD.get("movie:"+c.tmdb_id)||null,vista:VIS.has("movie:"+c.tmdb_id),visto_en:VIS.get("movie:"+c.tmdb_id)||null}))};
   return new File([JSON.stringify(out,null,2)],`frame-datos-${hoyL()}.json`,{type:"application/json"})});
  if(!file)return;
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Datos de Frame"});return}catch(e){if(e&&e.name=="AbortError")return}}
  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);aviso("Datos exportados")}
+async function importar(f){
+ let d;try{d=JSON.parse(await f.text())}catch(_){}
+ if(!d||d.app!="Frame"||!Array.isArray(d.series)||!Array.isArray(d.peliculas))return aviso("Archivo no válido",null,"Usa un archivo exportado desde Frame");
+ const L=[...d.series.map(x=>({...x,tipo:"tv"})),...d.peliculas.map(x=>({...x,tipo:"movie"}))].filter(x=>Number.isInteger(+x.id)&&+x.id>0);
+ if(!await confirmar("¿Importar datos?",`Se añadirán ${plural(d.series.length,"serie","series")} y ${plural(d.peliculas.length,"película","películas")}. No se borra nada de lo que ya tienes.`,"Importar",false))return;
+ window._busy=true;
+ const res=await conSpinner("[data-impd]","Importando…",async()=>{
+  const ok=[],m=document.querySelector("[data-impd] .m");let n=0;
+  for(const x of L){if(m)m.textContent=`Importando ${++n} de ${L.length}…`;
+   if(!CAT[x.tipo+":"+ +x.id]){const{error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo:x.tipo,id:+x.id}});if(error)continue}
+   ok.push(x)}
+  await cargar();
+  const V=new Map(),P=[],ahora=new Date().toISOString();
+  const ver=(tipo,id,f)=>V.set(tipo+id,{user_id:U,tipo,tmdb_id:id,visto_en:f||ahora});
+  for(const x of ok){const id=+x.id,k=x.tipo+":"+id;
+   if(x.tipo=="tv")for(const v of x.episodios_vistos||[]){const e=(EB[id]||[]).find(e=>e.temporada==v.temporada&&e.episodio==v.episodio);if(e&&!vistoEp(e))ver("episode",e.tmdb_id,v.visto_en)}
+   else if(x.vista&&!VIS.has(k))ver("movie",id,x.visto_en);
+   if(x.en_pendientes&&!PEN.has(k)&&!(x.tipo=="movie"&&(x.vista||VIS.has(k))))P.push({user_id:U,tipo:x.tipo,tmdb_id:id,...(HAYADD?{anadido_en:x.anadida||ahora}:{})})}
+  for(const[t,R]of[["visto",[...V.values()]],["pendiente",P]])for(let i=0;i<R.length;i+=500){const r=await sb.from(t).upsert(R.slice(i,i+500),{onConflict:"user_id,tipo,tmdb_id"});if(r.error)throw r.error}
+  await cargar();return{fallos:L.length-ok.length,hechos:ok.length}
+ }).catch(()=>null);
+ window._busy=false;draw();
+ if(!res)return aviso("No se ha podido importar",null,"Revisa la conexión e inténtalo de nuevo");
+ aviso("Datos importados",null,`${plural(res.hechos,"título","títulos")}${res.fallos?` · ${res.fallos} con error`:""}`)}
+$("imp").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importar(f)};
 async function actualizarDatos(){
  const ok=await conSpinner("[data-refd]","Actualizando…",async()=>{try{await cargar();return true}catch(_){return false}});
  if(ok===undefined)return;
@@ -934,10 +944,10 @@ function ajustarHoy(ir){
 const seg=(act,key,o=SP)=>`<div class="seg" style="--n:${o.length};--i:${o.findIndex(t=>t[0]==act)}">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
 const cab=t=>`<div class="sech"><h2>${t}</h2></div>`;
  
-function resumen(){
+function htmlViendo(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
- return cab("Continuar viendo")+`<div id="vw"><div class="pgi">${v.length?v.map(x=>viendo(x.c,x.i)).join(""):alDia()}</div></div>`}
- 
+ return v.length?v.map(x=>viendo(x.c,x.i)).join(""):alDia()}
+const resumen=()=>cab("Continuar viendo")+`<div id="vw"><div class="pgi">${htmlViendo()}</div></div>`;
 const porFecha=f=>(a,b)=>{const x=f(a)||"",y=f(b)||"";return x==y?0:!x?1:!y?-1:y.localeCompare(x)};
 const CMP_SER={titulo:(a,b)=>porT(a.c,b.c),vista:porFecha(x=>x.i.ult),anadida:porFecha(x=>ADD.get("tv:"+x.c.tmdb_id)),anio:porFecha(x=>String(x.c.anio||"")),
  progreso:(a,b)=>(b.i.a.length?b.i.v.length/b.i.a.length:0)-(a.i.a.length?a.i.v.length/a.i.a.length:0)};
@@ -949,10 +959,15 @@ let SORT={};try{SORT=JSON.parse(localStorage.getItem("frame-orden")||"{}")}catch
 const opcionesOrd=()=>((ORD[tab]||{})[sub[tab]]||[]).filter(o=>o[0]!="anadida"||HAYADD);
 const ordenAct=()=>{const o=opcionesOrd();if(!o.length)return"";const k=tab+":"+sub[tab];return(o.find(x=>x[0]==SORT[k])||o[0])[0]};
 function ponerOrden(v){SORT[tab+":"+sub[tab]]=v;try{localStorage.setItem("frame-orden",JSON.stringify(SORT))}catch(_){}menuF(false);const l=$("lst");if(l)l.innerHTML=listado()}
-let SEC={};try{SEC=JSON.parse(localStorage.getItem("frame-sec")||"{}")}catch(_){}
-const secAb=(k,d)=>q?true:(k in SEC?!!SEC[k]:d);
+let SEC={};try{SEC=JSON.parse(localStorage.getItem("frame-abierta")||"{}")}catch(_){}
+const grupo=k=>k.startsWith("p-")?"per":"ser";
+const secAb=(k,d)=>{const g=grupo(k);return g=="ser"&&q?true:g in SEC?SEC[g]===k:d};
 const dsp=(k,t,h,d=true,cls="sech",n=null)=>{const ab=secAb(k,d);return `<button class="${cls}${ab?" ab":""}" data-sec="${k}" aria-expanded="${ab}"><h2>${t}</h2>${n!==null?`<span class="cnt">${n}</span>`:""}<span class="chv">${CHEVRON_ICON}</span></button><div id="g-${k}" class="cg${ab?"":" c"}"><div class="cgi">${h}</div></div>`};
-function togSec(b){const k=b.dataset.sec,w=$("g-"+k),ab=!b.classList.contains("ab");SEC[k]=ab;try{localStorage.setItem("frame-sec",JSON.stringify(SEC))}catch(_){}b.classList.toggle("ab",ab);b.setAttribute("aria-expanded",ab);if(w)w.classList.toggle("c",!ab)}
+const ponSec=(b,ab)=>{b.classList.toggle("ab",ab);b.setAttribute("aria-expanded",ab);const w=$("g-"+b.dataset.sec);if(w)w.classList.toggle("c",!ab)};
+function togSec(b){const k=b.dataset.sec,g=grupo(k),ab=!b.classList.contains("ab");
+ if(ab&&!(g=="ser"&&q))document.querySelectorAll("[data-sec].ab").forEach(o=>{if(o!==b&&grupo(o.dataset.sec)==g)ponSec(o,false)});
+ ponSec(b,ab);SEC[g]=ab?k:"";try{localStorage.setItem("frame-abierta",JSON.stringify(SEC))}catch(_){}
+ if(ab)setTimeout(()=>{const y=b.getBoundingClientRect().top-barraC();if(y<0)window.scrollBy({top:y-8,behavior:"smooth"})},470)}
 function listado(){
  const f=c=>c.titulo.toLowerCase().includes(q.toLowerCase()),st=sub[tab];let L,h;
  if(tab=="ser"){
@@ -960,7 +975,9 @@ function listado(){
   {const o=ordenAct();L.sort((a,b)=>CMP_SER[o](a,b)||porT(a.c,b.c))}
   const fl=x=>serie(x.c,quitar("tv:"+x.c.tmdb_id));
   if(st=="pen"){const A=L.filter(x=>x.i.v.length),B=L.filter(x=>!x.i.v.length);
-   h=(A.length?dsp("viendo","Viendo",A.map(fl).join(""),true,"sech2",A.length):"")+(B.length?dsp("empezar","Por empezar",B.map(fl).join(""),true,"sech2",B.length):"")}
+   if(SEC.ser=="viendo"&&!A.length||SEC.ser=="empezar"&&!B.length)delete SEC.ser;
+   const grp=(k,t,X,d)=>X.length?`<div class="grp" data-k="sec:${k}">${dsp(k,t,X.map(fl).join(""),d,"sech2",X.length)}</div>`:"";
+   h=grp("viendo","Viendo",A,true)+grp("empezar","Por empezar",B,!A.length)}
   else h=L.map(fl).join("")}
  else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c));{const o=ordenAct();L.sort((a,b)=>CMP_PEL[o](a,b)||porT(a,b))}
   h=L.map(c=>fila(c,[`${c.anio||""} · ${c.duracion||"?"} min`,futP(c)?"Estreno el "+fechaE(c.fecha_estreno):""],`<div class="bx">${chkP(c)}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
@@ -1002,11 +1019,11 @@ const REFRESH_IC='<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M17.8 3v4h-
 const KEY_IC='<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/>',SHARE_IC='<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>';
 const perfil=()=>{
  const fila=(at,ic,t,m,cls="")=>`<button class="row rowb${cls}" ${at}><div class="ico">${svg(22,ic,1.8)}</div><div><div class="t">${t}</div><div class="m">${m}</div></div></button>`;
- return `<div class="row"><div class="th" style="background:${col(UE||"?")};width:60px;height:60px;border-radius:50%;font-size:1.3rem">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div><div class="m">Sesión iniciada</div></div></div>`
+ return `<div class="row"><div class="th" style="background:${col(UE||"?")};width:60px;height:60px;border-radius:50%;font-size:1.3rem">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div></div></div>`
  +dsp("p-info","Información general",seg(rs,"rs")+`<div style="height:8px"></div>`+seg(rp,"rp",RP)+`<div id="rsx">${stats()}</div>`,true)
  +dsp("p-act","Actividad",actividad(),false)
  +dsp("p-apa","Apariencia",seg(TEMA,"ta",TA),false)
- +dsp("p-cta","Cuenta",fila(`data-pass aria-disabled="${!PASS_ON}"`,KEY_IC,"Cambiar contraseña",PASS_ON?"Actualiza tu contraseña de acceso":"Temporalmente inactivo",PASS_ON?"":" dis")+fila("data-expd",SHARE_IC,"Exportar mis datos","Copia de seguridad en un archivo JSON")+fila("data-refd",REFRESH_IC,"Actualizar datos","Vuelve a descargar tus listas"),false)
+ +dsp("p-cta","Cuenta",fila(`data-pass aria-disabled="${!PASS_ON}"`,KEY_IC,"Cambiar contraseña",PASS_ON?"Actualiza tu contraseña de acceso":"Temporalmente inactivo",PASS_ON?"":" dis")+fila("data-expd",SHARE_IC,"Exportar mis datos","Copia de seguridad en un archivo JSON")+fila("data-impd",'<path d="M12 15V4M8 11l4 4 4-4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',"Importar datos","Recupera un archivo exportado. No borra nada")+fila("data-refd",REFRESH_IC,"Actualizar datos","Trae lo marcado en otros dispositivos y los episodios nuevos"),false)
  +dsp("p-acd","Acerca de",`<p class="m" style="margin:4px 8px 12px;color:var(--mu);font-size:.8235rem">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`,false)};
  
 let _rb=null;
@@ -1073,28 +1090,58 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;b.textCon
  cerrarInfo();
  document.querySelector(`.card[data-info="${k}"]`)?.classList.add("ya");
  aviso(msg,null,(RES[k]||{}).titulo||"")}
-function abrirEp(id){
- let ep=null;for(const sid in EB){const f=EB[sid].find(x=>x.tmdb_id==id);if(f){ep=f;break}}
- const c=ep&&CAT["tv:"+ep.serie_id];if(!c)return;
+let FS=null,VY=0;
+const enListas=k=>!!(CAT[k]&&(PEN.has(k)||VIS.has(k)||k.startsWith("tv:")&&info(CAT[k]).v.length));
+const BX=()=>`<button class="shx" aria-label="Cerrar">${XS}</button>`;
+function ponerHoja(html){const p=$("sh").firstElementChild,ya=$("sh").classList.contains("on");p.innerHTML=html;abrirHoja(p);p.querySelector(".shx").onclick=cerrarInfo;
+ const c=p.querySelector(".shc");if(ya&&hayAnim(c))c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.32,.72,0,1)"});return p}
+function abrirSerie(id,t){if(t!==undefined||FS!==id){TS.clear();if(t!==undefined)TS.add(id+":"+t)}FS=id;pintarSerie()}
+function pintarSerie(y){
+ const c=CAT["tv:"+FS];if(!c)return cerrarInfo();
+ const i=info(c),det=(c.generos||[]).map(gen).join(", ");
+ const p=ponerHoja(`${BX()}<div class="shh"><div class="ph" style="background:${col(c.titulo)}">${c.poster?`<img src="${IMG}${esc(c.poster)}" alt="">`:esc(ini(c.titulo))}</div><div><h2>${esc(c.titulo)}</h2><p>Serie · ${c.anio||"Sin fecha"}</p></div></div><p class="m pr smeta"></p><div>${esc(c.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<div class="temps">${temporadas(c,i)}</div><button class="alt rojo" data-quitar="tv:${c.tmdb_id}">Eliminar de mis listas</button>`);
+ setMeta(p.querySelector(".smeta"),c);
+ requestAnimationFrame(()=>{const s=p.querySelector(".shc"),o=p.querySelector(".sn.on");if(y!==undefined)s.scrollTop=y;else if(o)s.scrollTop=o.parentElement.offsetTop-64})}
+function actualizarSerie(){
+ const c=FS!=null&&CAT["tv:"+FS],p=$("sh").firstElementChild,m=c&&p.querySelector(".smeta");if(!m)return;setMeta(m,c);
+ p.querySelectorAll("[data-sn]").forEach(b=>{const n=+b.dataset.sn.split(":")[1],eps=(EB[FS]||[]).filter(e=>e.temporada==n);b.querySelector(".snc").textContent=eps.filter(vistoEp).length+"/"+eps.length;b.nextElementSibling.outerHTML=temporadaCheckIcon(c,n,eps)});
+ p.querySelectorAll("[data-ep]").forEach(b=>{const ok=VIS.has("episode:"+b.dataset.ep);b.classList.toggle("ok",ok);b.classList.toggle("lock",!ok&&!!b.dataset.lk)})}
+function abrirEp(id,volver){
+ const ep=buscarEp(id),c=ep&&CAT["tv:"+ep.serie_id];if(!c)return;
+ if(!volver)FS=null;
  const vis=vistoEp(ep),bloq=!vis&&!puedeMarcarEp(ep),L=lineasE(ep);
  const img=ep.still?`<img class="shi" src="${IMGL}${esc(ep.still)}" alt="">`:`<div class="shi" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
- const sh=$("sh"),p=sh.firstElementChild;
- p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button>${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>${tab=="ser"&&op===c.tmdb_id?"":`<button class="alt">Ver serie</button>`}`;
- abrirHoja(p);
- const alt=p.querySelector(".alt");if(alt)alt.onclick=()=>irSerie(c.tmdb_id,ep);
- p.querySelector(".shx").onclick=cerrarInfo;
- p.querySelector(".add").onclick=async()=>{cerrarInfo();const k="episode:"+id;
-  if(vis)VIS.delete(k);else VIS.set(k,new Date().toISOString());draw();
+ const p=ponerHoja(`${volver?`<button class="shv" data-volver="1">${CHEVRON_ICON}Temporadas</button>`:""}${BX()}${img}<h2>${esc(L[1]||L[0])}</h2><p class="det" style="margin:2px 0 14px">${esc(c.titulo)}${L[1]?" · "+esc(L[0]):""}</p><div>${esc(ep.sinopsis||"Sin sinopsis disponible.")}</div><p class="det">${esc(det)}</p><button class="add"${bloq?" disabled":""}>${vis?"Marcar como no visto":bloq?(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha()):"Marcar como visto"}</button>${volver?"":`<button class="alt" data-ver="${c.tmdb_id}" data-t="${ep.temporada}">Ver temporadas y episodios</button>`}`);
+ p.querySelector(".add").onclick=async()=>{const k="episode:"+id,prev=VIS.get(k),antes=info(c).done;
+  if(vis)VIS.delete(k);else VIS.set(k,new Date().toISOString());
+  if(volver)pintarSerie(VY);else{cerrarInfo();refrescar()}
   const r=vis?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
-  if(r.error){if(vis)VIS.set(k,new Date().toISOString());else VIS.delete(k);draw();aviso(ERR)}};
+  if(r.error){if(vis)VIS.set(k,prev);else VIS.delete(k);pintar();return aviso(ERR)}
+  avisoEstado(c,antes)};
 }
-function irSerie(id,ep){
- const c=CAT["tv:"+id];if(!c)return;cerrarInfo();
- const i=info(c),t=ep||sigE(i);
- swap($("app"),()=>{tab="ser";sub.ser=i.done?"vis":"pen";ft="all";bus=false;q="";op=id;TS.clear();if(t)TS.add(id+":"+t.temporada);
-  window.scrollTo(0,0);draw();anim();
-  requestAnimationFrame(()=>{const b=document.querySelector(`[data-op="${id}"]`),row=b&&b.closest(".row");if(row)window.scrollTo({top:Math.max(0,row.getBoundingClientRect().top+window.scrollY-barraC()-10)})})})}
+/* Listas: salida y entrada animadas al estilo iOS */
+const CURVA="cubic-bezier(.32,.72,0,1)";
+const caj=e=>{const s=getComputedStyle(e);return{height:e.offsetHeight+"px",marginBottom:s.marginBottom,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom}};
+const CERO={height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px",borderTopWidth:"0px",borderBottomWidth:"0px"};
+function salir(e){if(!hayAnim(e)||!e.offsetHeight)return Promise.resolve();const a=caj(e);e.style.overflow="hidden";
+ return fin(e.animate([{...a,opacity:1,transform:"translateX(0)"},{...a,opacity:0,transform:"translateX(-60%)",offset:.45},{...CERO,opacity:0,transform:"translateX(-100%)"}],{duration:500,easing:CURVA,fill:"forwards"}))}
+function llegar(e){if(!hayAnim(e)||!e.offsetHeight)return;const a=caj(e);e.style.overflow="hidden";
+ fin(e.animate([{...CERO,opacity:0,transform:"scale(.96)"},{...a,opacity:1,transform:"none"}],{duration:400,easing:CURVA})).then(()=>e.style.overflow="")}
+let cola=Promise.resolve();
+const refrescar=()=>cola=cola.then(repintarVista).catch(()=>draw());
+const pintar=()=>FS!=null?actualizarSerie():refrescar();
+async function repintarVista(){
+ if(tab=="exp"){document.querySelectorAll(".card[data-info]").forEach(x=>x.classList.toggle("ya",enListas(x.dataset.info)));return}
+ if(tab=="per")return draw();
+ if(enAgenda()){const l=$("lst");if(l){l.innerHTML=agenda(tab=="pel");ajustarHoy(false)}return}
+ const caja=tab=="res"?document.querySelector("#vw .pgi"):$("lst");if(!caja)return;
+ const html=tab=="res"?htmlViendo:listado,donde=tab+sub[tab],claves=e=>new Set([...e.querySelectorAll("[data-k]")].map(x=>x.dataset.k));
+ const t=document.createElement("div");t.innerHTML=html();const nuevas=claves(t),antes=claves(caja);
+ await Promise.all([...caja.querySelectorAll("[data-k]")].filter(x=>!nuevas.has(x.dataset.k)&&!(x.parentElement.closest("[data-k]")&&!nuevas.has(x.parentElement.closest("[data-k]").dataset.k))).map(salir));
+ if(!caja.isConnected||donde!==tab+sub[tab])return;
+ caja.innerHTML=html();
+ caja.querySelectorAll("[data-k]").forEach(x=>{if(!antes.has(x.dataset.k))llegar(x)})}
 let fichaFoco=null;
 const fondo=on=>["main","topbar","tbar"].forEach(i=>{const e=$(i);if(e)e.inert=on});
 const envolver=p=>{
@@ -1110,24 +1157,32 @@ const envolver=p=>{
   p.classList.toggle("st",!!h&&h.getBoundingClientRect().bottom<top+56)};
  c.addEventListener("scroll",f,{passive:true});c.addEventListener("load",f,true);
  requestAnimationFrame(f);setTimeout(f,450)};
-const abrirHoja=p=>{fichaFoco=document.activeElement;envolver(p);$("sh").classList.add("on");document.documentElement.classList.add("hoja");fondo(true);
+const abrirHoja=p=>{if(!$("sh").classList.contains("on"))fichaFoco=document.activeElement;envolver(p);$("sh").classList.add("on");document.documentElement.classList.add("hoja");fondo(true);
  requestAnimationFrame(()=>{const x=p.querySelector(".shx");if(x)x.focus({preventScroll:true})})};
 const RES={};
 function abrirInfo(k){
  const c=CAT[k]||{},lista=tab!="exp",r=lista?c:RES[k];if(!r?.titulo)return;
- const vista=VIS.has(k),bloq=lista&&!vista&&!puedeMarcarPeli(c);
- const ya=lista?bloq:!!document.querySelector(`.card.ya[data-info="${k}"]`);
- const det=[(c.generos||[]).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
- const sh=$("sh"),p=sh.firstElementChild;
- p.innerHTML=`<button class="shx" aria-label="Cerrar">${XS}</button><div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${ya?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?`${HECHO} En tus listas`:"Añadir a pendientes"}</button>`;
- abrirHoja(p);
- p.querySelector(".shx").onclick=cerrarInfo;
+ FS=null;
+ const vista=VIS.has(k),bloq=lista&&!vista&&!puedeMarcarPeli(c),ya=enListas(k);
+ const det=[(c.generos||[]).map(gen).join(", "),r.tipo=="movie"&&c.duracion?c.duracion+" min":"",c.temporadas?plural(c.temporadas,"temporada","temporadas"):""].filter(Boolean).join(" · ");
+ const p=ponerHoja(`${BX()}<div class="shh"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p>${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"Sin fecha"}</p></div></div><div>${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div>${det?`<p class="det">${esc(det)}</p>`:""}<button class="add"${(lista?bloq:ya)?" disabled":""}>${lista?(bloq?(c.fecha_estreno?msgLock("película",c.fecha_estreno):msgSinFecha()):vista?"Marcar como no vista":"Marcar como vista"):ya?`${HECHO} En tus listas`:"Añadir a pendientes"}</button>${!lista&&ya&&k.startsWith("tv:")?`<button class="alt" data-ver="${c.tmdb_id}">Ver temporadas y episodios</button>`:""}${ya?`<button class="alt rojo" data-quitar="${k}">Eliminar de mis listas</button>`:""}`);
  p.querySelector(".add").onclick=()=>{if(!lista)return anadir(k,p.querySelector(".add"));cerrarInfo();if(vista)quitarVista(c.tmdb_id);else peliVista(c.tmdb_id)};
 }
 const cerrarInfo=()=>{const sh=$("sh");if(!sh.classList.contains("on"))return;
  sh.classList.remove("on");document.documentElement.classList.remove("hoja");fondo(false);
- const f=fichaFoco;fichaFoco=null;if(f&&f.isConnected){try{f.focus({preventScroll:true})}catch(_){}}};
-$("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")cerrarInfo()});
+ const f=fichaFoco;fichaFoco=null;if(f&&f.isConnected){try{f.focus({preventScroll:true})}catch(_){}}
+ if(FS!=null){FS=null;refrescar()}};
+$("sh").addEventListener("click",e=>{e.stopPropagation();if(e.target.id=="sh")return cerrarInfo();
+ const t=e.target.closest("button");
+ if(!t){const r=e.target.closest(".er[data-epi]");if(r){VY=r.closest(".shc").scrollTop;abrirEp(+r.dataset.epi,true)}return}
+ const d=t.dataset;
+ if(d.volver)return pintarSerie(VY);
+ if(d.ver)return abrirSerie(+d.ver,d.t===undefined?undefined:+d.t);
+ if(d.quitar){cerrarInfo();return pedirQuitar(d.quitar)}
+ if(t.classList.contains("lock"))return aviso(d.lk);
+ if(d.sn)return togSn(t);
+ if(d.ss){animateCheckBounce(t);return temporada(t)}
+ if(d.ep){animateCheckBounce(t);return togEp(t)}});
 let shY=null,shD=0,shV=0,shL=0,shT=0;
 const shp=()=>$("sh").firstElementChild;
 $("sh").addEventListener("touchstart",e=>{const asa=!!e.target.closest(".shg");shY=asa||(shp().querySelector(".shc")?.scrollTop??1)<=0?e.touches[0].clientY:null;shD=0;shV=0;shL=0;shT=0},{passive:true});
@@ -1145,11 +1200,11 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden||!U||window._busy||Date.now()-ultima<60000||$("sh").classList.contains("on")||$("cf").classList.contains("on")||document.activeElement?.matches("input"))return;
  cargar().then(draw).catch(()=>{});
 });
-document.addEventListener("keydown",e=>{if(e.key=="Escape")cerrarInfo();if(e.key=="Enter"&&e.target.matches(".card,.row[data-peli],[data-epi]"))e.target.click()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")cerrarInfo();if(e.key=="Enter"&&e.target.matches(".card,.row[data-peli],.row[data-serie],[data-epi]"))e.target.click()});
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
-const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,op:togP,ss:temporada,sec:togSec,pass:abrirPass,expd:exportar,refd:actualizarDatos,cl:limpiar,
- qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um)};
+const H={info:t=>abrirInfo(t.dataset.info),sn:togSn,pt:togPeli,ep:togEp,nx:sigEp,ss:temporada,sec:togSec,pass:abrirPass,expd:exportar,refd:actualizarDatos,cl:limpiar,
+ qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um,t),impd:()=>$("imp").click()};
  
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
@@ -1162,12 +1217,12 @@ document.addEventListener("click",e=>{
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
  menuF(false);
  
- if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button");if(!t){const ep=e.target.closest("[data-epi]");if(ep)return abrirEp(+ep.dataset.epi);const k=e.target.closest(".card[data-info]");if(k)return abrirInfo(k.dataset.info);const pl=e.target.closest(".row[data-peli]");if(pl)return abrirInfo("movie:"+pl.dataset.peli);const o=e.target.closest(".row")?.querySelector(":scope > .bx > [data-op]");if(o)togP(o);return}const d=t.dataset;
+ if(e.target.id=="cf")return cerrarCf(false);const t=e.target.closest("button");if(!t){const ep=e.target.closest("[data-epi]");if(ep)return abrirEp(+ep.dataset.epi);const k=e.target.closest(".card[data-info]");if(k)return abrirInfo(k.dataset.info);const pl=e.target.closest(".row[data-peli]");if(pl)return abrirInfo("movie:"+pl.dataset.peli);const sr=e.target.closest(".row[data-serie]");if(sr)abrirSerie(+sr.dataset.serie);return}const d=t.dataset;
  if(t.classList.contains("lock"))return aviso(d.lk);
- if(t.classList.contains("chk")&&d.op===undefined&&d.nx===undefined)animateCheckBounce(t);
+ if(t.classList.contains("chk")&&d.nx===undefined)animateCheckBounce(t);
  if((d.sub||d.rs||d.rp||d.ta)&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
- if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";op=null;TS.clear();window.scrollTo(0,0);draw();anim()})}
- if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-grp").hidden=d.sub=="pro";q="";op=null;TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
+ if(d.t){if(window._busy||tab==d.t)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";TS.clear();window.scrollTo(0,0);draw();anim()})}
+ if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-grp").hidden=d.sub=="pro";q="";TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true)})}
  if(d.rp){if(window._busy||rp==d.rp)return;document.querySelectorAll("[data-rp]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rp=d.rp;$("rsx").innerHTML=stats()})}
  if(d.ta){if(TEMA==d.ta)return;document.querySelectorAll("[data-ta]").forEach(x=>x.classList.toggle("on",x===t));TEMA=d.ta;try{localStorage.setItem("frame-tema",TEMA)}catch(_){}aplicarTema();return}
  if(d.rs){if(window._busy||rs==d.rs)return;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",x===t));return swap($("rsx"),()=>{rs=d.rs;$("rsx").innerHTML=stats()})}
@@ -1305,12 +1360,12 @@ let SES=null,ultima=Date.now();
 async function entrar(session){
  U=session.user.id;UE=session.user.email||"";
  CAT={};EB={};VIS=new Map();PEN=new Set();
- op=null;TS.clear();q="";eq="";busqToken++;
- $("ld").classList.add("on");renderTbar();
+ TS.clear();q="";eq="";busqToken++;
+ $("ld").classList.add("on");document.body.classList.add("cargando");
  $("app").innerHTML="";
  SES=session;$("of").classList.remove("on");
  try{await cargar()}catch(err){$("ld").classList.remove("on");$("of").classList.add("on");return}
- $("lg").classList.remove("on");draw();anim();$("ld").classList.remove("on");
+ $("lg").classList.remove("on");draw();anim();$("ld").classList.remove("on");document.body.classList.remove("cargando");
  reponerBarra();setTimeout(reponerBarra,500);setTimeout(reponerBarra,1500);
 }
 $("lgb").onclick=async()=>{
@@ -1333,4 +1388,3 @@ if("serviceWorker" in navigator){
 </script>
 </body>
 </html>
- 
