@@ -572,7 +572,6 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .shp::before{display:block}
 .shp .shc{padding-top:0}
 .shp .shi,.pgc .shi{margin-bottom:14px}
-body.bloq{position:fixed;left:0;right:0;width:100%}
 #pg{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .45s var(--ios),visibility .45s}
 #pg.on{transform:none;visibility:visible}
 .pgh{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:.5px solid transparent}
@@ -613,6 +612,10 @@ body.bloq{position:fixed;left:0;right:0;width:100%}
 #imo p{margin:4px 0 14px;color:var(--mu)}
 #imo .gb{display:block;margin-bottom:8px}
 #imo button{border:0;background:transparent;color:var(--rd);font:inherit;font-weight:600;font-size:1rem;padding:12px;width:100%;cursor:pointer}
+.pg .el{padding-top:10px}
+.pill2 button{display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:.9412rem;line-height:1.2;white-space:nowrap}
+.pill2 button svg{flex:none}
+.rowb.peligro .t,.rowb.peligro .ico{color:var(--rd)}
 </style>
 </head>
 <body>
@@ -1022,8 +1025,15 @@ async function importar(f){
  if(res=="ok"){cerrarPg();const f_=L.length-ok.length;return aviso("Datos importados",null,`${plural(ok.length,"título","títulos")}${f_?` · ${f_} con error`:""}`)}
  aviso(res=="cancelado"?"Importación cancelada":res=="error"?"No se ha podido importar":"No se ha podido deshacer del todo",null,res=="sucio"?"Revisa tus listas":"No se ha cambiado nada")}
 $("imp").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importar(f)};
+async function restablecer(){
+ if(!await confirmar("¿Borrar toda tu biblioteca?","Se borrarán tus series, películas y capítulos vistos. No se puede deshacer.","Borrar todo"))return;
+ window._busy=true;fondo(true);$("ld").classList.add("on");let ok=true;
+ try{for(const t of["visto","pendiente"]){const r=await sb.from(t).delete().eq("user_id",U);if(r.error)throw r.error}}catch(_){ok=false}
+ try{await cargar()}catch(_){}
+ window._busy=false;fondo(false);$("ld").classList.remove("on");cerrarPg();draw();
+ aviso(ok?"Biblioteca restablecida":"No se ha podido restablecer del todo",null,ok?"":"Revisa la conexión")}
 async function actualizarDatos(){
- const ok=await conSpinner("[data-refd]","Actualizando…",async()=>{try{await cargar();return true}catch(_){return false}});
+ const ok=await conSpinner("[data-refd]","Sincronizando…",async()=>{try{await cargar();return true}catch(_){return false}});
  if(ok===undefined)return;
  if(ok){draw();aviso("Datos actualizados")}else aviso("No se ha podido actualizar")}
 const dhead=f=>{const h=f==hoy;return `<div class="dh${f<hoy?" pas":""}"${h?' id="hoyh"':""}><h2>${esc(fechaLarga(f))}</h2>${h?'<b class="pill">Hoy</b>':""}</div>`};
@@ -1132,11 +1142,12 @@ const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"'
 const REFRESH_IC='<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M17.8 3v4h-4"/>';
 const KEY_IC='<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/>',SHARE_IC='<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>';
 const perfil=()=>{
- const fila=(at,ic,t,m,cls="")=>`<button class="row rowb${cls}" ${at}><div class="ico">${svg(22,ic,1.8)}</div><div><div class="t">${t}</div><div class="m">${m}</div></div>${/stats|pass|impd/.test(at)?`<span class="chv">${CHEVRON_ICON}</span>`:""}</button>`;
+ const fila=(at,ic,t,m,cls="")=>`<button class="row rowb${cls}" ${at}><div class="ico">${svg(22,ic,1.8)}</div><div><div class="t">${t}</div><div class="m">${m}</div></div>${/stats|pass|impd|rst/.test(at)?`<span class="chv">${CHEVRON_ICON}</span>`:""}</button>`;
  return `<div class="row"><div class="th" style="background:${col(UE||"?")};width:60px;height:60px;border-radius:50%;font-size:1.3rem">${esc(ini(UE)||"?")}</div><div><div class="t">${esc(UE||"Mi cuenta")}</div></div></div>`
  +`<div class="grupo">${fila("data-stats",IC.res,"Estadísticas","Lo que has visto y tu actividad")}</div>`
  +`<h3 class="sec3">Apariencia</h3>`+seg(TEMA,"ta",TA)
- +`<h3 class="sec3">Cuenta</h3>`+`<div class="grupo">`+fila(`data-pass aria-disabled="${!PASS_ON}"`,KEY_IC,"Cambiar contraseña",PASS_ON?"Actualiza tu contraseña de acceso":"Temporalmente inactivo",PASS_ON?"":" dis")+fila("data-expd",SHARE_IC,"Exportar mis datos","Copia de seguridad en un archivo JSON")+fila("data-impd",'<path d="M12 15V4M8 11l4 4 4-4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',"Importar datos","Recupera un archivo exportado. No borra nada")+fila("data-refd",REFRESH_IC,"Actualizar datos","Trae lo marcado en otros dispositivos y los episodios nuevos")+`</div>`
+ +`<h3 class="sec3">Cuenta</h3>`+`<div class="grupo">`+fila(`data-pass aria-disabled="${!PASS_ON}"`,KEY_IC,"Cambiar contraseña",PASS_ON?"La que usas para entrar en Frame":"Temporalmente inactivo",PASS_ON?"":" dis")+fila("data-expd",SHARE_IC,"Exportar mis datos","Guarda en un archivo tus series, películas y lo visto")+fila("data-impd",'<path d="M12 15V4M8 11l4 4 4-4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',"Importar datos","Añade a tu biblioteca lo de un archivo exportado")+fila("data-refd",REFRESH_IC,"Sincronizar ahora","Trae cambios de otros dispositivos y capítulos nuevos")+`</div>`
+ +`<div class="grupo" style="margin-top:22px">${fila("data-rst",'<path d="M12 3 2 20h20zM12 10v4M12 17v.1"/>',"Restablecer biblioteca","Borra todas tus series, películas y lo visto"," peligro")}</div>`
  +`<div class="grupo" style="margin-top:22px">${acc("rojo",'id="out"',"Cerrar sesión",'<path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10M15 8l4 4-4 4M19 12H9"/>')}</div>`
  +`<p class="pie">Datos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`};
 const pon=t=>{t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));[...t.parentElement.children].forEach(x=>x.classList.toggle("on",x===t))};
@@ -1203,7 +1214,7 @@ async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;const tx=
  let msg=tipo=="tv"?"Serie añadida":"Película añadida";try{await cargar()}catch{msg="Añadido, pero no se ha podido recargar la lista"}
  pintar();
  document.querySelector(`.card[data-info="${k}"]`)?.classList.add("ya");
- aviso(msg,null,(RES[k]||{}).titulo||"")}
+ if(msg.startsWith("Añadido,"))aviso(msg)}
 const enListas=k=>!!(CAT[k]&&(PEN.has(k)||VIS.has(k)||k.startsWith("tv:")&&info(CAT[k]).v.length));
 /* Listas: salida y entrada animadas al estilo iOS */
 const CURVA="cubic-bezier(.32,.72,0,1)";
@@ -1220,7 +1231,7 @@ function actualizarSerie(){
  document.querySelectorAll("[data-ep]").forEach(b=>{const ok=VIS.has("episode:"+b.dataset.ep);b.classList.toggle("ok",ok);b.classList.toggle("lock",!ok&&!!b.dataset.lk)});
  document.querySelectorAll("[data-meta]").forEach(m=>{const c=CAT["tv:"+m.dataset.meta];if(c)setMeta(m,c)});
  if(tab=="ser"&&!enAgenda())setTimeout(refrescar,600)}
-const pintar=()=>{actualizarSerie();refrescar();if(PG&&!["stats","pass","imp"].includes(PG))pintarPg(true);
+const pintar=()=>{actualizarSerie();refrescar();if(PG&&!["stats","pass","imp","rst"].includes(PG))pintarPg(true);
  if(HK)hoja(HK.startsWith("ep:")?htmlEp(+HK.slice(3),true):htmlT(HK,true))};
 async function repintarVista(){
  if(tab=="exp"){document.querySelectorAll(".card[data-info]").forEach(x=>x.classList.toggle("ya",enListas(x.dataset.info)));return}
@@ -1233,13 +1244,14 @@ async function repintarVista(){
  if(!caja.isConnected||donde!==tab+sub[tab])return;
  caja.innerHTML=html();
  caja.querySelectorAll("[data-k]").forEach(x=>{if(!antes.has(x.dataset.k))llegar(x)})}
-let fichaFoco=null,yFondo=0;
+let fichaFoco=null;
 const RES={};
 const ancho=()=>matchMedia("(min-width:700px)").matches;
 const fondo=on=>["main","topbar","tbar","pg"].forEach(i=>{const e=$(i);if(e)e.inert=on});
 const acc=(cls,at,txt,ic)=>`<button class="acc ${cls}" ${at}><span>${txt}</span>${svg(22,ic,1.7)}</button>`;
 const I_VER='<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.5"/>';
-const bot=(cls,at,txt)=>`<button class="${cls}" ${at}><span>${txt}</span></button>`;
+const icoB=(at,t)=>at.includes("data-quitar")||at.includes("data-reset")?'<path d="M4 6.5h16M9.5 6V4h5v2M6 6.5 7 20h10l1-13.5M10 10v7M14 10v7"/>':at.includes("data-add")?'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>':at.includes("data-pag")?'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>':at.includes("data-elegir")?'<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>':at.includes("data-exp")?'<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>':t=="Desmarcar"?'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>':/^(Estreno|Sin )/.test(t)?'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>':I_VER;
+const bot=(cls,at,txt)=>`<button class="${cls}" ${at}>${svg(20,icoB(at,txt),1.8)}<span>${txt}</span></button>`;
 function htmlEp(id,corta){const ep=buscarEp(id),c=ep&&CAT["tv:"+ep.serie_id];if(!c)return"";
  const vis=vistoEp(ep),bloq=!vis&&!puedeMarcarEp(ep),L=lineasE(ep),img=ep.still?IMGL+ep.still:"";
  const det=[ep.fecha_emision?fechaL(ep.fecha_emision):"Sin fecha de emisión",ep.duracion?ep.duracion+" min":""].filter(Boolean).join(" · ");
@@ -1255,9 +1267,9 @@ function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";
 function hoja(html){const p=$("sh").firstElementChild;
  p.innerHTML=`<div class="shg"></div><button class="shx" aria-label="Cerrar">${XS}</button><div class="shc">${html}</div>`;
  p.querySelector(".shx").onclick=cerrarInfo;
- if(!$("sh").classList.contains("on")){fichaFoco=document.activeElement;yFondo=window.scrollY;$("sh").classList.add("on");document.body.style.top=-yFondo+"px";document.body.classList.add("bloq");fondo(true)}}
+ if(!$("sh").classList.contains("on")){fichaFoco=document.activeElement;$("sh").classList.add("on");document.body.classList.add("bloq");document.documentElement.classList.add("hoja");fondo(true)}}
 const cerrarInfo=()=>{const sh=$("sh");if(!sh.classList.contains("on"))return;
- HK=null;document.body.classList.remove("bloq");document.body.style.top="";window.scrollTo(0,yFondo);sh.classList.remove("on");fondo(false);
+ HK=null;document.body.classList.remove("bloq");document.documentElement.classList.remove("hoja");sh.classList.remove("on");fondo(false);
  const f=fichaFoco;fichaFoco=null;if(f&&f.isConnected){try{f.focus({preventScroll:true})}catch(_){}}};
 const abrirEp=id=>{if(ancho())return abrirPg("ep:"+id);HK="ep:"+id;hoja(htmlEp(id,true))};
 const abrirInfo=k=>{if(ancho())return abrirPg(k);HK=k;hoja(htmlT(k,true))};
@@ -1274,19 +1286,22 @@ function atras(){const a=PILA.pop();if(!a)return cerrarPg();
 function cerrarPg(){$("pg").classList.remove("on");document.body.classList.remove("conpg");PG=null;PILA=[];medirBarra();colapsar()}
 function pintarPg(mantener){const p=$("pg"),y=mantener?p.querySelector(".pgc")?.scrollTop||0:0;
  const esEp=PG.startsWith("ep:"),e=esEp&&buscarEp(+PG.slice(3));
- const tit_=PG=="imp"?"Importar datos":PG=="stats"?"Estadísticas":PG=="pass"?"Contraseña":esEp?(e?fmtE(e.temporada,e.episodio):""):((CAT[PG]||RES[PG]||{}).titulo||"");
+ const tit_=PG=="rst"?"Restablecer":PG=="imp"?"Importar datos":PG=="stats"?"Estadísticas":PG=="pass"?"Contraseña":esEp?(e?tit(e)||fmtE(e.temporada,e.episodio):""):((CAT[PG]||RES[PG]||{}).titulo||"");
  p.innerHTML=`<div class="pgh"><button data-atras="1">${CHEVRON_ICON}Atrás</button><b>${esc(tit_)}</b></div><div class="pgc"></div>`;
  const c=p.lastElementChild,h=p.firstElementChild;
  if(PG=="stats")c.innerHTML=`<div>${seg(rs,"rs")}<div style="height:8px"></div>${seg(rp,"rp",RP)}<div id="rsx">${stats()}</div><h3 class="sec3">Actividad</h3>${actividad()}</div>`;
  else if(PG=="pass")abrirPass(c);
+ else if(PG=="rst")c.innerHTML=`<div><h2 style="color:var(--rd)">Acción peligrosa</h2><p>Se borrarán para siempre tus series y películas pendientes, las vistas y todos los capítulos marcados. Tu cuenta y tu contraseña se mantienen.</p><p class="det">No se puede deshacer. Exporta antes una copia: con «Importar datos» podrás recuperarla.</p><div class="pill2">${bot("",'data-exp="1"',"Exportar copia")}</div><div class="pill2">${bot("rojo",'data-reset="1"',"Restablecer biblioteca")}</div></div>`;
  else if(PG=="imp")c.innerHTML=`<div><p class="det">Elige un archivo exportado desde Frame. Los datos se suman a los tuyos y no se borra nada.</p><div class="pill2">${bot("pri",'data-elegir="1"',"Elegir archivo")}</div></div>`;
- else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3)):htmlT(PG)}</div>`;
+ else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3)):htmlT(PG,ancho()&&tab=="exp"&&!PILA.length)}</div>`;
  c.addEventListener("scroll",()=>h.classList.toggle("s",c.scrollTop>24),{passive:true});c.scrollTop=y}
 async function accion(e){const t=e.target.closest("button");
  if(!t){const r=e.target.closest(".er[data-epi]");if(r){const id=+r.dataset.epi;if(e.currentTarget.id=="pg"&&ancho())irA("ep:"+id);else abrirEp(id)}return}
  const d=t.dataset;
  if(d.atras)return atras();
  if(d.elegir)return $("imp").click();
+ if(d.exp)return exportar();
+ if(d.reset)return restablecer();
  if(d.pag){if($("sh").classList.contains("on")){const h=HK;cerrarInfo();if(PG)irA(d.pag);else{abrirPg(d.pag);PILA=[{hoja:h}]}}else irA(d.pag);return}
  if(d.quitar)return pedirQuitar(d.quitar);
  if(d.add){return anadir(d.add,t)}
@@ -1328,7 +1343,7 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("sh").classList
 // FIX #9: limpiar() con guardia null
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
 const H={info:t=>abrirInfo(t.dataset.info),pt:togPeli,ep:togEp,nx:sigEp,ss:temporada,stats:()=>abrirPg("stats"),sn:togSn,pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
- qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um,t),impd:()=>abrirPg("imp"),sec:togSec};
+ qp:t=>pedirQuitar(t.dataset.qp),mv:t=>peliVista(+t.dataset.mv),um:t=>quitarVista(+t.dataset.um,t),impd:()=>abrirPg("imp"),rst:()=>abrirPg("rst"),sec:togSec};
  
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
@@ -1392,7 +1407,7 @@ document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 const vv=window.visualViewport;
 if(vv){const alto=()=>{const kb=innerHeight-vv.height;document.documentElement.style.setProperty("--kb",(kb>150?kb:0)+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
 document.addEventListener("touchmove",e=>{
- if($("sh").classList.contains("on")){if(!e.target.closest(".shp"))e.preventDefault();return}
+ if($("sh").classList.contains("on")){const sc=e.target.closest(".shc");if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();return}
  if(!document.body.classList.contains("fijo"))return;
  if(e.target.closest(".shp"))return;
  const br=e.target.closest("#br");
