@@ -670,6 +670,16 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .pgc>.pgt{margin-top:0;margin-bottom:12px;font-size:min(2.0588rem,40px);line-height:1.15;font-weight:700;letter-spacing:-.8px;overflow-wrap:anywhere}
 #hoy{right:max(16px,env(safe-area-inset-right,0px),calc((100% - 780px)/2 + 16px))}
 @media(min-width:700px){body.conpg #hoy{right:calc(55% + 16px)}}
+
+/* ---- Frame: plataformas y reparto ---- */
+.plat{display:flex;flex-wrap:wrap;gap:12px}
+.plat div{width:64px;text-align:center;font-size:.7059rem;color:var(--mu);overflow-wrap:anywhere}
+.plat img{display:block;width:48px;height:48px;margin:0 auto 4px;border-radius:11px}
+.repa{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 8px}
+.repa div{min-width:0;text-align:center;font-size:.7059rem;line-height:1.25;overflow-wrap:anywhere}
+.repa img,.repa i{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:700;font-size:1rem}
+.repa b{display:block;font-weight:600}.repa span{color:var(--mu)}
+a.acc{text-decoration:none}
 </style>
 </head>
 <body>
@@ -1296,7 +1306,7 @@ async function buscar(){
  if(t.length<2){const br=$("br");if(br)br.innerHTML=inicio();return}
  const br=$("br");if(!br)return;
  br.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
- const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t}});
+ const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t,...(ft!="all"&&{tipo:ft})}});
  if(my!==busqToken)return;
  const bqNow=$("bq");const brNow=$("br");
  if(!bqNow||!brNow||bqNow.value.trim()!==t)return;
@@ -1372,14 +1382,27 @@ async function traer(k){const id=+k.split(":")[1];if((CAT[k]&&(EB[id]||[]).lengt
   if(!antes&&PEN.has(k)){const r=await sb.from("pendiente").delete().eq("tipo","tv").eq("tmdb_id",id);if(!r.error)PEN.delete(k)}
   TRAE.set(k,"ok")}catch(_){TRAE.set(k,"error")}
  if(PG==k)pintarPg(true)}
-function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";
+// Explorar: reparto, imagen y plataformas de un título que no está en el catálogo (no lo guarda)
+async function completar(k){const r=RES[k];if(!r||r.det)return;r.det=1;
+ const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"detalle",tipo:r.tipo,id:r.id}});
+ if(error||!data){r.det=0;return}
+ Object.assign(r,data,{sinopsis:data.sinopsis||r.sinopsis});
+ if(HK==k)hoja(htmlT(k,true));else if(PG==k)pintarPg(true)}
+const img_=(w,f)=>`https://image.tmdb.org/t/p/${w}${esc(f)}`;
+const sec_=t=>`<div class="sech2"><h2>${t}</h2></div>`;
+function htmlPlat(r){const P=r.plataformas;if(!P)return"";
+ const g=(t,n)=>{const L=P.filter(x=>x.t==t);return L.length?`<p class="det">${n}</p><div class="plat">${L.map(x=>`<div>${x.l?`<img loading="lazy" src="${img_("w92",x.l)}" alt="">`:""}<span>${esc(x.n)}</span></div>`).join("")}</div>`:""};
+ const url=/^https:/.test(r.enlace_plataformas||"")?r.enlace_plataformas:"";
+ return sec_("Dónde ver")+(P.length?g("sub","Suscripción")+g("gratis","Gratis")+g("alquiler","Alquiler o compra")+(url?`<div class="grupo" style="margin-top:12px"><a class="acc" href="${esc(url)}" target="_blank" rel="noopener"><span>Ver opciones</span>${CHEVRON_ICON}</a></div>`:"")+'<p class="pie">Datos de JustWatch</p>':'<p class="det">No está disponible en plataformas en España.</p>')}
+const htmlRep=r=>r.reparto&&r.reparto.length?sec_("Reparto")+`<div class="repa">${r.reparto.map(p=>`<div>${p.f?`<img loading="lazy" src="${img_("w185",p.f)}" alt="">`:`<i style="background:${col(p.n)}">${esc(ini(p.n))}</i>`}<b>${esc(p.n)}</b><span>${esc(p.p)}</span></div>`).join("")}</div>`:"";
+function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";if(!c)completar(k);
  const tv=k.startsWith("tv:"),ya=enListas(k),id=k.split(":")[1],vista=VIS.has(k),bloq=!tv&&ya&&!vista&&!puedeMarcarPeli(c);
- const meta=[tv?"Serie":"Película",r.anio,!tv&&r.duracion?r.duracion+" min":"",(r.generos||[]).map(gen).join(", "),tv&&estadoDe(r)?estadoDe(r)[0]:""].filter(Boolean).join(" · ");
- const hero=`<div class="hero2"><div class="cart" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p class="det">${esc(meta)}</p><div class="sin">${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div></div></div>`;
+ const meta=[tv?"Serie":"Película",r.anio,!tv&&r.duracion?r.duracion+" min":"",(r.generos||[]).map(gen).join(", "),tv&&r.temporadas?plural(r.temporadas,"temporada","temporadas"):"",tv&&r.duracion?r.duracion+" min por capítulo":"",tv&&estadoDe(r)?estadoDe(r)[0]:""].filter(Boolean).join(" · ");
+ const hero=(r.fondo?`<img class="shi" src="${img_("w780",r.fondo)}" alt="">`:"")+`<div class="hero2"><div class="cart" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p class="det">${esc(meta)}</p><div class="sin">${esc(r.sinopsis||"No hay sinopsis disponible en español.")}</div></div></div>`;
  const add=bot("pri",`data-add="${k}"`,"Añadir"),del=bot("rojo",`data-quitar="${k}"`,"Eliminar");
- if(corta)return hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`;
+ if(corta)return hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`+htmlPlat(r)+htmlRep(r);
  const ver=!tv&&ya?bot("pri",bloq?"disabled":`data-peli="${id}"`,bloq?(c.fecha_estreno?"Estreno el "+fechaE(c.fecha_estreno):"Sin fecha"):vista?"Marcar como no vista":"Marcar como vista"):"";
- return hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+(tv&&ya?`${temporadas(c)}`:"")+(tv&&!ya?info_(k):"")+(ya?`<div class="pill2">${del}</div>`:"")}
+ return hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+htmlPlat(r)+(tv&&ya?sec_("Temporadas")+temporadas(c):"")+(tv&&!ya?sec_("Temporadas")+info_(k):"")+htmlRep(r)+(ya?`<div class="pill2">${del}</div>`:"")}
 function hoja(html){const p=$("sh").firstElementChild,ya=$("sh").classList.contains("on"),y=ya?p.querySelector(".shc")?.scrollTop||0:0,foco=ya&&p.contains(document.activeElement);
  p.innerHTML=`<div class="shg"></div><button class="shx" aria-label="Cerrar">${XS}</button><div class="shc">${html}</div>`;
  p.querySelector(".shx").onclick=cerrarInfo;
