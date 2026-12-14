@@ -1,7 +1,9 @@
 name: Refrescar títulos de capítulos
 
 on:
-  workflow_dispatch:        # solo a mano desde la pestaña Actions
+  schedule:
+    - cron: "0 4 * * 1"    # los lunes a las 04:00 UTC
+  workflow_dispatch:        # y a mano desde la pestaña Actions
 
 jobs:
   refrescar:
