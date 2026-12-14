@@ -901,12 +901,15 @@ async function togPeli(b){if(b.disabled)return;const id=+b.dataset.pt,on=VIS.has
  if(!enAgenda()){avisoPeli(id,!on);await esperar(350);refrescar()}}
 const buscarEp=id=>{for(const s in EB){const f=EB[s].find(e=>e.tmdb_id==id);if(f)return f}return null};
 function avisoEstado(c,antes){const d=info(c).done;if(d!=antes)aviso(d?"Serie completada":"Serie en curso",null,`${c.titulo} · movida a ${d?"Vistas":"En curso"}`)}
+const EPV=new Set();
+async function seguir(sid){const k="tv:"+sid;if(PEN.has(k))return;const r=await pendAdd("tv",+sid);if(!r.error)PEN.add(k)}
 async function togEp(b){
  if(b.disabled)return;
  const id=+b.dataset.ep,k="episode:"+id,on=VIS.has(k),prev=VIS.get(k),ep=buscarEp(id);
  if(!on&&ep&&!puedeMarcarEp(ep))return aviso(ep.fecha_emision?msgLock("episodio",ep.fecha_emision):msgSinFecha());
  const c=ep&&CAT["tv:"+ep.serie_id],antes=c&&info(c).done;
  const pon=v=>{b.classList.toggle("ok",v);if(b.dataset.lk)b.classList.toggle("lock",!v)};
+ if(on&&ep)await seguir(ep.serie_id);
  pon(!on);if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());
  actualizarSerie();
  b.disabled=true;
@@ -922,6 +925,7 @@ async function temporada(b){const[sid,n]=b.dataset.ss.split(":"),c=CAT["tv:"+sid
  if(!L.length&&!des)return aviso(MSG_VACIO);
  if(b.disabled)return;b.disabled=true;
  const antes=info(c).done,ids=L.map(e=>e.tmdb_id),prev=new Map(L.map(e=>[e.tmdb_id,VIS.get("episode:"+e.tmdb_id)]));
+ if(des)await seguir(sid);
  const r=await(des?borrarVistos:marcarEps)(ids);
  if(r.error){aviso(ERR);await cargar();actualizarSerie();return}
  actualizarSerie();
@@ -1376,9 +1380,10 @@ function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";
  if(corta)return hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`;
  const ver=!tv&&ya?bot("pri",bloq?"disabled":`data-peli="${id}"`,bloq?(c.fecha_estreno?"Estreno el "+fechaE(c.fecha_estreno):"Sin fecha"):vista?"Marcar como no vista":"Marcar como vista"):"";
  return hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+(tv&&ya?`${temporadas(c)}`:"")+(tv&&!ya?info_(k):"")+(ya?`<div class="pill2">${del}</div>`:"")}
-function hoja(html){const p=$("sh").firstElementChild;
+function hoja(html){const p=$("sh").firstElementChild,ya=$("sh").classList.contains("on"),y=ya?p.querySelector(".shc")?.scrollTop||0:0,foco=ya&&p.contains(document.activeElement);
  p.innerHTML=`<div class="shg"></div><button class="shx" aria-label="Cerrar">${XS}</button><div class="shc">${html}</div>`;
  p.querySelector(".shx").onclick=cerrarInfo;
+ if(ya){p.querySelector(".shc").scrollTop=y;if(foco)(p.querySelector("[data-epv]:not(:disabled)")||p.querySelector(".shx")).focus({preventScroll:true})}
  if(!$("sh").classList.contains("on")){fichaFoco=document.activeElement;$("sh").classList.add("on");document.body.classList.add("bloq");document.documentElement.classList.add("hoja");fondo(true);enfocar("#sh .shx")}}
 const cerrarInfo=()=>{const sh=$("sh");if(!sh.classList.contains("on"))return;
  HK=null;document.body.classList.remove("bloq");document.documentElement.classList.remove("hoja");sh.classList.remove("on");fondo(false);
@@ -1410,7 +1415,7 @@ function pintarPg(mantener){const p=$("pg"),y=mantener?p.querySelector(".pgc")?.
  const c=p.lastElementChild,h=p.firstElementChild;
  if(PG=="stats")c.innerHTML=`<div>${seg(rs,"rs")}<div style="height:8px"></div>${seg(rp,"rp",RP)}<div id="rsx">${stats()}</div><div class="sech2"><h2>Actividad</h2></div>${actividad()}</div>`;
  else if(PG=="pass")abrirPass(c);
- else if(PG=="rst")c.innerHTML=`<div><h2 style="color:var(--rd)">Acción peligrosa</h2><p>Si realizas esta acción, se borrarán para siempre tus series y películas pendientes, las vistas y todos los capítulos marcados. Tu cuenta y tu contraseña se mantienen.</p><p class="det">No se puede deshacer. Antes de continuar, exporta una copia de tu biblioteca para poder recuperarla con «Importar biblioteca».</p><div class="pill2">${bot("",'data-exp="1"',"Exportar biblioteca")}</div><div class="pill2">${bot("rojo",'data-reset="1"',"Restablecer biblioteca")}</div></div>`;
+ else if(PG=="rst")c.innerHTML=`<div><h2 style="color:var(--rd)">Acción peligrosa</h2><p>Si realizas esta acción, se borrarán para siempre tus series y películas pendientes, las vistas y todos los capítulos marcados. Tu cuenta y tu contraseña se mantienen.</p><p class="det">No se puede deshacer. Antes de continuar, exporta una copia de tu biblioteca para poder importarla más tarde.</p><div class="pill2">${bot("",'data-exp="1"',"Exportar biblioteca")}</div><div class="pill2">${bot("rojo",'data-reset="1"',"Restablecer biblioteca")}</div></div>`;
  else if(PG=="imp")c.innerHTML=htmlImp();
  else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3),false,true):htmlT(PG,ancho()&&tab=="exp"&&!PILA.length)}</div>`;
  if(grande)c.insertAdjacentHTML("afterbegin",`<h1 class="pgt">${esc(cabT)}</h1>`);
@@ -1429,11 +1434,12 @@ async function accion(e){const t=e.target.closest("button");
  if(d.quitar)return pedirQuitar(d.quitar);
  if(d.add){return anadir(d.add,t)}
  if(d.peli){const id=+d.peli;cerrarInfo();await(VIS.has("movie:"+id)?quitarVista(id):peliVista(id));if(PG)pintarPg(true);return}
- if(d.epv){const id=+d.epv,k="episode:"+id,on=VIS.has(k),prev=VIS.get(k),ep=buscarEp(id),c=CAT["tv:"+ep.serie_id],antes=info(c).done;
-  cerrarInfo();if(on)VIS.delete(k);else VIS.set(k,new Date().toISOString());pintar();
-  const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
-  if(r.error){if(on)VIS.set(k,prev);else VIS.delete(k);pintar();return aviso(ERR)}
-  return avisoEstado(c,antes)}
+ if(d.epv){const id=+d.epv,k="episode:"+id;if(EPV.has(id))return;EPV.add(id);
+  try{const on=VIS.has(k),prev=VIS.get(k),ep=buscarEp(id),c=CAT["tv:"+ep.serie_id],antes=info(c).done;
+   if(on){await seguir(ep.serie_id);VIS.delete(k)}else VIS.set(k,new Date().toISOString());pintar();
+   const r=on?await sb.from("visto").delete().eq("tipo","episode").eq("tmdb_id",id):await guardar("episode",id);
+   if(r.error){if(on)VIS.set(k,prev);else VIS.delete(k);pintar();return aviso(ERR)}
+   return avisoEstado(c,antes)}finally{EPV.delete(id)}}
  if(d.rs||d.rp){if(d.rs)rs=d.rs;else rp=d.rp;pon(t);$("rsx").innerHTML=stats();return}
  if(t.classList.contains("lock"))return aviso(d.lk);
  if(d.sn)return togSn(t);
