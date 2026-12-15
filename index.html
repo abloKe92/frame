@@ -75,7 +75,7 @@ h2 { margin: 0; }
 #fm button { display: flex; justify-content: space-between; width: 100%; border: 0; background: transparent; color: var(--tx); font: inherit; font-size:1rem; padding: 12px 16px; cursor: pointer; }
 #fm button + button { border-top: 0.5px solid var(--bd); }
 body.fijo #br { position: fixed; top: calc(var(--top-h) + var(--tabs-h) + 76px); bottom: var(--kb, 0px); left: var(--sb); right: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 max(16px, calc((100vw - var(--sb) - var(--content-max)) / 2 + 16px)) calc(120px + env(safe-area-inset-bottom, 0px)); }
-.btn { border: 0; background: rgba(118,118,128,.12); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s var(--ios); }
+.btn { border: 0; background: var(--btn); color: var(--ac); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s var(--ios); }
 .btn:active { opacity: 0.7; }
 .btn:disabled { opacity: 0.4; }
 input { font: inherit; font-size:1rem; color: var(--tx); background: rgba(118,118,128,.12); border: 0; border-radius: 12px; padding: 10px 14px; flex: 1; min-width: 140px; -webkit-appearance: none; letter-spacing: 0; }
@@ -350,7 +350,7 @@ input:focus { outline: none; background: rgba(118,118,128,.18); }
 .shh p, .shp .det { color: var(--mu); font-size:0.8235rem; margin: 6px 0 0; }
 .shx { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(118,118,128,.18); color: var(--mu); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .shp .add { width: 100%; margin-top: 20px; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 600; background: var(--ac); color: #fff; cursor: pointer; }
-.shp .add:disabled { background: rgba(118,118,128,.18); color: var(--mu); }
+.shp .add:disabled { background: var(--btn); color: var(--mu); }
 .row[data-peli] { cursor: pointer; }
 .row[data-peli]:active, .card:active .ph { filter: brightness(.95); }
 #of { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: var(--bg); padding: 24px; }
@@ -406,7 +406,7 @@ input,#lg input{font-size:max(16px,1rem)}
 .card.ya .yab{opacity:1;transform:none}
 .yab span{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--ac);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .shp .add{display:flex;align-items:center;justify-content:center;gap:6px}
-.shp .alt{width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;background:rgba(118,118,128,.12);color:var(--ac);cursor:pointer}
+.shp .alt{width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;background:var(--btn);color:var(--ac);cursor:pointer}
 .shp .alt:active{opacity:.6}
  
 /* ---- Frame: aviso con detalle ---- */
@@ -488,7 +488,7 @@ button.sech,button.sech2{border:0;background:transparent;font:inherit;color:inhe
 /* ---- Frame: series, fichas translúcidas e iOS ---- */
 .row[data-serie]{cursor:pointer;gap:12px}
 .row[data-serie]:active{transform:scale(.985)}
-.chk[data-ss]{background:rgba(118,118,128,.12)}
+.chk[data-ss]{background:var(--btn)}
 .chk[data-ss].ok{background:var(--ac);color:#fff}
 .seg button{display:flex;align-items:center;justify-content:center;gap:6px}
 .shp{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);box-shadow:0 80px 0 0 var(--glass)}
@@ -518,6 +518,10 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 @media(prefers-color-scheme:dark){:root{--ins:#2c2c2e}}
 :root[data-tema="light"]{--ins:#f2f2f7}
 :root[data-tema="dark"]{--ins:#2c2c2e}
+:root{--btn:#e8e8ed}
+@media(prefers-color-scheme:dark){:root{--btn:#3a3a3c}}
+:root[data-tema="light"]{--btn:#e8e8ed}
+:root[data-tema="dark"]{--btn:#3a3a3c}
 .shp{height:calc(100vh - env(safe-area-inset-top,0px) - 10px);height:calc(100lvh - env(safe-area-inset-top,0px) - 10px);max-height:none;border-radius:20px 20px 0 0}
 .shp::before{display:none}
 #sh.on .shp{transform:translateY(calc(100% - 56vh));transform:translateY(calc(100% - 56lvh))}
@@ -548,7 +552,7 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 #sh.on .shp{transform:none}
 .shp .shc{overflow-y:auto}
 .selr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}
-.selt{font:inherit;font-size:max(16px,1rem);font-weight:600;color:var(--ac);background:rgba(118,118,128,.12);border:0;border-radius:100px;padding:8px 16px;cursor:pointer}
+.selt{font:inherit;font-size:max(16px,1rem);font-weight:600;color:var(--ac);background:var(--btn);border:0;border-radius:100px;padding:8px 16px;cursor:pointer}
 .temps .grupo{padding:0 12px}
 .grupo>button.row.rowb{margin:0;border:0!important;border-radius:0;background:transparent}
 .grupo>button.row.rowb+button{border-top:.5px solid var(--bd)!important}
@@ -563,9 +567,9 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .enlace{display:block;width:100%;border:0;background:transparent;color:var(--ac);font:inherit;font-size:1rem;padding:12px;cursor:pointer}
 .enlace.rojo{color:var(--rd)}
 .pill2{display:flex;gap:10px;margin:16px 0 4px}
-.pill2 button{flex:1;min-height:48px;border:0;border-radius:100px;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;background:rgba(118,118,128,.16);color:var(--ac);padding:8px 12px}
+.pill2 button{flex:1;min-height:48px;border:0;border-radius:100px;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;background:var(--btn);color:var(--ac);padding:8px 12px}
 .pill2 button.pri{background:var(--ac);color:#fff}
-.pill2 button:disabled{background:rgba(118,118,128,.16);color:var(--mu)}
+.pill2 button:disabled{background:var(--btn);color:var(--mu)}
 .hero{background:var(--card);border-radius:22px;padding:24px 20px;text-align:center;margin-bottom:20px}
 .hero img{width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;margin-bottom:12px}
 .hero h2{font-size:1.4118rem}
@@ -709,12 +713,12 @@ a.acc{text-decoration:none}
 }
 /* ---- Frame: fondo de la ficha, sinopsis alrededor del cartel y respuesta al ratón ---- */
 :root{--vel:rgba(255,255,255,.72)}
-@media(prefers-color-scheme:dark){:root{--vel:rgba(0,0,0,.55)}}
+@media(prefers-color-scheme:dark){:root{--vel:rgba(0,0,0,.6)}}
 :root[data-tema="light"]{--vel:rgba(255,255,255,.72)}
-:root[data-tema="dark"]{--vel:rgba(0,0,0,.55)}
+:root[data-tema="dark"]{--vel:rgba(0,0,0,.6)}
 .pgc>div{position:relative;overflow:hidden}
 .shc{position:relative}
-.fdo{position:absolute;top:0;left:0;right:0;aspect-ratio:16/9;z-index:0;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 0,#000 18%,transparent 100%);mask-image:linear-gradient(#000 0,#000 18%,transparent 100%)}
+.fdo{position:absolute;top:0;left:0;right:0;aspect-ratio:16/9;opacity:.6;z-index:0;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 0,#000 18%,transparent 100%);mask-image:linear-gradient(#000 0,#000 18%,transparent 100%)}
 .fdo::after{content:"";position:absolute;inset:0;background:var(--vel)}
 .shc .fdo{-webkit-mask-image:linear-gradient(transparent 0,#000 36px,#000 20%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 36px,#000 20%,transparent 100%)}
 .fdc{position:relative;z-index:1}
@@ -735,6 +739,11 @@ a.acc{text-decoration:none}
 @media (hover:hover) and (pointer:fine) and (min-width:1000px) and (min-height:600px){
  #tbar button:not(.on):hover{background:rgba(118,118,128,.12)}
 }
+#hoy{border:.5px solid var(--bd)}
+.snh.solo{padding-right:0}
+.repa{grid-template-columns:repeat(4,minmax(0,1fr))}
+.repa img,.repa i{width:100%;max-width:64px;height:auto;aspect-ratio:1}
+@media(min-width:700px){.repa{grid-template-columns:repeat(7,minmax(0,1fr))}.repa div:nth-child(n+8){display:none}}
 </style>
 </head>
 <body>
@@ -905,7 +914,7 @@ function temporadaCheckIcon(c,n,eps){
 const numT=id=>[...new Set((EB[id]||[]).map(e=>e.tmdb_id&&e.temporada))].sort((a,b)=>a-b);
 const epsT=(id,n)=>(EB[id]||[]).filter(e=>e.temporada==n);
 function temporadas(c,solo){return numT(c.tmdb_id).map(n=>{const eps=epsT(c.tmdb_id,n),k=c.tmdb_id+":"+n,ab=TS.has(k);
- return `<div class="snh"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${solo?plural(eps.length,"capítulo","capítulos"):eps.filter(vistoEp).length+"/"+eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${solo?"":temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c,solo)).join("")}</div></div></div>`}).join("")||'<p class="det">Todavía no hay episodios</p>'}
+ return `<div class="snh${solo?" solo":""}"><button class="sn${ab?" on":""}" data-sn="${k}"><span class="snt">Temporada ${n}</span><span class="m snc">${solo?plural(eps.length,"capítulo","capítulos"):eps.filter(vistoEp).length+"/"+eps.length}</span><span class="chv">${CHEVRON_ICON}</span></button>${solo?"":temporadaCheckIcon(c,n,eps)}</div><div class="pg sd${ab?"":" c"}"><div class="pgi"><div class="el">${eps.map(e=>erow(e,c,solo)).join("")}</div></div></div>`}).join("")||'<p class="det">Todavía no hay episodios</p>'}
 const claveS=(c,i)=>`${i.v.length?i.rest?"v":"a":"e"}:${c.tmdb_id}`;
 function setSn(b,abrir){b.parentElement.nextElementSibling.classList.toggle("c",!abrir);b.classList.toggle("on",abrir);TS[abrir?"add":"delete"](b.dataset.sn)}
 function togSn(b){const abrir=!b.classList.contains("on");if(abrir)b.parentElement.parentElement.querySelectorAll(".sn.on").forEach(o=>setSn(o,false));setSn(b,abrir)}
@@ -1086,7 +1095,7 @@ const OJO='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle c
 function abrirPass(p){
  if(!PASS_ON)return aviso("Cambiar contraseña está temporalmente inactivo");
  const campo=(id,ph,au)=>`<div class="pw"><input id="${id}" type="password" placeholder="${ph}" aria-label="${ph}" autocomplete="${au}"><button type="button" class="ojo" data-ojo="1" aria-label="Mostrar contraseña">${svg(20,OJO,1.7)}</button></div>`;
- p.innerHTML=`<div><p class="det" style="margin:0 0 14px">Escribe tu contraseña actual y elige una nueva de al menos 8 caracteres.</p><div class="frm">${campo("pa","Contraseña actual","current-password")}${campo("pn","Nueva contraseña","new-password")}${campo("pr","Repite la nueva contraseña","new-password")}</div><div id="pe" class="perr" role="alert"></div><div class="grupo">${acc("add","","Confirmar cambio de contraseña",I_VER)}</div></div>`;
+ p.innerHTML=`<div><p class="det" style="margin:0 0 14px">Escribe tu contraseña actual y elige una nueva de al menos 8 caracteres.</p><div class="frm">${campo("pa","Contraseña actual","current-password")}${campo("pn","Nueva contraseña","new-password")}${campo("pr","Repite la nueva contraseña","new-password")}</div><div id="pe" class="perr" role="alert"></div><div class="pill2">${bot("pri add","","Confirmar cambio de contraseña")}</div></div>`;
  const b=p.querySelector(".add"),err=m=>{p.querySelector("#pe").textContent=m};
  b.onclick=async()=>{
   const a=p.querySelector("#pa").value,n=p.querySelector("#pn").value,r=p.querySelector("#pr").value;
@@ -1499,7 +1508,7 @@ const cerrarInfo=()=>{const sh=$("sh");if(!sh.classList.contains("on"))return;
  HK=null;document.body.classList.remove("bloq");document.documentElement.classList.remove("hoja");sh.classList.remove("on");fondo(false);
  const f=fichaFoco;fichaFoco=null;if(f&&f.isConnected){try{f.focus({preventScroll:true})}catch(_){}}};
 const abrirEp=id=>{if(ancho())return abrirPg("ep:"+id);HK="ep:"+id;hoja(htmlEp(id,true))};
-const abrirInfo=k=>{if(ancho())return abrirPg(k);HK=k;hoja(htmlT(k,true))};
+const abrirInfo=k=>abrirPg(k);
 let PILA=[];
 function ver(k,volver,auto){const p=$("pg"),ya=p.classList.contains("on");
  if(k.startsWith("tv:")&&!volver){const c=CAT[k],n=c&&sigE(info(c));TS.clear();if(n)TS.add(c.tmdb_id+":"+n.temporada)}
@@ -1521,8 +1530,8 @@ function pintarPg(mantener){const p=$("pg"),y=mantener?p.querySelector(".pgc")?.
  const esEp=PG.startsWith("ep:"),prev=PILA[PILA.length-1];
  const epS=esEp&&buscarEp(+PG.slice(3)),grande=esEp||["stats","pass","imp","rst","acerca"].includes(PG);
  const cabT=esEp?((epS&&CAT["tv:"+epS.serie_id])||{}).titulo||"":nomPg(PG);
- const ant=prev&&prev.pg?nomPg(prev.pg):TABS.find(x=>x[0]==tab)[1];
- p.innerHTML=`<div class="pgh">${dividido()&&!PILA.length?"<span></span>":`<button data-atras="1" aria-label="Volver a ${esc(ant)}">${CHEVRON_ICON}<span>${esc(ant.length>10||prev&&prev.pg==PG?"Atrás":ant)}</span></button>`}<b ${grande?'aria-hidden="true"':'role="heading" aria-level="1"'}>${esc(cabT)}</b></div><div class="pgc"></div>`;
+ const etq=k=>k.startsWith("tv:")?"Serie":k.startsWith("movie:")?"Película":k.startsWith("ep:")?"Capítulo":nomPg(k),ant=prev&&prev.pg?etq(prev.pg):TABS.find(x=>x[0]==tab)[1];
+ p.innerHTML=`<div class="pgh">${dividido()&&!PILA.length?"<span></span>":`<button data-atras="1" aria-label="Volver a ${esc(ant)}">${CHEVRON_ICON}<span>${esc(prev&&prev.pg==PG?"Atrás":ant)}</span></button>`}<b ${grande?'aria-hidden="true"':'role="heading" aria-level="1"'}>${esc(cabT)}</b></div><div class="pgc"></div>`;
  const txt=p.querySelector("[data-atras] span");if(txt&&txt.scrollWidth>txt.clientWidth)txt.textContent="Atrás";
  const c=p.lastElementChild,h=p.firstElementChild;
  if(PG=="stats")c.innerHTML=`<div>${seg(rs,"rs")}<div style="height:8px"></div>${seg(rp,"rp",RP)}<div id="rsx">${stats()}</div><div class="sech2"><h2>Actividad</h2></div>${actividad()}</div>`;
@@ -1530,9 +1539,9 @@ function pintarPg(mantener){const p=$("pg"),y=mantener?p.querySelector(".pgc")?.
  else if(PG=="rst")c.innerHTML=`<div><h2 style="color:var(--rd)">Acción peligrosa</h2><p>Si realizas esta acción, se borrarán para siempre tus series y películas pendientes, las vistas y todos los capítulos marcados. Tu cuenta y tu contraseña se mantienen.</p><p class="det">No se puede deshacer. Antes de continuar, exporta una copia de tu biblioteca para poder importarla más tarde.</p><div class="pill2">${bot("",'data-exp="1"',"Exportar biblioteca")}</div><div class="pill2">${bot("rojo",'data-reset="1"',"Restablecer biblioteca")}</div></div>`;
  else if(PG=="imp")c.innerHTML=htmlImp();
  else if(PG=="acerca")c.innerHTML=htmlAcerca();
- else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3),false,true):htmlT(PG,ancho()&&tab=="exp"&&!PILA.length)}</div>`;
+ else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3),false,true):htmlT(PG,tab=="exp"&&!PILA.length)}</div>`;
  if(grande)c.insertAdjacentHTML("afterbegin",`<h1 class="pgt">${esc(cabT)}</h1>`);
- if(PG.startsWith("tv:")&&!(ancho()&&tab=="exp"&&!PILA.length)&&!enListas(PG))traer(PG);
+ if(PG.startsWith("tv:")&&!(tab=="exp"&&!PILA.length)&&!enListas(PG))traer(PG);
  c.addEventListener("scroll",()=>h.classList.toggle("s",c.scrollTop>(grande?44:24)),{passive:true});c.scrollTop=y}
 async function accion(e){const t=e.target.closest("button");
  if(!t){const r=e.target.closest(".er[data-epi]");if(r){const id=+r.dataset.epi;if(e.currentTarget.id=="pg"&&ancho())irA("ep:"+id);else abrirEp(id)}return}
