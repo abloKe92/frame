@@ -687,23 +687,13 @@ a.acc{text-decoration:none}
 /* ---- Frame: menú superior (tablet vertical) y barra lateral (escritorio y tablet horizontal) ---- */
 #tbar:empty{display:none}
 .pgc>.nada{background:transparent;padding:64px 24px;margin-top:12vh}
-@media(min-width:700px){
+@media(min-width:1000px) and (min-height:600px){
  main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
  .pgc,body.fijo #br{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
  #hoy{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
  #ts{bottom:calc(24px + env(safe-area-inset-bottom,0px));left:calc(50% + var(--sb)/2)}
 }
-@media(min-width:700px) and (max-width:999px){
- :root{--tabs-h:calc(env(safe-area-inset-top,0px) + 70px)}
- body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--tabs-h);background:var(--bg);z-index:29;pointer-events:none}
- #tbar{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;left:50%;right:auto;width:min(600px,calc(100vw - 32px));transform:translateX(-50%);padding:5px;border-radius:26px}
- #tbar button{flex-direction:row;gap:6px;height:40px;border-radius:21px;font-size:min(.8235rem,18px);font-weight:600;white-space:nowrap}
- #tbar button.on{background:rgba(118,118,128,.18)}
- #tbar button:active{transform:scale(.96)}
- #topbar{padding-top:12px}
- .pgh{padding-top:8px}
-}
-@media(min-width:1000px){
+@media(min-width:1000px) and (min-height:600px){
  :root{--sb:clamp(240px,26vw,300px);--lw:clamp(340px,calc((100vw - var(--sb))*.42),480px)}
  body.fijo:not(.conpg){--content-max:1080px}
  #tbar{top:0;bottom:0;left:0;right:auto;width:var(--sb);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 12px);border:0;border-right:.5px solid var(--bd);border-radius:0;box-shadow:none}
@@ -1394,7 +1384,7 @@ let fichaFoco=null;
 const RES={};
 const ancho=()=>matchMedia("(min-width:700px)").matches;
 /* Tres columnas (menú, lista y detalle) desde 1000 px; Explorar usa todo el ancho hasta que se abre un detalle */
-const ancho3=()=>matchMedia("(min-width:1000px)").matches;
+const ancho3=()=>matchMedia("(min-width:1000px) and (min-height:600px)").matches;
 const dividido=()=>ancho3()&&tab!="exp";
 const selEl=document.head.appendChild(document.createElement("style"));
 const SELPG={stats:"[data-stats]",pass:"[data-pass]",imp:"[data-impd]",rst:"[data-rst]"};
