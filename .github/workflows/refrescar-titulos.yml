@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Volver a sincronizar todas las series, por lotes
+      - name: Volver a sincronizar series y películas, por lotes
         env:
           FUNCTION_URL: ${{ secrets.FUNCTION_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
