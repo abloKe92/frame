@@ -13,10 +13,11 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-async function redPrimero(req) {
+// Las escrituras en caché se enganchan a waitUntil: si no, el navegador puede parar el worker antes de terminarlas.
+async function redPrimero(e, req) {
   try {
     const res = await fetch(req, { cache: "no-cache" });
-    if (res.ok) { const c = await caches.open(V); c.put(req, res.clone()); }
+    if (res.ok) { const copia = res.clone(); e.waitUntil(caches.open(V).then((c) => c.put(req, copia)).catch(() => {})); }
     return res;
   } catch (_) {
     const hit = await caches.match(req);
@@ -29,14 +30,17 @@ async function redPrimero(req) {
   }
 }
 
-async function cachePrimero(req, nombre, tope) {
+async function cachePrimero(e, req, nombre, tope) {
   const c = await caches.open(nombre);
   const hit = await c.match(req);
   if (hit) return hit;
   const res = await fetch(req);
   if (res.ok || res.type === "opaque") {
-    c.put(req, res.clone());
-    if (tope) { const ks = await c.keys(); if (ks.length > tope) await c.delete(ks[0]); }
+    const copia = res.clone();
+    e.waitUntil((async () => {
+      await c.put(req, copia);
+      if (tope) { const ks = await c.keys(); if (ks.length > tope) await c.delete(ks[0]); }
+    })().catch(() => {}));
   }
   return res;
 }
@@ -45,7 +49,7 @@ self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET") return;
   const u = new URL(r.url);
-  if (u.origin === location.origin) return e.respondWith(redPrimero(r));
-  if (u.hostname === "image.tmdb.org") return e.respondWith(cachePrimero(r, IMG, MAX_IMG));
-  if (u.hostname === "cdn.jsdelivr.net") return e.respondWith(cachePrimero(r, V, 0));
+  if (u.origin === location.origin) return e.respondWith(redPrimero(e, r));
+  if (u.hostname === "image.tmdb.org") return e.respondWith(cachePrimero(e, r, IMG, MAX_IMG));
+  if (u.hostname === "cdn.jsdelivr.net") return e.respondWith(cachePrimero(e, r, V, 0));
 });
