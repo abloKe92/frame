@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Frame">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link id="fav" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='29'%20fill='none'%20stroke='%235856d6'%20stroke-width='4'/%3E%3Cg%20fill='%235856d6'%3E%3Ccircle%20cx='32'%20cy='32'%20r='4.5'/%3E%3Ccircle%20cx='32'%20cy='15'%20r='6'/%3E%3Ccircle%20cx='48.2'%20cy='26.7'%20r='6'/%3E%3Ccircle%20cx='42'%20cy='45.8'%20r='6'/%3E%3Ccircle%20cx='22'%20cy='45.8'%20r='6'/%3E%3Ccircle%20cx='15.8'%20cy='26.7'%20r='6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -136,10 +138,6 @@ input:focus { outline: none; background: rgba(118,118,128,.18);}
 }
 #topbar .tb-btn[hidden] { display: none;}
 #topbar .tb-btn:active { opacity: 0.5;}
- 
-.sech { padding: 0 8px; margin: 28px 0 12px;}
-#app > .sech:first-child { margin-top: 4px;}
-.sech h2 { font-size:1.1765rem; font-weight: 700; letter-spacing: -0.5px;}
 .pill { background: var(--ac); color: var(--ac-on); border-radius: 100px; padding: 4px 12px; font-size:0.7059rem; font-weight: 600;}
 .dh { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin: 32px 0 12px;}
 .dh h2 { font-size:1.1765rem; font-weight: 700; letter-spacing: -0.5px;}
@@ -433,11 +431,11 @@ input,#lg input{font-size:max(16px,1rem)}
 @supports (height:100lvh){#sh,#cf,#lg,#of,#ld{bottom:auto;height:100lvh}}
  
 /* ---- Frame: secciones plegables ---- */
-button.sech,button.sech2{border:0;background:transparent;font:inherit;color:inherit;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
+button.sech2{border:0;background:transparent;font:inherit;color:inherit;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
 .sech2{align-items:center}
 .sech2 .cnt{color:var(--mu);font-size:.8235rem}
-.sech .chv,.sech2 .chv{margin-left:auto;color:var(--mu);display:flex}
-.sech.ab .chv svg,.sech2.ab .chv svg{transform:rotate(90deg)}
+.sech2 .chv{margin-left:auto;color:var(--mu);display:flex}
+.sech2.ab .chv svg{transform:rotate(90deg)}
 .cg{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s var(--ios)}
 .cg.c{grid-template-rows:0fr}
 .cgi{overflow:hidden;min-height:0;transition:opacity .3s ease}
@@ -560,7 +558,7 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 .rowb.peligro .t,.rowb.peligro .ico{color:var(--rd)}
 
 /* ---- Frame: alineación, panel de escritorio, orden y contraseña ---- */
-.sech,.sech2,button.sech2,.dh{padding-left:0;padding-right:0}
+.sech2,button.sech2,.dh{padding-left:0;padding-right:0}
 .tlg{padding:0}
 .shp .shg{height:58px}
 .pill2{flex-wrap:wrap}
@@ -1013,7 +1011,7 @@ async function animateWatchingRowExit(row){
  const vw=$("vw"),g=vw&&vw.querySelector(".pgi");
  if(g&&vw.querySelectorAll(".row").length===1){
   const h0=g.offsetHeight;
-  g.innerHTML=alDia();
+  g.innerHTML=htmlViendo();
   g.style.justifyContent="flex-start";
   if(hayAnim(g)){
    const h1=g.offsetHeight;
@@ -1032,13 +1030,14 @@ async function animateWatchingRowExit(row){
 async function sigEp(b){
  if(b.disabled)return;
  const id=+b.dataset.nx,k="episode:"+id,c=CAT["tv:"+b.dataset.sv],ep=buscarEp(id),row=b.closest(".row"),tx=row.querySelector(".m");
- b.disabled=true;b.classList.add("ok");VIS.set(k,new Date().toISOString());
+ b.disabled=true;b.classList.add("ok");const era=esReciente(info(c));VIS.set(k,new Date().toISOString());
  animateCheckBounce(b);
  const guarda=guardar("episode",id),n=sigE(info(c));
  if(n){
   const ai=info(c);tx.style.setProperty("--p",pct(ai));await animateTextChange(tx,metaV(ai));
-  b.dataset.nx=n.tmdb_id;row.dataset.epi=n.tmdb_id;row.dataset.k=kViendo(c,ai);b.classList.remove("ok");
+  b.dataset.nx=n.tmdb_id;row.dataset.epi=n.tmdb_id;b.classList.remove("ok");
   b.disabled=false;
+  if(era===esReciente(ai))row.dataset.k=kViendo(c,ai);else{await esperar(250);refrescar()}
  }else{
   await animateWatchingRowExit(row);
  }
@@ -1048,7 +1047,7 @@ async function sigEp(b){
 }
 const sigE=i=>i.em.find(e=>!vistoEp(e));
 const metaV=i=>lineasE(sigE(i)).map(esc).join("<br>")+`<br>${i.rest==1?"Queda 1 episodio":`Quedan ${i.rest} episodios`}`;
-const kViendo=(c,i)=>`r:${c.tmdb_id}:${sigE(i).tmdb_id}:${i.rest}`;
+const kViendo=(c,i)=>`r:${c.tmdb_id}:${sigE(i).tmdb_id}:${i.rest}:${esReciente(i)?"c":"p"}`;
 const viendo=(c,i)=>{const n=sigE(i);return fila(c,{html:metaV(i)},circ(CHECK_ICON,`data-nx="${n.tmdb_id}" data-sv="${c.tmdb_id}"`,`Marcar como visto: ${c.titulo}`),"",` data-k="${kViendo(c,i)}" data-epi="${n.tmdb_id}"`).replace('<div class="m">',`<div class="m pr" style="--p:${pct(i)}">`)};
 const grid=a=>`<div class="grid">${a.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
 let rp="all";
@@ -1106,7 +1105,11 @@ let IMPR=null;
 // Tema de color: se guarda en la cuenta (tabla preferencias) y en este dispositivo para pintar sin parpadeo
 const COLORES=[["indigo","Índigo"],["azul","Azul"],["esmeralda","Esmeralda"],["amarillo","Amarillo"],["naranja","Naranja"],["carmesi","Carmesí"],["rosa","Rosa"],["grafito","Grafito"]];
 let COLOR="indigo",PSEQ=0;try{COLOR=localStorage.getItem("frame-color")||"indigo"}catch(_){}
-const ponColor=()=>{RZ.dataset.color=COLOR;try{localStorage.setItem("frame-color",COLOR)}catch(_){}};
+// El favicon sigue al color del tema
+const ponIcono=()=>{const c=getComputedStyle(RZ).getPropertyValue("--t-fl").trim()||"#5856d6",l=$("fav");
+ if(l)l.href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='none' stroke='${c}' stroke-width='4'/><g fill='${c}'><circle cx='32' cy='32' r='4.5'/><circle cx='32' cy='15' r='6'/><circle cx='48.2' cy='26.7' r='6'/><circle cx='42' cy='45.8' r='6'/><circle cx='22' cy='45.8' r='6'/><circle cx='15.8' cy='26.7' r='6'/></g></svg>`)};
+const ponColor=()=>{RZ.dataset.color=COLOR;try{localStorage.setItem("frame-color",COLOR)}catch(_){}ponIcono()};
+ponIcono();
 async function cargarPref(){
  const{data,error}=await sb.from("preferencias").select("tema").eq("user_id",U).maybeSingle();
  if(error)return;
@@ -1238,12 +1241,16 @@ function ajustarHoy(ir){
 }
  
 const seg=(act,key,o=SP)=>`<div class="seg" style="--n:${o.length};--i:${o.findIndex(t=>t[0]==act)}">${o.map(t=>`<button class="${t[0]==act?"on":""}" data-${key}="${t[0]}">${t[1]}</button>`).join("")}</div>`;
-const cab=t=>`<div class="sech"><h2>${t}</h2></div>`;
  
+const DIAS_RECIENTE=30;
+const esReciente=i=>!!i.ult&&dl(i.ult)>=addD(hoyL(),-DIAS_RECIENTE);
+const seccionV=(t,X,txt)=>`<div class="sech2"><h2>${t}</h2><span class="cnt">${X.length}</span></div>`+(X.length?`<div class="lista">${X.map(x=>viendo(x.c,x.i)).join("")}</div>`:vacio(txt));
 function htmlViendo(){
  const v=series().map(c=>({c,i:info(c)})).filter(x=>x.i.v.length&&x.i.rest>0).sort((a,b)=>b.i.ult.localeCompare(a.i.ult));
- return v.length?`<div class="lista">${v.map(x=>viendo(x.c,x.i)).join("")}</div>`:alDia()}
-const resumen=()=>cab("Continuar viendo")+`<div id="vw"><div class="pgi">${htmlViendo()}</div></div>`;
+ if(!v.length)return `<div class="sech2"><h2>Continuar viendo</h2></div>`+alDia();
+ const R=v.filter(x=>esReciente(x.i)),P=v.filter(x=>!esReciente(x.i));
+ return seccionV("Continuar viendo",R,"No has visto nada en los últimos 30 días")+(P.length?seccionV("Para retomar",P):"")}
+const resumen=()=>`<div id="vw"><div class="pgi">${htmlViendo()}</div></div>`;
 const porFecha=(f,d=1)=>(a,b)=>{const x=String(f(a)||""),y=String(f(b)||"");return x==y?0:!x?1:!y?-1:y.localeCompare(x)*d};
 const prog=x=>x.i.a.length?x.i.v.length/x.i.a.length:0;
 const par=(k,c)=>({[k]:c(1),[k+"_2"]:c(-1)});
