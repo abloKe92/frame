@@ -28,22 +28,28 @@ try{var c0=localStorage.getItem("frame-color");if(c0)RZ.dataset.color=c0}catch(_
 try{var t0=localStorage.getItem("frame-tema");if(t0)RZ.dataset.tema=t0}catch(_){}
 var SHELL=false;try{SHELL=top===window&&VERT&&matchMedia("(pointer:coarse)").matches&&!!screen.orientation}catch(_){}
 if(SHELL)RZ.classList.add("shell");
+try{if(navigator.standalone===true)RZ.classList.add("sa")}catch(_){}
 try{if(top!==window&&parent.__SI)["t","r","b","l"].forEach(function(k,i){RZ.style.setProperty("--si"+k,parent.__SI[i]+"px")})}catch(_){}
 function montarShell(){
- var f=document.createElement("iframe"),s=document.createElement("div");
+ var f=document.createElement("iframe"),s=document.createElement("div"),tm=0;
  f.id="fr";f.title="Frame";f.src=location.pathname+"?marco=1";s.id="sonda";
  s.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
  document.body.appendChild(s);
- function ajustar(){
-  var a=((screen.orientation.angle%360)+360)%360,w=innerWidth,h=innerHeight,c=getComputedStyle(s),
-   T=parseFloat(c.paddingTop)||0,R=parseFloat(c.paddingRight)||0,B=parseFloat(c.paddingBottom)||0,L=parseFloat(c.paddingLeft)||0,g=a==90||a==270;
-  f.style.width=(g?h:w)+"px";f.style.height=(g?w:h)+"px";
-  f.style.transform=a==90?"translateY("+h+"px) rotate(-90deg)":a==270?"translateX("+w+"px) rotate(90deg)":a==180?"translate("+w+"px,"+h+"px) rotate(180deg)":"none";
-  var S=a==90?[L,T,R,B]:a==270?[R,B,L,T]:a==180?[B,L,T,R]:[T,R,B,L];window.__SI=S;
-  try{var st=f.contentDocument.documentElement.style;["t","r","b","l"].forEach(function(k,i){st.setProperty("--si"+k,S[i]+"px")})}catch(_){}}
- ajustar();document.body.appendChild(f);
- addEventListener("resize",ajustar);addEventListener("pageshow",ajustar);addEventListener("orientationchange",function(){setTimeout(ajustar,300)});
- screen.orientation.addEventListener("change",ajustar)}
+ function ang(){return((screen.orientation.angle%360)+360)%360}
+ var ult=ang();
+ function pon(){
+  var a=ang(),c=getComputedStyle(s),T=parseFloat(c.paddingTop)||0,R=parseFloat(c.paddingRight)||0,B=parseFloat(c.paddingBottom)||0,L=parseFloat(c.paddingLeft)||0,
+   S=a==90?[L,T,R,B]:a==270?[R,B,L,T]:a==180?[B,L,T,R]:[T,R,B,L];
+  ["a0","a90","a180","a270"].forEach(function(k){RZ.classList.remove(k)});RZ.classList.add("a"+a);
+  window.__SI=S;try{var st=f.contentDocument.documentElement.style;["t","r","b","l"].forEach(function(k,i){st.setProperty("--si"+k,S[i]+"px")})}catch(_){}}
+ function cambio(){
+  var a=ang();
+  if(a===ult){pon();return}
+  ult=a;RZ.classList.add("oc");clearTimeout(tm);
+  tm=setTimeout(function(){pon();requestAnimationFrame(function(){RZ.classList.remove("oc")})},350)}
+ pon();document.body.appendChild(f);
+ addEventListener("resize",cambio);addEventListener("orientationchange",cambio);addEventListener("pageshow",pon);
+ screen.orientation.addEventListener("change",cambio)}
 medirModo();addEventListener("resize",medirModo);addEventListener("orientationchange",medirModo);addEventListener("pageshow",medirModo);
 </script>
 <style>
@@ -730,7 +736,14 @@ img.ok{opacity:1}
 :root{--sit:env(safe-area-inset-top,0px);--sir:env(safe-area-inset-right,0px);--sib:env(safe-area-inset-bottom,0px);--sil:env(safe-area-inset-left,0px)}
 html.shell,html.shell body{overflow:hidden;height:100%;background:var(--bg)}
 html.shell body>*:not(#fr):not(#sonda){display:none!important}
-#fr{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg)}
+:root{--H:100vh}
+@supports (height:100dvh){:root{--H:100dvh}}
+@supports (height:100lvh){html.sa{--H:100lvh}}
+#fr{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg);width:100vw;height:var(--H);opacity:1;transition:opacity .3s ease}
+html.oc #fr{opacity:0;transition:opacity .12s ease}
+html.a90 #fr{width:var(--H);height:100vw;transform:translateY(var(--H)) rotate(-90deg)}
+html.a270 #fr{width:var(--H);height:100vw;transform:translateX(100vw) rotate(90deg)}
+html.a180 #fr{transform:translate(100vw,var(--H)) rotate(180deg)}
 /* ---- Frame: temas de color y página de personalización ---- */
 :root{--t-fl:#5856d6;--t-tl:#5856d6;--t-ol:#fff;--t-fd:#6a68f0;--t-td:#6a68f0;--t-od:#fff}
 [data-color="indigo"]{--t-fl:#5856d6;--t-tl:#5856d6;--t-ol:#fff;--t-fd:#6a68f0;--t-td:#6a68f0;--t-od:#fff}
@@ -1359,7 +1372,7 @@ const pon=t=>{t.parentElement.style.setProperty("--i",[...t.parentElement.childr
 let _rb=null;
 function reponerBarra(){clearTimeout(_rb);_rb=setTimeout(()=>{const t=$("tbar");if(!t||!U)return;t.style.display="none";void t.offsetHeight;t.style.display="";renderTbar()},80)}
 window.addEventListener("resize",reponerBarra);window.addEventListener("pageshow",reponerBarra);
-window.addEventListener("orientationchange",()=>setTimeout(reponerBarra,350));
+if(top===window)window.addEventListener("orientationchange",()=>setTimeout(reponerBarra,350));
 if(window.visualViewport)window.visualViewport.addEventListener("resize",reponerBarra);
 function renderTbar(){$("tbar").innerHTML=TABS.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${svg(24,IC[t[0]],1.8)}<span>${t[1]}</span></button>`).join("")}
  
@@ -1706,7 +1719,7 @@ document.addEventListener("touchmove",e=>{
  if(!br||br.scrollHeight<=br.clientHeight)e.preventDefault();
 },{passive:false});
  
-window.addEventListener("orientationchange",()=>setTimeout(()=>{
+if(top===window)window.addEventListener("orientationchange",()=>setTimeout(()=>{
  if(document.activeElement?.tagName=="INPUT")return;
  const y=window.scrollY;
  document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";
