@@ -15,7 +15,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="external-search/ui.js"></script>
 <title>Frame</title>
 <style>
 :root {
@@ -715,21 +714,6 @@ img.ok{opacity:1}
 :root[data-tema="dark"] .swc{--sf:var(--t-fd);--so:var(--t-od)}
 .swb[aria-pressed="true"] .swc{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--sf)}
 .swb:active .swc{transform:scale(.92)}
-
-/* Frame External Search — estilos aislados */
-.ext-search{margin:18px 0 8px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--card)}
-.ext-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ext-search-head h3{margin:0;font-size:15px;font-weight:650}
-.ext-search-desc,.ext-search-status{margin:7px 0 0;color:var(--mu);font-size:13px;line-height:1.45}
-.ext-search-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:10px 14px;border:0;border-radius:12px;background:var(--ac);color:var(--ac-tx);font:inherit;font-weight:600;cursor:pointer}
-.ext-search-button:disabled{opacity:.55;cursor:wait}
-.ext-search-results{display:grid;gap:9px;margin-top:12px}
-.ext-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;text-decoration:none;color:var(--tx);background:var(--bg)}
-.ext-search-result b{display:block;font-size:14px}
-.ext-search-result small{display:block;margin-top:3px;color:var(--mu);font-size:12px}
-.ext-search-result .ext-open{flex:none;color:var(--ac);font-size:13px;font-weight:600}
-.ext-search-note{margin-top:10px;color:var(--mu);font-size:11px;line-height:1.4}
-
 </style>
 </head>
 <body>
@@ -1487,19 +1471,17 @@ async function completar(k){const r=RES[k];if(!r||r.det)return;r.det=1;
  if(PG==k)pintarPg(true)}
 const img_=(w,f)=>`https://image.tmdb.org/t/p/${w}${esc(f)}`;
 const sec_=t=>`<div class="sech2"><h2>${t}</h2></div>`;
-function htmlPlat(r,k,mostrarEnlaces=false){const P=r.plataformas;if(!P)return"";
- const plataformas=P.length?`<div class="plat">${P.map(x=>x.l?`<img loading="lazy" src="${img_("w92",x.l)}" alt="${esc(x.n)}">`:`<i role="img" aria-label="${esc(x.n)}" style="background:${col(x.n)}">${esc(ini(x.n))}</i>`).join("")}</div>`:'<p class="det">No está disponible en plataformas en España.</p>';
- const extra=mostrarEnlaces&&k&&k.startsWith("movie:")&&window.FrameExternalSearch?window.FrameExternalSearch.markup({id:k.split(":")[1],title:r.titulo,year:r.anio}):"";
- return sec_("Dónde ver")+plataformas+extra}
+function htmlPlat(r){const P=r.plataformas;if(!P)return"";
+ return sec_("Dónde ver")+(P.length?`<div class="plat">${P.map(x=>x.l?`<img loading="lazy" src="${img_("w92",x.l)}" alt="${esc(x.n)}">`:`<i role="img" aria-label="${esc(x.n)}" style="background:${col(x.n)}">${esc(ini(x.n))}</i>`).join("")}</div>`:'<p class="det">No está disponible en plataformas en España.</p>')}
 const htmlRep=r=>r.reparto&&r.reparto.length?sec_("Reparto")+`<div class="repa">${r.reparto.map(p=>`<div>${p.f?`<img loading="lazy" src="${img_("w185",p.f)}" alt="">`:`<i style="background:${col(p.n)}">${esc(ini(p.n))}</i>`}<b>${esc(p.n)}</b><span>${esc(p.p)}</span></div>`).join("")}</div>`:"";
 function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";if(!c)completar(k);
  const tv=k.startsWith("tv:"),ya=enListas(k),id=k.split(":")[1],vista=VIS.has(k),bloq=!tv&&ya&&!vista&&!puedeMarcarPeli(c);
  const meta=[tv?"Serie":"Película",r.anio,!tv&&r.duracion?r.duracion+" min":"",tv&&r.temporadas?plural(r.temporadas,"temporada","temporadas"):"",tv&&r.duracion?r.duracion+" min por capítulo":"",tv&&estadoDe(r)?estadoDe(r)[0]:""].filter(Boolean).join(" · "),gens=(r.generos||[]).map(gen).join(", ");
  const fdo=r.fondo?`<div class="fdo" style="background-image:url('${img_("w780",r.fondo)}')"></div>`:"",hero=`<div class="hero2"><div class="cart" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p class="det">${esc(meta)}</p>${gens?`<p class="det">${esc(gens)}</p>`:""}<div class="sin">${esc(txtl(r.sinopsis)||"No hay sinopsis disponible en español.")}</div></div></div>`;
  const add=bot("pri",`data-add="${k}"`,"Añadir"),del=bot("rojo",`data-quitar="${k}"`,"Eliminar");
- if(corta)return fdo+'<div class="fdc">'+hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`+htmlPlat(r,k,false)+htmlRep(r)+"</div>";
+ if(corta)return fdo+'<div class="fdc">'+hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`+htmlPlat(r)+htmlRep(r)+"</div>";
  const ver=!tv&&ya?bot("pri",bloq?"disabled":`data-peli="${id}"`,bloq?(c.fecha_estreno?"Estreno el "+fechaE(c.fecha_estreno):"Sin fecha"):vista?"Marcar como no vista":"Marcar como vista"):"";
- return fdo+'<div class="fdc">'+hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+htmlPlat(r,k,true)+(tv&&ya?sec_("Temporadas")+temporadas(c):"")+(tv&&!ya?sec_("Temporadas")+info_(k):"")+htmlRep(r)+(ya?`<div class="pill2">${del}</div>`:"")+"</div>"}
+ return fdo+'<div class="fdc">'+hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+htmlPlat(r)+(tv&&ya?sec_("Temporadas")+temporadas(c):"")+(tv&&!ya?sec_("Temporadas")+info_(k):"")+htmlRep(r)+(ya?`<div class="pill2">${del}</div>`:"")+"</div>"}
 function hoja(html){const p=$("sh").firstElementChild,ya=$("sh").classList.contains("on"),y=ya?p.querySelector(".shc")?.scrollTop||0:0,foco=ya&&p.contains(document.activeElement);
  p.innerHTML=`<div class="shg"></div><button class="shx" aria-label="Cerrar">${XS}</button><div class="shc">${html}</div>`;
  p.querySelector(".shx").onclick=cerrarInfo;
