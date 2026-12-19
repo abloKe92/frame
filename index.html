@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Frame">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link id="fav-png" rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link id="fav" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='29'%20fill='none'%20stroke='%235856d6'%20stroke-width='4'/%3E%3Cg%20fill='%235856d6'%3E%3Ccircle%20cx='32'%20cy='32'%20r='4.5'/%3E%3Ccircle%20cx='32'%20cy='15'%20r='6'/%3E%3Ccircle%20cx='48.2'%20cy='26.7'%20r='6'/%3E%3Ccircle%20cx='42'%20cy='45.8'%20r='6'/%3E%3Ccircle%20cx='22'%20cy='45.8'%20r='6'/%3E%3Ccircle%20cx='15.8'%20cy='26.7'%20r='6'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link id="fav-at" rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <title>Frame</title>
@@ -1091,8 +1091,9 @@ let IMPR=null;
 const COLORES=[["indigo","Índigo"],["azul","Azul"],["esmeralda","Esmeralda"],["amarillo","Amarillo"],["naranja","Naranja"],["carmesi","Carmesí"],["rosa","Rosa"],["grafito","Grafito"]];
 let COLOR="indigo",PSEQ=0;try{COLOR=localStorage.getItem("frame-color")||"indigo"}catch(_){}
 // El favicon sigue al color del tema
-const ponIcono=()=>{const c=getComputedStyle(document.documentElement).getPropertyValue("--t-fl").trim()||"#5856d6",l=$("fav");
- if(l)l.href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='none' stroke='${c}' stroke-width='4'/><g fill='${c}'><circle cx='32' cy='32' r='4.5'/><circle cx='32' cy='15' r='6'/><circle cx='48.2' cy='26.7' r='6'/><circle cx='42' cy='45.8' r='6'/><circle cx='22' cy='45.8' r='6'/><circle cx='15.8' cy='26.7' r='6'/></g></svg>`)};
+const ponIcono=()=>{const c=getComputedStyle(document.documentElement).getPropertyValue("--t-fl").trim()||"#5856d6",l=$("fav"),suf=COLOR=="indigo"?"":"-"+COLOR;
+ if(l)l.href="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='none' stroke='${c}' stroke-width='4'/><g fill='${c}'><circle cx='32' cy='32' r='4.5'/><circle cx='32' cy='15' r='6'/><circle cx='48.2' cy='26.7' r='6'/><circle cx='42' cy='45.8' r='6'/><circle cx='22' cy='45.8' r='6'/><circle cx='15.8' cy='26.7' r='6'/></g></svg>`);
+ const p=$("fav-png"),a=$("fav-at");if(p)p.href=`icon-192${suf}.png`;if(a)a.href=`apple-touch-icon${suf}.png`};
 const ponColor=()=>{document.documentElement.dataset.color=COLOR;try{localStorage.setItem("frame-color",COLOR)}catch(_){}ponIcono()};
 ponColor();
 async function cargarPref(){
