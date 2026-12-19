@@ -3,8 +3,8 @@
   'use strict';
 
   const ATTR = 'data-frame-wl';
-  const SUPABASE_URL = 'https://<tu-proyecto>.supabase.co'; // Reemplaza con tu URL
-  const SUPABASE_ANON_KEY = '<tu-anon-key>'; // Reemplaza con tu anon key
+  const SUPABASE_URL = 'https://wildptuwwwrvltscrrpq.supabase.co'; // Reemplaza con tu URL
+  const SUPABASE_ANON_KEY = 'sb_publishable_eVl8Zlu3Jx--CIQqfLUWqg_SRWWEWhR'; // Reemplaza con tu anon key
   let renderedId = null;
 
   function getMovieId(pgc) {
