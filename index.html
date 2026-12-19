@@ -712,11 +712,17 @@ img.ok{opacity:1}
 :root[data-tema="dark"] .swc{--sf:var(--t-fd);--so:var(--t-od)}
 .swb[aria-pressed="true"] .swc{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--sf)}
 .swb:active .swc{transform:scale(.92)}
-/* ---- Frame: Explorar con cabecera como Series y Películas, y tendencias ---- */
-#topbar .exs{margin-top:6px}
-.nada.nac{padding:8px 24px 20px}
-.nac b{font-size:1.1765rem}
-.exh{margin:0 0 16px}
+/* ---- Frame: Explorar con secciones horizontales ---- */
+.tsec+.tsec>.sech2{margin-top:22px}
+.carr{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 16px;margin:0 -16px;padding:4px 16px}
+.carr::after{content:"";flex:none;width:4px}
+.carr .card{flex:none;width:112px;scroll-snap-align:start}
+@media(min-width:700px){.carr .card{width:128px}}
+.fl{margin-left:auto;display:none;gap:6px}
+.fl button{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--btn);color:var(--ac-tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fl button:first-child svg{transform:rotate(180deg)}
+.fl button:active{opacity:.6}
+@media(hover:hover) and (pointer:fine){.fl{display:flex}}
 </style>
 </head>
 <body>
@@ -1288,18 +1294,24 @@ const menuF=on=>{const m=$("fm");
 function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i){i.placeholder=phF();i.setAttribute("aria-label",phF())}$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
 const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparecerán aquí.",IC.ser);
 const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
-const inicio=()=>`<div class="nada nac">${svg(32,IC.exp,1.4)}<b>Encuentra algo que ver</b>${ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película."}</div><div class="exh">${seg(tsec,"tsec",[["tend","Tendencias"],["estr","Estrenos"]])}</div><div id="tnd"></div>`;
-let tsec="tend";const TND=new Map();
-const pintaTnd=L=>L.length?`<div class="cards">${L.map(r=>{const k=r.tipo+":"+r.id;RES[k]=RES[k]||r;return tarjeta(r,k,enListas(k))}).join("")}</div>`:nada("Sin resultados","Prueba más tarde.");
-async function cargarTnd(){
- const k=tsec+"|"+ft,c=$("tnd");if(!c)return;
- let L=TND.get(k);
- if(!L){c.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
-  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"tendencias",seccion:tsec=="estr"?"estrenos":"tendencias",tipo:ft}});
-  if(!error&&data){L=data.resultados;TND.set(k,L)}
-  if(!$("tnd")||k!==tsec+"|"+ft)return;
-  if(!L){$("tnd").innerHTML=nada("No se pudo cargar","Inténtalo de nuevo.");return}}
- $("tnd").innerHTML=pintaTnd(L)}
+const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
+const TND=new Map();
+const SECX=[["tendencias","tv","Tendencias series"],["estrenos","tv","Estrenos series"],["tendencias","movie","Tendencias películas"],["estrenos","movie","Estrenos películas"]];
+const FLE=svg(16,'<path d="m9 5 7 7-7 7"/>',2.3);
+const pintaTnd=L=>L.length?L.map(r=>{const k=r.tipo+":"+r.id;RES[k]=RES[k]||r;return tarjeta(r,k,enListas(k))}).join(""):vacio("Sin resultados");
+const tendHTML=()=>SECX.filter(x=>ft=="all"||x[1]==ft).map(x=>{const L=TND.get(x[0]+"|"+x[1]);
+ return `<div class="tsec"><div class="sech2"><h2>${x[2]}</h2><span class="fl"><button data-fl="-1" aria-label="Anterior">${FLE}</button><button data-fl="1" aria-label="Siguiente">${FLE}</button></span></div><div class="carr" id="tf-${x[0]}-${x[1]}">${L?pintaTnd(L):'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div></div>`}).join("");
+function cargarTnd(){
+ SECX.filter(x=>(ft=="all"||x[1]==ft)&&!TND.has(x[0]+"|"+x[1])).forEach(async x=>{
+  const k=x[0]+"|"+x[1],{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"tendencias",seccion:x[0],tipo:x[1]}});
+  if(!error&&data)TND.set(k,data.resultados);
+  const c=document.getElementById("tf-"+x[0]+"-"+x[1]);if(c)c.innerHTML=TND.has(k)?pintaTnd(TND.get(k)):vacio("No se ha podido cargar")})}
+function buscarExp(on){const f=document.querySelector(".tbrow");if(!f)return;
+ bus=on;f.classList.toggle("buscando",on);f.querySelector(".tbs").inert=!on;
+ const i=$("bq");
+ if(on){if(eq.trim().length<2)$("br").innerHTML=inicio();i.focus();return}
+ eq="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");busqToken++;clearTimeout(bt);
+ $("br").innerHTML=tendHTML();cargarTnd()}
 const HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6);
 const tarjeta=(r,k,ya)=>`<div class="card${ya?" ya":""}" data-info="${k}" tabindex="0" role="button" aria-label="${esc(r.titulo)}${ya?", en tus listas":""}"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<span class="yab" aria-hidden="true"><span>${HECHO}</span></span></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" aria-label="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
@@ -1315,7 +1327,7 @@ function buscarLista(on){
  const habia=q;q="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");
  if(habia)$("lst").innerHTML=listado();
 }
-const explorar=()=>`<div id="br">${eq.trim().length>=2?"":inicio()}</div>`;
+const explorar=()=>`<div id="br">${bus?(eq.trim().length>=2?"":inicio()):tendHTML()}</div>`;
 const REFRESH_IC='<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M17.8 3v4h-4"/>';
 const KEY_IC='<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/>',SHARE_IC='<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>';
 const perfil=()=>{
@@ -1343,14 +1355,14 @@ function draw(){
  const topbar=$("topbar"),TL=t=>`<div class="tlg"><h1>${t}</h1></div>`;
   if(tab=="ser"||tab=="pel")topbar.innerHTML=cabecera(label)+TL(label)+seg(sub[tab],"sub",tab=="ser"?SS_SER:SS);
  else if(tab=="res")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Resumen</span></div>`+TL("Resumen");
- else if(tab=="exp")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Explorar</span><div class="tbg"><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros" aria-haspopup="menu">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button></div></div>`+TL("Explorar")+`<div class="exs">${caja("bq",phF(),eq,'autocomplete="off"')}</div>`;
+ else if(tab=="exp")topbar.innerHTML=`<div class="tbrow${bus?" buscando":""}"><span class="topbar-title" aria-hidden="true">Explorar</span><div class="tbg"><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros" aria-haspopup="menu">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button><button class="tb-btn" id="tb-lupa" aria-label="Buscar">${svg(24,IC.exp,1.9)}</button></div><div class="tbs"${bus?"":" inert"}>${caja("bq",phF(),eq,'autocomplete="off"')}<button class="tb-btn" id="tb-canc">Cancelar</button></div></div>`+TL("Explorar");
  else topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Perfil</span></div>`+TL("Perfil");
  topbar.dataset.lt="1";
  $("main").classList.add("con-topbar");
  colapsar();medirBarra();
  document.body.classList.toggle("fijo",tab=="exp");sincDos();
  
- if(tab=="exp")eq.trim().length>=2?buscar():cargarTnd();
+ if(tab=="exp"){if(!bus)cargarTnd();else if(eq.trim().length>=2)buscar()}
  restaurarSec();
  ajustarHoy(true)
 }
@@ -1367,7 +1379,7 @@ async function buscar(){
  const bq=$("bq");if(!bq)return;
  const t=bq.value.trim();
  const my=++busqToken;
- if(t.length<2){const br=$("br");if(br){br.innerHTML=inicio();cargarTnd()}return}
+ if(t.length<2){const br=$("br");if(br){br.innerHTML=bus?inicio():tendHTML();if(!bus)cargarTnd()}return}
  const br=$("br");if(!br)return;
  br.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
  const ck=ft+"|"+t.toLowerCase();let data=BC.get(ck),error=null;
@@ -1608,15 +1620,15 @@ document.addEventListener("keydown",e=>{
  if((e.key=="Enter"||e.key==" ")&&e.target.matches(".card,.abre")){e.preventDefault();e.target.click()}
 });
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
-const H={tsec:t=>{if(tsec==t.dataset.tsec)return;pon(t);tsec=t.dataset.tsec;cargarTnd()},pt:togPeli,ep:togEp,nx:sigEp,stats:()=>abrirPg("stats"),pers:()=>abrirPg("pers"),rsec:togRsec,acerca:()=>abrirPg("acerca"),pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
+const H={fl:t=>{const r=t.closest(".tsec").querySelector(".carr");r.scrollBy({left:+t.dataset.fl*r.clientWidth*.8,behavior:"smooth"})},pt:togPeli,ep:togEp,nx:sigEp,stats:()=>abrirPg("stats"),pers:()=>abrirPg("pers"),rsec:togRsec,acerca:()=>abrirPg("acerca"),pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),um:t=>quitarVista(+t.dataset.um,t),impd:()=>{IMPR=null;abrirPg("imp")},rst:()=>abrirPg("rst"),sec:togSec};
  
 document.addEventListener("click",e=>{
  const bid=e.target.closest("button")?.id;
  if(bid=="of-r")return entrar(SES);
  if(bid=="ts-u"){const f=UNDO;UNDO=null;$("ts").classList.remove("on");if(f)f();return}
- if(bid=="tb-lupa")return buscarLista(true);
- if(bid=="tb-canc")return buscarLista(false);
+ if(bid=="tb-lupa")return tab=="exp"?buscarExp(true):buscarLista(true);
+ if(bid=="tb-canc")return tab=="exp"?buscarExp(false):buscarLista(false);
  if(bid=="tb-filtros"||bid=="tb-orden"){const m=$("fm"),abrir=!m.classList.contains("on");menuF(abrir);if(abrir){const b=e.target.closest("button").getBoundingClientRect();m.style.top=(b.bottom+6)+"px";m.style.right=Math.max(12,innerWidth-b.right)+"px"};return}
  const opS=e.target.closest("[data-so]");if(opS)return ponerOrden(opS.dataset.so);
  const opF=e.target.closest("[data-ft]");if(opF)return ponerFiltro(opF.dataset.ft);
@@ -1627,7 +1639,7 @@ document.addEventListener("click",e=>{
  if(t.classList.contains("lock"))return aviso(d.lk);
  if(t.classList.contains("chk")&&d.nx===undefined)animateCheckBounce(t);
  if(d.sub&&!window._busy)t.parentElement.style.setProperty("--i",[...t.parentElement.children].indexOf(t));
- if(d.t){if(tab==d.t)return cerrarPg();if(window._busy)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));guardarSec();cerrarPg();return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";TS.clear();window.scrollTo(0,0);draw();anim()})}
+ if(d.t){if(tab==d.t)return cerrarPg();if(window._busy)return;document.querySelectorAll("#tbar button").forEach(x=>x.classList.toggle("on",x===t));guardarSec();cerrarPg();return swap($("app"),()=>{tab=d.t;ft="all";bus=false;q="";eq="";TS.clear();window.scrollTo(0,0);draw();anim()})}
  if(d.sub){if(window._busy||sub[tab]==d.sub)return;document.querySelectorAll("#topbar [data-sub]").forEach(x=>x.classList.toggle("on",x===t));buscarLista(false);guardarSec();if(ancho())cerrarPg();return swap($("sx"),()=>{sub[tab]=d.sub;$("tb-grp").hidden=d.sub=="pro";q="";TS.clear();window.scrollTo(0,0);$("sx").innerHTML=cuerpo();ajustarHoy(true);restaurarSec()})}
  if(t.id=="cfn")return cerrarCf(false);if(t.id=="cfy")return cerrarCf(true);if(t.id=="hoy")return irHoy(true);
  if(t.id=="out")return confirmar("¿Cerrar sesión?","Tendrás que volver a entrar con tu correo y contraseña.","Cerrar sesión",false).then(ok=>{if(ok)sb.auth.signOut().catch(()=>{}).finally(()=>location.reload())});
