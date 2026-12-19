@@ -1,4 +1,3 @@
-
 name: External movie search
 run-name: External search ${{ inputs.request_id }}
 
@@ -32,14 +31,16 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install requests beautifulsoup4
+        run: |
+          pip install requests beautifulsoup4
+          pip install cfts-solver curl_cffi
 
       - name: Search movie servers
         env:
           TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
           HDFULL_BASE_URL: ${{ vars.HDFULL_BASE_URL }}
           TMDB_ID: ${{ inputs.tmdb_id }}
-        run: python external-search/search_movie.py
+        run: xvfb-run -a python external-search/search_movie.py
 
       - name: Publish temporary results
         uses: actions/upload-artifact@v4
