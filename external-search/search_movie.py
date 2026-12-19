@@ -11,9 +11,9 @@ import requests
 from bs4 import BeautifulSoup
 
 TMDB_API_TOKEN = os.environ.get("TMDB_API_TOKEN", "").strip()
-HDFULL_BASE_URL = os.environ.get(
-    "HDFULL_BASE_URL",
-    "https://www3.hdfull.one"
+HDFULL_BASE_URL = (
+    os.environ.get("HDFULL_BASE_URL")
+    or "https://www3.hdfull.one"
 ).rstrip("/")
 TMDB_ID = os.environ.get("TMDB_ID", "").strip()
 OUTPUT = "results.json"
