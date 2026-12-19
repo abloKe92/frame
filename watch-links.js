@@ -5,16 +5,48 @@
   const ATTR = "data-frame-wl";
   let renderedId = null;
 
-  function getMovieId(pgc) {
+  function getMovieInfo(pgc) {
+    let id = null;
+    let tipo = "movie";
+    let titulo = "";
+    let anio = "";
+    let imdbId = "";
+
     try {
       if (typeof PG === "string") {
-        const m = PG.match(/^movie:(\d+)$/);
-        if (m) return m[1];
+        const m = PG.match(/^(movie|tv):(\d+)$/);
+        if (m) {
+          tipo = m[1];
+          id = m[2];
+        }
       }
     } catch (_) {}
-    const btn = pgc.querySelector("[data-pt]");
-    if (btn) return btn.dataset.pt;
-    return null;
+
+    if (!id) {
+      const btn = pgc.querySelector("[data-pt]");
+      if (btn) id = btn.dataset.pt;
+    }
+    if (!id) return null;
+
+    // Leemos metadatos de la película desde la caché global CAT de Frame
+    try {
+      if (typeof CAT !== "undefined") {
+        const c = CAT[`${tipo}:${id}`];
+        if (c) {
+          titulo = c.titulo || "";
+          anio = String(c.anio || (c.fecha_estreno ? c.fecha_estreno.slice(0, 4) : "") || "");
+          if (c.imdb_id) imdbId = c.imdb_id;
+        }
+      }
+    } catch (_) {}
+
+    // Si no hay título en CAT, lo intentamos sacar del DOM de la ficha
+    if (!titulo) {
+      const h = pgc.querySelector(".hero2 h2, h2, .pgt");
+      if (h) titulo = (h.textContent || "").trim();
+    }
+
+    return { id, tipo, titulo, anio, imdbId };
   }
 
   function ensureBox(pgc) {
@@ -45,10 +77,11 @@
     return box;
   }
 
-  async function render(pgc, id) {
+  async function render(pgc, info) {
     const box = ensureBox(pgc);
-    if (box.dataset.id === id && box.dataset.done === "1") return;
-    box.dataset.id = id;
+    const key = `${info.tipo}:${info.id}`;
+    if (box.dataset.id === key && box.dataset.done === "1") return;
+    box.dataset.id = key;
     box.dataset.done = "0";
 
     let slots = box.querySelector(".slots");
@@ -63,15 +96,12 @@
       '<span style="color:var(--mu);font-size:.8235rem;">Buscando enlaces en español…</span>';
 
     try {
-      // URL y anon key reales desde config.js (window.SB)
       if (!window.SB || !window.SB.url || !window.SB.key) {
         throw new Error("Falta window.SB.url o window.SB.key en config.js");
       }
 
       const base = String(window.SB.url).replace(/\/$/, "");
       let token = window.SB.key;
-
-      // Si hay sesión iniciada en Supabase, usamos su access_token
       try {
         if (typeof sb !== "undefined" && sb.auth) {
           const { data } = await sb.auth.getSession();
@@ -81,8 +111,16 @@
         }
       } catch (_) {}
 
+      const params = new URLSearchParams({
+        tmdbId: info.id,
+        tipo: info.tipo,
+        titulo: info.titulo || "",
+        anio: info.anio || "",
+        imdbId: info.imdbId || "",
+      });
+
       const res = await fetch(
-        `${base}/functions/v1/get-spanish-links?tmdbId=${encodeURIComponent(id)}`,
+        `${base}/functions/v1/get-spanish-links?${params.toString()}`,
         {
           method: "GET",
           headers: {
@@ -145,12 +183,13 @@
     const pgc = pg.querySelector(".pgc");
     if (!pgc) return;
 
-    const id = getMovieId(pgc);
-    if (!id) return;
+    const info = getMovieInfo(pgc);
+    if (!info) return;
 
-    if (renderedId === id && pgc.querySelector("[" + ATTR + "]")) return;
-    renderedId = id;
-    render(pgc, id);
+    const key = `${info.tipo}:${info.id}`;
+    if (renderedId === key && pgc.querySelector("[" + ATTR + "]")) return;
+    renderedId = key;
+    render(pgc, info);
   }
 
   function observe() {
