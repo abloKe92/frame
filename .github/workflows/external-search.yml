@@ -35,6 +35,16 @@ jobs:
           pip install requests beautifulsoup4
           pip install cfts-solver curl_cffi
 
+      - name: Verify Chrome
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium-browser >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
+            echo "Chrome no encontrado, instalando Chromium..."
+            sudo apt-get update
+            sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
+          fi
+          which google-chrome || which chromium-browser || which chromium
+          (google-chrome --version || chromium-browser --version || chromium --version) || true
+
       - name: Search movie servers
         env:
           TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
