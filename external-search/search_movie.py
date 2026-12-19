@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import unicodedata
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse
@@ -8,6 +9,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 from cfts_solver import TurnstileSession
+from DrissionPage import ChromiumOptions
 
 
 # ============================================================
@@ -33,6 +35,36 @@ HEADERS = {
     ),
     "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
 }
+
+
+# ============================================================
+# CHROME / DRISSIONPAGE SETUP
+# ============================================================
+
+def configure_chrome() -> None:
+    """
+    Le dice a DrissionPage (que usa cfts-solver por dentro) donde esta
+    Chrome y con que parametros arrancarlo en un runner Linux sin pantalla.
+    """
+    candidates = [
+        "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/snap/bin/chromium",
+    ]
+    browser_path = next((p for p in candidates if os.path.exists(p)), None)
+    if browser_path is None:
+        browser_path = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
+
+    co = ChromiumOptions()
+    if browser_path:
+        co.set_browser_path(browser_path)
+    co.headless()
+    co.set_argument("--no-sandbox")
+    co.set_argument("--disable-dev-shm-usage")
+    co.set_argument("--disable-gpu")
+    co.save()
 
 
 # ============================================================
@@ -196,6 +228,9 @@ def search_movie(movie: dict) -> dict:
     diagnostics = []
     last_status = None
     had_connection_error = False
+
+    # Configura Chrome antes de crear la TurnstileSession.
+    configure_chrome()
 
     with TurnstileSession() as session:
         for title in titles:
