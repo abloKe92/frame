@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
+from cfts_solver import TurnstileSession
 
 
 # ============================================================
@@ -35,17 +36,6 @@ HEADERS = {
 
 
 # ============================================================
-# HTTP
-# ============================================================
-
-def create_session() -> requests.Session:
-    """Create a normal HTTP session. No challenge-solving is attempted."""
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    return session
-
-
-# ============================================================
 # HELPERS
 # ============================================================
 
@@ -63,8 +53,7 @@ def page_title(html: str) -> str:
     return title.get_text(" ", strip=True) if title else ""
 
 
-def challenge_detected(response: requests.Response) -> bool:
-    """Identify a challenge/block page for diagnostics; do not solve it."""
+def challenge_detected(response) -> bool:
     body = response.text[:200_000].lower()
     markers = (
         "cf-chl-",
@@ -81,12 +70,10 @@ def challenge_detected(response: requests.Response) -> bool:
     ) or any(marker in body for marker in markers)
 
 
-def authentication_detected(response: requests.Response) -> bool:
-    """Avoid false positives from ordinary navigation links to /login."""
+def authentication_detected(response) -> bool:
     final_path = urlparse(str(response.url)).path.lower()
     if final_path.rstrip("/").endswith("/login"):
         return True
-
     soup = BeautifulSoup(response.text[:200_000], "html.parser")
     return soup.select_one('form input[type="password"], form input[name*="pass"]') is not None
 
@@ -110,18 +97,11 @@ def error_result(status: str, message: str, attempted: list,
 def tmdb_movie(movie_id: str) -> dict:
     if not TMDB_API_TOKEN:
         raise RuntimeError("Falta configurar TMDB_API_TOKEN en GitHub Actions.")
-
     url = f"https://api.themoviedb.org/3/movie/{movie_id}"
     response = requests.get(
         url,
-        headers={
-            "Authorization": f"Bearer {TMDB_API_TOKEN}",
-            **HEADERS,
-        },
-        params={
-            "append_to_response": "external_ids",
-            "language": "es-ES",
-        },
+        headers={"Authorization": f"Bearer {TMDB_API_TOKEN}", **HEADERS},
+        params={"append_to_response": "external_ids", "language": "es-ES"},
         timeout=REQUEST_TIMEOUT,
     )
     response.raise_for_status()
@@ -133,13 +113,6 @@ def tmdb_movie(movie_id: str) -> dict:
 # ============================================================
 
 def authentication_status() -> dict:
-    """
-    Reports whether credentials were supplied.
-
-    Credentials are deliberately not submitted because an approved HDFull
-    login endpoint/flow has not been established. Configured secrets do not
-    by themselves mean that the HTTP session is authenticated.
-    """
     if not HDFULL_USER and not HDFULL_PASS:
         return {
             "configured": False,
@@ -147,7 +120,6 @@ def authentication_status() -> dict:
             "status": "not_configured",
             "message": "No se han configurado credenciales de HDFull.",
         }
-
     if not HDFULL_USER or not HDFULL_PASS:
         return {
             "configured": True,
@@ -155,7 +127,6 @@ def authentication_status() -> dict:
             "status": "incomplete",
             "message": "Falta el usuario o la contraseña de HDFull.",
         }
-
     return {
         "configured": True,
         "authenticated": False,
@@ -181,11 +152,9 @@ def parse_hdfull(html: str, page_url: str) -> tuple[list, int]:
         link = card.select_one('a[href*="/ext/"]')
         if not link:
             continue
-
         href = (link.get("href") or "").strip()
         if not href:
             continue
-
         full_url = urljoin(page_url, href)
         if full_url in seen:
             continue
@@ -198,7 +167,6 @@ def parse_hdfull(html: str, page_url: str) -> tuple[list, int]:
         )
         labels = [label for label in labels if label]
 
-        # The source HTML order is: language, server, quality.
         language = labels[0] if len(labels) > 0 else ""
         server = labels[1] if len(labels) > 1 else "Servidor externo"
         quality = labels[2] if len(labels) > 2 else ""
@@ -218,7 +186,7 @@ def parse_hdfull(html: str, page_url: str) -> tuple[list, int]:
 # HDFULL SEARCH
 # ============================================================
 
-def search_movie(movie: dict, session: requests.Session) -> dict:
+def search_movie(movie: dict) -> dict:
     titles = []
     for value in (movie.get("title"), movie.get("original_title")):
         if value and value not in titles:
@@ -229,90 +197,91 @@ def search_movie(movie: dict, session: requests.Session) -> dict:
     last_status = None
     had_connection_error = False
 
-    for title in titles:
-        slug = slugify(title)
-        if not slug:
-            continue
+    with TurnstileSession() as session:
+        for title in titles:
+            slug = slugify(title)
+            if not slug:
+                continue
 
-        page_url = f"{HDFULL_BASE_URL}/pelicula/{slug}"
-        attempted.append(page_url)
+            page_url = f"{HDFULL_BASE_URL}/pelicula/{slug}"
+            attempted.append(page_url)
 
-        try:
-            response = session.get(
-                page_url,
-                timeout=REQUEST_TIMEOUT,
-                allow_redirects=True,
-            )
-        except requests.RequestException as exc:
-            had_connection_error = True
-            diagnostics.append({
+            try:
+                response = session.get(
+                    page_url,
+                    timeout=REQUEST_TIMEOUT * 2,
+                    allow_redirects=True,
+                )
+            except Exception as exc:
+                had_connection_error = True
+                diagnostics.append({
+                    "requested_url": page_url,
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                })
+                continue
+
+            last_status = response.status_code
+            diagnostic = {
                 "requested_url": page_url,
-                "error_type": type(exc).__name__,
-                "error": str(exc),
-            })
-            continue
-
-        last_status = response.status_code
-        diagnostic = {
-            "requested_url": page_url,
-            "final_url": str(response.url),
-            "http_status": response.status_code,
-            "page_title": page_title(response.text),
-            "content_type": response.headers.get("Content-Type", ""),
-            "content_length": len(response.content),
-        }
-        diagnostics.append(diagnostic)
-
-        if challenge_detected(response):
-            return error_result(
-                "blocked",
-                "HDFull/Cloudflare ha bloqueado la petición o exige una comprobación.",
-                attempted, diagnostics, response.status_code,
-            )
-
-        if response.status_code == 401:
-            return error_result(
-                "authentication_required",
-                "HDFull requiere autenticación.",
-                attempted, diagnostics, response.status_code,
-            )
-
-        if response.status_code == 403:
-            return error_result(
-                "forbidden",
-                "HDFull ha rechazado la petición (HTTP 403).",
-                attempted, diagnostics, response.status_code,
-            )
-
-        if response.status_code == 404:
-            continue
-
-        if not response.ok:
-            return error_result(
-                "http_error",
-                f"HDFull ha devuelto HTTP {response.status_code}.",
-                attempted, diagnostics, response.status_code,
-            )
-
-        if authentication_detected(response):
-            return error_result(
-                "authentication_required",
-                "La página redirige al inicio de sesión o muestra un formulario de autenticación.",
-                attempted, diagnostics, response.status_code,
-            )
-
-        results, selector_count = parse_hdfull(response.text, str(response.url))
-        diagnostic["embed_selector_count"] = selector_count
-
-        if results:
-            return {
-                "status": "ok",
-                "message": "",
-                "results": results,
-                "attempted": attempted,
-                "diagnostics": diagnostics,
+                "final_url": str(response.url),
                 "http_status": response.status_code,
+                "page_title": page_title(response.text),
+                "content_type": response.headers.get("Content-Type", ""),
+                "content_length": len(response.content),
             }
+            diagnostics.append(diagnostic)
+
+            if challenge_detected(response):
+                return error_result(
+                    "blocked",
+                    "HDFull/Cloudflare ha bloqueado la petición o exige una comprobación.",
+                    attempted, diagnostics, response.status_code,
+                )
+
+            if response.status_code == 401:
+                return error_result(
+                    "authentication_required",
+                    "HDFull requiere autenticación.",
+                    attempted, diagnostics, response.status_code,
+                )
+
+            if response.status_code == 403:
+                return error_result(
+                    "forbidden",
+                    "HDFull ha rechazado la petición (HTTP 403).",
+                    attempted, diagnostics, response.status_code,
+                )
+
+            if response.status_code == 404:
+                continue
+
+            if not response.ok:
+                return error_result(
+                    "http_error",
+                    f"HDFull ha devuelto HTTP {response.status_code}.",
+                    attempted, diagnostics, response.status_code,
+                )
+
+            if authentication_detected(response):
+                return error_result(
+                    "authentication_required",
+                    "La página redirige al inicio de sesión o muestra un formulario de autenticación.",
+                    attempted, diagnostics, response.status_code,
+                )
+
+            results, selector_count = parse_hdfull(response.text, str(response.url))
+            diagnostic["embed_selector_count"] = selector_count
+
+            if results:
+                return {
+                    "status": "ok",
+                    "message": "",
+                    "results": results,
+                    "attempted": attempted,
+                    "diagnostics": diagnostics,
+                    "http_status": response.status_code,
+                }
 
     if had_connection_error and not any(
         item.get("http_status") for item in diagnostics
@@ -360,9 +329,7 @@ def main() -> None:
         result["imdb_id"] = (movie.get("external_ids") or {}).get("imdb_id")
         result["authentication"] = authentication_status()
 
-        with create_session() as session:
-            search_result = search_movie(movie, session)
-
+        search_result = search_movie(movie)
         result.update(search_result)
 
     except requests.HTTPError as exc:
