@@ -1497,17 +1497,30 @@ async function completar(k){const r=RES[k];if(!r||r.det)return;r.det=1;
  if(PG==k)pintarPg(true)}
 const img_=(w,f)=>`https://image.tmdb.org/t/p/${w}${esc(f)}`;
 const sec_=t=>`<div class="sech2"><h2>${t}</h2></div>`;
-function htmlPlat(r){const P=r.plataformas;if(!P)return"";
- return sec_("Dónde ver")+(P.length?`<div class="plat">${P.map(x=>x.l?`<img loading="lazy" src="${img_("w92",x.l)}" alt="${esc(x.n)}">`:`<i role="img" aria-label="${esc(x.n)}" style="background:${col(x.n)}">${esc(ini(x.n))}</i>`).join("")}</div>`:'<p class="det">No está disponible en plataformas en España.</p>')}
+// Película: fecha de estreno en cines en España (se pide una vez si el título ya estaba en el catálogo)
+const DET={};
+function traerDet(k){if(DET[k]!==undefined)return;DET[k]=null;
+ sb.functions.invoke("tmdb",{body:{accion:"detalle",tipo:"movie",id:+k.split(":")[1]}}).then(({data,error})=>{DET[k]=!error&&data?{cine:data.cine||null}:{cine:null};if(PG==k)pintarPg(true)})}
+function sinPlat(r,k){const tv=k.startsWith("tv:"),h=hoyL(),f=r.fecha_estreno||null,sinF=["Rumored","Planned","In Production","Post Production","Pilot"].includes(r.estado||"");
+ if(!tv){let cine=r.cine;if(cine===undefined){if(DET[k]===undefined)traerDet(k);if(!DET[k])return"";cine=DET[k].cine}
+  if(cine&&cine>h)return"Estreno en cines el "+fechaL(cine)+".";
+  if(cine&&cine>=addD(h,-90))return"Disponible en cines.";
+  if(f&&f>h)return"Todavía sin estrenar. Estreno el "+fechaL(f)+".";
+  if(!f&&sinF)return"Todavía sin fecha de estreno."}
+ else{if(f&&f>h)return"Todavía sin estrenar. Estreno el "+fechaL(f)+".";
+  if(!f&&sinF)return"Todavía sin fecha de estreno."}
+ return"No está disponible en plataformas en España."}
+function htmlPlat(r,k){const P=r.plataformas;if(!P)return"";
+ return sec_("Dónde ver")+(P.length?`<div class="plat">${P.map(x=>x.l?`<img loading="lazy" src="${img_("w92",x.l)}" alt="${esc(x.n)}">`:`<i role="img" aria-label="${esc(x.n)}" style="background:${col(x.n)}">${esc(ini(x.n))}</i>`).join("")}</div>`:`<p class="det">${esc(sinPlat(r,k))}</p>`)}
 const htmlRep=r=>r.reparto&&r.reparto.length?sec_("Reparto")+`<div class="repa">${r.reparto.map(p=>`<div>${p.f?`<img loading="lazy" src="${img_("w185",p.f)}" alt="">`:`<i style="background:${col(p.n)}">${esc(ini(p.n))}</i>`}<b>${esc(p.n)}</b><span>${esc(p.p)}</span></div>`).join("")}</div>`:"";
 function htmlT(k,corta){const c=CAT[k],r=c||RES[k];if(!r)return"";if(!c)completar(k);
  const tv=k.startsWith("tv:"),ya=enListas(k),id=k.split(":")[1],vista=VIS.has(k),bloq=!tv&&ya&&!vista&&!puedeMarcarPeli(c);
  const meta=[tv?"Serie":"Película",r.anio,!tv&&r.duracion?r.duracion+" min":"",tv&&r.temporadas?plural(r.temporadas,"temporada","temporadas"):"",tv&&r.duracion?r.duracion+" min por capítulo":"",tv&&estadoDe(r)?estadoDe(r)[0]:""].filter(Boolean).join(" · "),gens=(r.generos||[]).map(gen).join(", ");
  const fdo=r.fondo?`<div class="fdo" style="background-image:url('${img_("w780",r.fondo)}')"></div>`:"",hero=`<div class="hero2"><div class="cart" style="background:${col(r.titulo)}">${r.poster?`<img src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}</div><div><h2>${esc(r.titulo)}</h2><p class="det">${esc(meta)}</p>${gens?`<p class="det">${esc(gens)}</p>`:""}<div class="sin">${esc(txtl(r.sinopsis)||"No hay sinopsis disponible en español.")}</div></div></div>`;
  const add=bot("pri",`data-add="${k}"`,"Añadir"),del=bot("rojo",`data-quitar="${k}"`,"Eliminar");
- if(corta)return fdo+'<div class="fdc">'+hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`+htmlPlat(r)+htmlRep(r)+"</div>";
+ if(corta)return fdo+'<div class="fdc">'+hero+`<div class="pill2">${ya?del:add}${bot("",`data-pag="${k}"`,tv?"Detalle de la serie":"Detalle de la película")}</div>`+htmlPlat(r,k)+htmlRep(r)+"</div>";
  const ver=!tv&&ya?bot("pri",bloq?"disabled":`data-peli="${id}"`,bloq?(c.fecha_estreno?"Estreno el "+fechaE(c.fecha_estreno):"Sin fecha"):vista?"Marcar como no vista":"Marcar como vista"):"";
- return fdo+'<div class="fdc">'+hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+htmlPlat(r)+(tv&&ya?sec_("Temporadas")+temporadas(c):"")+(tv&&!ya?sec_("Temporadas")+info_(k):"")+htmlRep(r)+(ya?`<div class="pill2">${del}</div>`:"")+"</div>"}
+ return fdo+'<div class="fdc">'+hero+(ya?(ver?`<div class="pill2">${ver}</div>`:""):`<div class="pill2">${add}</div>`)+htmlPlat(r,k)+(tv&&ya?sec_("Temporadas")+temporadas(c):"")+(tv&&!ya?sec_("Temporadas")+info_(k):"")+htmlRep(r)+(ya?`<div class="pill2">${del}</div>`:"")+"</div>"}
 function hoja(html){const p=$("sh").firstElementChild,ya=$("sh").classList.contains("on"),y=ya?p.querySelector(".shc")?.scrollTop||0:0,foco=ya&&p.contains(document.activeElement);
  p.innerHTML=`<div class="shg"></div><button class="shx" aria-label="Cerrar">${XS}</button><div class="shc">${html}</div>`;
  p.querySelector(".shx").onclick=cerrarInfo;
@@ -1619,7 +1632,7 @@ document.addEventListener("keydown",e=>{
  if(e.key=="Escape"){if($("cf").classList.contains("on")||$("imo").classList.contains("on"))return;if($("sh").classList.contains("on"))cerrarInfo();else if(PG)atras()}
  if((e.key=="Enter"||e.key==" ")&&e.target.matches(".card,.abre")){e.preventDefault();e.target.click()}
 });
-function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
+function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=inicio()}i.focus()}
 const H={fl:t=>{const r=t.closest(".tsec").querySelector(".carr");r.scrollBy({left:+t.dataset.fl*r.clientWidth*.8,behavior:"smooth"})},pt:togPeli,ep:togEp,nx:sigEp,stats:()=>abrirPg("stats"),pers:()=>abrirPg("pers"),rsec:togRsec,acerca:()=>abrirPg("acerca"),pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),um:t=>quitarVista(+t.dataset.um,t),impd:()=>{IMPR=null;abrirPg("imp")},rst:()=>abrirPg("rst"),sec:togSec};
  
