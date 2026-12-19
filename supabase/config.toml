@@ -1,4 +1,0 @@
-project_id = "frame"
-
-[functions.external-search]
-verify_jwt = true
