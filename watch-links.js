@@ -1,56 +1,55 @@
-// watch-links.js — Añade enlaces de streaming en la ficha de una película.
+// watch-links.js — Se ejecuta solo al abrir la ficha de una película
 (function () {
   'use strict';
 
   const CDN = 'https://esm.sh/tmdb-embed-providers@0.1.1';
   const ATTR = 'data-frame-wl';
-  let currentId = null;
   let renderedId = null;
 
-  // 1) Interceptar fetch para capturar el ID de TMDB que pide tu app
-  const origFetch = window.fetch;
-  window.fetch = function (...args) {
+  // Extrae el ID de película desde la variable global PG ("movie:550") o desde el DOM
+  function getMovieId(pgc) {
     try {
-      const u = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url);
-      if (u) {
-        const m = u.match(/themoviedb\.org\/3\/movie\/(\d+)(?!\/)/);
-        if (m) {
-          currentId = m[1];
-          setTimeout(tryRender, 80);
-        }
+      if (typeof PG === 'string') {
+        const m = PG.match(/^movie:(\d+)$/);
+        if (m) return m[1];
       }
     } catch (_) {}
-    return origFetch.apply(this, args);
-  };
 
-  // 2) Buscar un heading existente "Dónde ver" / "Donde ver"
-  function findHeading(pgc) {
-    for (const h of pgc.querySelectorAll('.sech2, h2, h3')) {
-      if (/d[óo]nde\s*ver/i.test(h.textContent || '')) {
-        return h.closest('.sech2') || h;
-      }
-    }
+    const btn = pgc.querySelector('[data-pt]');
+    if (btn) return btn.dataset.pt;
+
     return null;
   }
 
-  // 3) Crear el contenedor si no existe
   function ensureBox(pgc) {
     let box = pgc.querySelector('[' + ATTR + ']');
     if (box) return box;
 
     box = document.createElement('div');
     box.setAttribute(ATTR, '1');
-    box.style.cssText = 'margin:10px 0;';
+    box.style.cssText = 'margin:12px 0;';
 
-    const sec = document.createElement('div');
-    sec.className = 'sech2';
-    sec.innerHTML = '<h2>Dónde ver</h2>';
-    sec.appendChild(box);
-    pgc.appendChild(sec);
+    // Si ya existe un encabezado "Dónde ver", lo usamos; si no, creamos la sección
+    let sec = null;
+    for (const h of pgc.querySelectorAll('.sech2, h2, h3')) {
+      if (/d[óo]nde\s*ver/i.test(h.textContent || '')) {
+        sec = h.closest('.sech2') || h;
+        break;
+      }
+    }
+
+    if (sec) {
+      sec.parentElement.insertBefore(box, sec.nextSibling);
+    } else {
+      const nueva = document.createElement('div');
+      nueva.className = 'sech2';
+      nueva.innerHTML = '<h2>Dónde ver</h2>';
+      nueva.appendChild(box);
+      pgc.appendChild(nueva);
+    }
     return box;
   }
 
-  // 4) Renderizar los enlaces
   async function render(pgc, id) {
     const box = ensureBox(pgc);
     if (box.dataset.id === id && box.dataset.done === '1') return;
@@ -95,19 +94,13 @@
     }
   }
 
-  // 5) Intentar renderizar cuando la ficha esté abierta
   function tryRender() {
     const pg = document.getElementById('pg');
     if (!pg || !pg.classList.contains('on')) return;
     const pgc = pg.querySelector('.pgc');
     if (!pgc) return;
 
-    // Si no tenemos ID por fetch, plan B: buscar el botón "vista" con data-pt
-    let id = currentId;
-    if (!id) {
-      const btn = pgc.querySelector('[data-pt]');
-      if (btn) id = btn.dataset.pt;
-    }
+    const id = getMovieId(pgc);
     if (!id) return;
 
     if (renderedId === id && pgc.querySelector('[' + ATTR + ']')) return;
@@ -115,14 +108,21 @@
     render(pgc, id);
   }
 
-  // 6) Observar apertura/cierre de la ficha
   function observe() {
     const pg = document.getElementById('pg');
     if (!pg) return;
-    new MutationObserver(() => {
-      if (pg.classList.contains('on')) setTimeout(tryRender, 100);
-      else renderedId = null;
-    }).observe(pg, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    const obs = new MutationObserver(() => {
+      if (pg.classList.contains('on')) {
+        setTimeout(tryRender, 120);
+      } else {
+        renderedId = null;
+      }
+    });
+    obs.observe(pg, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    // También escuchamos clics por si la ficha se abre sin cambiar clases de golpe
+    document.addEventListener('click', () => setTimeout(tryRender, 150), true);
   }
 
   if (document.readyState === 'loading')
