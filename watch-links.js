@@ -1,10 +1,8 @@
-// watch-links.js — Enlaces en español en la ficha de la película
+// watch-links.js — Enlaces en español integrados en la ficha de película
 (function () {
   "use strict";
 
   const ATTR = "data-frame-wl";
-  const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
-  const SUPABASE_ANON_KEY = "TU-ANON-KEY";
   let renderedId = null;
 
   function getMovieId(pgc) {
@@ -22,6 +20,7 @@
   function ensureBox(pgc) {
     let box = pgc.querySelector("[" + ATTR + "]");
     if (box) return box;
+
     box = document.createElement("div");
     box.setAttribute(ATTR, "1");
     box.style.cssText = "margin:12px 0;";
@@ -33,6 +32,7 @@
         break;
       }
     }
+
     if (sec) {
       sec.parentElement.insertBefore(box, sec.nextSibling);
     } else {
@@ -63,17 +63,45 @@
       '<span style="color:var(--mu);font-size:.8235rem;">Buscando enlaces en español…</span>';
 
     try {
+      // URL y anon key reales desde config.js (window.SB)
+      if (!window.SB || !window.SB.url || !window.SB.key) {
+        throw new Error("Falta window.SB.url o window.SB.key en config.js");
+      }
+
+      const base = String(window.SB.url).replace(/\/$/, "");
+      let token = window.SB.key;
+
+      // Si hay sesión iniciada en Supabase, usamos su access_token
+      try {
+        if (typeof sb !== "undefined" && sb.auth) {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session && data.session.access_token) {
+            token = data.session.access_token;
+          }
+        }
+      } catch (_) {}
+
       const res = await fetch(
-        `${SUPABASE_URL}/functions/v1/get-spanish-links?tmdbId=${id}`,
-        { headers: { Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+        `${base}/functions/v1/get-spanish-links?tmdbId=${encodeURIComponent(id)}`,
+        {
+          method: "GET",
+          headers: {
+            apikey: window.SB.key,
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} ${txt.slice(0, 160)}`);
+      }
+
       const data = await res.json();
 
-      if (!data.links || data.links.length === 0) {
+      if (!data || !data.links || data.links.length === 0) {
         slots.innerHTML =
-          '<span style="color:var(--mu);font-size:.8235rem;">No hay enlaces disponibles.</span>';
+          '<span style="color:var(--mu);font-size:.8235rem;">No hay enlaces en español disponibles.</span>';
         box.dataset.done = "1";
         return;
       }
@@ -93,7 +121,7 @@
         nameSpan.style.fontWeight = "600";
 
         const langSpan = document.createElement("span");
-        langSpan.textContent = link.language;
+        langSpan.textContent = link.language || "Español";
         langSpan.style.cssText =
           "font-size:.75rem;opacity:.75;font-weight:400;text-align:right;";
 
@@ -105,7 +133,9 @@
     } catch (e) {
       console.error("[watch-links]", e);
       slots.innerHTML =
-        '<span style="color:var(--mu);font-size:.8235rem;">Error al cargar los enlaces.</span>';
+        '<span style="color:var(--mu);font-size:.8235rem;">Error al cargar los enlaces: ' +
+        String((e && e.message) || "desconocido").slice(0, 140) +
+        "</span>";
     }
   }
 
@@ -114,8 +144,10 @@
     if (!pg || !pg.classList.contains("on")) return;
     const pgc = pg.querySelector(".pgc");
     if (!pgc) return;
+
     const id = getMovieId(pgc);
     if (!id) return;
+
     if (renderedId === id && pgc.querySelector("[" + ATTR + "]")) return;
     renderedId = id;
     render(pgc, id);
@@ -124,6 +156,7 @@
   function observe() {
     const pg = document.getElementById("pg");
     if (!pg) return;
+
     new MutationObserver(() => {
       if (pg.classList.contains("on")) setTimeout(tryRender, 120);
       else renderedId = null;
@@ -133,15 +166,16 @@
       attributes: true,
       attributeFilter: ["class"],
     });
+
     document.addEventListener("click", () => setTimeout(tryRender, 150), true);
   }
 
-  if (document.readyState === "loading")
+  if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
       observe();
       tryRender();
     });
-  else {
+  } else {
     observe();
     tryRender();
   }
