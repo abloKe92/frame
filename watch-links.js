@@ -1,92 +1,131 @@
-// watch-links.js - Inyecta enlaces de streaming en la ficha de la película.
-// Usa la librería tmdb-embed-providers desde un CDN (no requiere build).
+// watch-links.js — Añade enlaces de streaming en la ficha de una película.
+(function () {
+  'use strict';
 
-const PROVIDERS_CDN = 'https://esm.sh/tmdb-embed-providers@0.1.1';
+  const CDN = 'https://esm.sh/tmdb-embed-providers@0.1.1';
+  const ATTR = 'data-frame-wl';
+  let currentId = null;
+  let renderedId = null;
 
-// 1. Detectar el ID de TMDB en la URL.
-//    Ajusta estos patrones si tu enrutamiento es distinto (ej: #/pelicula/123).
-function getTmdbIdFromUrl() {
-  // Patrón para hash routing: #/movie/550
-  const hashMatch = window.location.hash.match(/#\/(?:movie|pelicula)\/(\d+)/);
-  if (hashMatch) return hashMatch[1];
+  // 1) Interceptar fetch para capturar el ID de TMDB que pide tu app
+  const origFetch = window.fetch;
+  window.fetch = function (...args) {
+    try {
+      const u = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url);
+      if (u) {
+        const m = u.match(/themoviedb\.org\/3\/movie\/(\d+)(?!\/)/);
+        if (m) {
+          currentId = m[1];
+          setTimeout(tryRender, 80);
+        }
+      }
+    } catch (_) {}
+    return origFetch.apply(this, args);
+  };
 
-  // Patrón para history routing: /movie/550
-  const pathMatch = window.location.pathname.match(/\/(?:movie|pelicula)\/(\d+)/);
-  if (pathMatch) return pathMatch[1];
-
-  return null;
-}
-
-// 2. Obtener o crear el contenedor donde se mostrarán los enlaces.
-//    Busca un elemento con id="donde-ver". Si no existe, no hace nada.
-function getLinksContainer() {
-  return document.getElementById('donde-ver');
-}
-
-// 3. Generar y renderizar los enlaces.
-async function renderWatchLinks(tmdbId) {
-  const container = getLinksContainer();
-  if (!container) return;
-
-  // Mostrar un mensaje de carga mientras se obtienen los enlaces.
-  container.innerHTML = '<p style="color: #aaa;">Buscando enlaces de reproducción…</p>';
-
-  try {
-    // Importar la librería dinámicamente desde el CDN.
-    const { buildMovieSources } = await import(PROVIDERS_CDN);
-
-    // buildMovieSources devuelve un array de URLs de iframe listas para usar.
-    const sources = buildMovieSources(Number(tmdbId));
-
-    if (!sources || sources.length === 0) {
-      container.innerHTML = '<p style="color: #aaa;">No se encontraron enlaces para esta película.</p>';
-      return;
+  // 2) Buscar un heading existente "Dónde ver" / "Donde ver"
+  function findHeading(pgc) {
+    for (const h of pgc.querySelectorAll('.sech2, h2, h3')) {
+      if (/d[óo]nde\s*ver/i.test(h.textContent || '')) {
+        return h.closest('.sech2') || h;
+      }
     }
-
-    // Construir la lista de enlaces.
-    const list = document.createElement('div');
-    list.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
-
-    sources.forEach((url, index) => {
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = `Opción ${index + 1}`;
-      link.style.cssText = `
-        display: inline-block;
-        padding: 8px 16px;
-        background: #e50914;
-        color: #fff;
-        border-radius: 4px;
-        text-decoration: none;
-        font-weight: bold;
-        text-align: center;
-        width: fit-content;
-      `;
-      list.appendChild(link);
-    });
-
-    // Reemplazar el contenido del contenedor con los enlaces generados.
-    container.innerHTML = '<p style="color: #ccc; margin-bottom: 8px;"><strong>Disponible en:</strong></p>';
-    container.appendChild(list);
-  } catch (error) {
-    console.error('Error al cargar los enlaces:', error);
-    container.innerHTML = '<p style="color: #aaa;">Error al cargar los enlaces. Inténtalo de nuevo más tarde.</p>';
+    return null;
   }
-}
 
-// 4. Comprobar la URL y renderizar si estamos en una ficha.
-function checkUrlAndRender() {
-  const tmdbId = getTmdbIdFromUrl();
-  if (tmdbId) {
-    renderWatchLinks(tmdbId);
+  // 3) Crear el contenedor si no existe
+  function ensureBox(pgc) {
+    let box = pgc.querySelector('[' + ATTR + ']');
+    if (box) return box;
+
+    box = document.createElement('div');
+    box.setAttribute(ATTR, '1');
+    box.style.cssText = 'margin:10px 0;';
+
+    const sec = document.createElement('div');
+    sec.className = 'sech2';
+    sec.innerHTML = '<h2>Dónde ver</h2>';
+    sec.appendChild(box);
+    pgc.appendChild(sec);
+    return box;
   }
-}
 
-// 5. Escuchar los eventos de navegación de la SPA/PWA.
-window.addEventListener('hashchange', checkUrlAndRender);
-window.addEventListener('popstate', checkUrlAndRender);
+  // 4) Renderizar los enlaces
+  async function render(pgc, id) {
+    const box = ensureBox(pgc);
+    if (box.dataset.id === id && box.dataset.done === '1') return;
+    box.dataset.id = id;
+    box.dataset.done = '0';
 
-// 6. Ejecutar una vez al cargar la página, por si ya estamos en una ficha.
-checkUrlAndRender();
+    let slots = box.querySelector('.slots');
+    if (!slots) {
+      slots = document.createElement('div');
+      slots.className = 'slots';
+      slots.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;';
+      box.appendChild(slots);
+    }
+    slots.innerHTML = '<span style="color:var(--mu);font-size:.8235rem;">Buscando enlaces…</span>';
+
+    try {
+      const mod = await import(CDN);
+      const build = mod.buildMovieSources || mod.default;
+      const sources = build(Number(id));
+
+      if (!sources || !sources.length) {
+        slots.innerHTML = '<span style="color:var(--mu);font-size:.8235rem;">No hay enlaces disponibles.</span>';
+        box.dataset.done = '1';
+        return;
+      }
+
+      slots.innerHTML = '';
+      sources.forEach((url, i) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Opción ' + (i + 1);
+        a.className = 'btn';
+        a.style.cssText = 'text-decoration:none;padding:8px 14px;display:inline-block;';
+        slots.appendChild(a);
+      });
+      box.dataset.done = '1';
+    } catch (e) {
+      console.error('[watch-links]', e);
+      slots.innerHTML = '<span style="color:var(--mu);font-size:.8235rem;">Error al cargar los enlaces.</span>';
+    }
+  }
+
+  // 5) Intentar renderizar cuando la ficha esté abierta
+  function tryRender() {
+    const pg = document.getElementById('pg');
+    if (!pg || !pg.classList.contains('on')) return;
+    const pgc = pg.querySelector('.pgc');
+    if (!pgc) return;
+
+    // Si no tenemos ID por fetch, plan B: buscar el botón "vista" con data-pt
+    let id = currentId;
+    if (!id) {
+      const btn = pgc.querySelector('[data-pt]');
+      if (btn) id = btn.dataset.pt;
+    }
+    if (!id) return;
+
+    if (renderedId === id && pgc.querySelector('[' + ATTR + ']')) return;
+    renderedId = id;
+    render(pgc, id);
+  }
+
+  // 6) Observar apertura/cierre de la ficha
+  function observe() {
+    const pg = document.getElementById('pg');
+    if (!pg) return;
+    new MutationObserver(() => {
+      if (pg.classList.contains('on')) setTimeout(tryRender, 100);
+      else renderedId = null;
+    }).observe(pg, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', () => { observe(); tryRender(); });
+  else { observe(); tryRender(); }
+})();
