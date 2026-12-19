@@ -76,7 +76,6 @@ h2 { margin: 0;}
 #fm.on { display: block;}
 #fm button { display: flex; justify-content: space-between; width: 100%; border: 0; background: transparent; color: var(--tx); font: inherit; font-size:1rem; cursor: pointer;}
 #fm button + button { border-top: 0.5px solid var(--bd);}
-body.fijo #br { position: fixed; top: calc(var(--top-h) + var(--tabs-h) + 76px); bottom: var(--kb, 0px); left: var(--sb); right: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 max(16px, calc((100vw - var(--sb) - var(--content-max)) / 2 + 16px)) calc(120px + env(safe-area-inset-bottom, 0px));}
 .btn { border: 0; background: var(--btn); color: var(--ac-tx); font: inherit; font-weight: 600; border-radius: 100px; padding: 8px 16px; cursor: pointer; transition: all 0.2s var(--ios);}
 .btn:active { opacity: 0.7;}
 .btn:disabled { opacity: 0.4;}
@@ -515,7 +514,6 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
  #pg{left:calc(var(--sb) + var(--lw));top:var(--tabs-h);border-left:.5px solid var(--bd)}
  body.conpg main{max-width:none;margin:0;width:var(--lw)}
  body.conpg #topbar{right:calc(100vw - var(--sb) - var(--lw));}
- body.conpg.fijo #br{right:calc(100vw - var(--sb) - var(--lw));padding-left:16px;padding-right:16px}
 }
 
 /* ---- Frame: tarjetas sueltas, detalle en dos columnas e importación ---- */
@@ -714,6 +712,11 @@ img.ok{opacity:1}
 :root[data-tema="dark"] .swc{--sf:var(--t-fd);--so:var(--t-od)}
 .swb[aria-pressed="true"] .swc{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--sf)}
 .swb:active .swc{transform:scale(.92)}
+/* ---- Frame: Explorar con cabecera como Series y Películas, y tendencias ---- */
+#topbar .exs{margin-top:6px}
+.nada.nac{padding:8px 24px 20px}
+.nac b{font-size:1.1765rem}
+.exh{margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -1285,7 +1288,18 @@ const menuF=on=>{const m=$("fm");
 function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i){i.placeholder=phF();i.setAttribute("aria-label",phF())}$("tb-filtros")?.classList.toggle("act",ft!="all");clearTimeout(bt);buscar()}
 const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparecerán aquí.",IC.ser);
 const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
-const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
+const inicio=()=>`<div class="nada nac">${svg(32,IC.exp,1.4)}<b>Encuentra algo que ver</b>${ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película."}</div><div class="exh">${seg(tsec,"tsec",[["tend","Tendencias"],["estr","Estrenos"]])}</div><div id="tnd"></div>`;
+let tsec="tend";const TND=new Map();
+const pintaTnd=L=>L.length?`<div class="cards">${L.map(r=>{const k=r.tipo+":"+r.id;RES[k]=RES[k]||r;return tarjeta(r,k,enListas(k))}).join("")}</div>`:nada("Sin resultados","Prueba más tarde.");
+async function cargarTnd(){
+ const k=tsec+"|"+ft,c=$("tnd");if(!c)return;
+ let L=TND.get(k);
+ if(!L){c.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
+  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"tendencias",seccion:tsec=="estr"?"estrenos":"tendencias",tipo:ft}});
+  if(!error&&data){L=data.resultados;TND.set(k,L)}
+  if(!$("tnd")||k!==tsec+"|"+ft)return;
+  if(!L){$("tnd").innerHTML=nada("No se pudo cargar","Inténtalo de nuevo.");return}}
+ $("tnd").innerHTML=pintaTnd(L)}
 const HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6);
 const tarjeta=(r,k,ya)=>`<div class="card${ya?" ya":""}" data-info="${k}" tabindex="0" role="button" aria-label="${esc(r.titulo)}${ya?", en tus listas":""}"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<span class="yab" aria-hidden="true"><span>${HECHO}</span></span></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" aria-label="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
@@ -1301,7 +1315,7 @@ function buscarLista(on){
  const habia=q;q="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");
  if(habia)$("lst").innerHTML=listado();
 }
-const explorar=()=>`<div class="tools">${caja("bq",phF(),eq,'autocomplete="off"')}</div><div id="br">${eq.trim().length>=2?"":inicio()}</div>`;
+const explorar=()=>`<div id="br">${eq.trim().length>=2?"":inicio()}</div>`;
 const REFRESH_IC='<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M17.8 3v4h-4"/>';
 const KEY_IC='<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/>',SHARE_IC='<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>';
 const perfil=()=>{
@@ -1329,14 +1343,14 @@ function draw(){
  const topbar=$("topbar"),TL=t=>`<div class="tlg"><h1>${t}</h1></div>`;
   if(tab=="ser"||tab=="pel")topbar.innerHTML=cabecera(label)+TL(label)+seg(sub[tab],"sub",tab=="ser"?SS_SER:SS);
  else if(tab=="res")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Resumen</span></div>`+TL("Resumen");
- else if(tab=="exp")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title">Explorar</span><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button></div>`;
+ else if(tab=="exp")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Explorar</span><div class="tbg"><button class="tb-btn${ft!="all"?" act":""}" id="tb-filtros" aria-label="Filtros" aria-haspopup="menu">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button></div></div>`+TL("Explorar")+`<div class="exs">${caja("bq",phF(),eq,'autocomplete="off"')}</div>`;
  else topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Perfil</span></div>`+TL("Perfil");
- if(tab=="exp")delete topbar.dataset.lt;else topbar.dataset.lt="1";
+ topbar.dataset.lt="1";
  $("main").classList.add("con-topbar");
  colapsar();medirBarra();
  document.body.classList.toggle("fijo",tab=="exp");sincDos();
  
- if(tab=="exp"&&eq.trim().length>=2)buscar();
+ if(tab=="exp")eq.trim().length>=2?buscar():cargarTnd();
  restaurarSec();
  ajustarHoy(true)
 }
@@ -1353,7 +1367,7 @@ async function buscar(){
  const bq=$("bq");if(!bq)return;
  const t=bq.value.trim();
  const my=++busqToken;
- if(t.length<2){const br=$("br");if(br)br.innerHTML=inicio();return}
+ if(t.length<2){const br=$("br");if(br){br.innerHTML=inicio();cargarTnd()}return}
  const br=$("br");if(!br)return;
  br.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
  const ck=ft+"|"+t.toLowerCase();let data=BC.get(ck),error=null;
@@ -1594,7 +1608,7 @@ document.addEventListener("keydown",e=>{
  if((e.key=="Enter"||e.key==" ")&&e.target.matches(".card,.abre")){e.preventDefault();e.target.click()}
 });
 function limpiar(t){const i=$(t.dataset.cl);if(!i)return;i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));if(i.id=="bq"){const br=$("br");if(br)br.innerHTML=""}i.focus()}
-const H={pt:togPeli,ep:togEp,nx:sigEp,stats:()=>abrirPg("stats"),pers:()=>abrirPg("pers"),rsec:togRsec,acerca:()=>abrirPg("acerca"),pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
+const H={tsec:t=>{if(tsec==t.dataset.tsec)return;pon(t);tsec=t.dataset.tsec;cargarTnd()},pt:togPeli,ep:togEp,nx:sigEp,stats:()=>abrirPg("stats"),pers:()=>abrirPg("pers"),rsec:togRsec,acerca:()=>abrirPg("acerca"),pass:()=>PASS_ON?abrirPg("pass"):abrirPass(),expd:exportar,refd:actualizarDatos,cl:limpiar,
  qp:t=>pedirQuitar(t.dataset.qp),um:t=>quitarVista(+t.dataset.um,t),impd:()=>{IMPR=null;abrirPg("imp")},rst:()=>abrirPg("rst"),sec:togSec};
  
 document.addEventListener("click",e=>{
@@ -1653,14 +1667,9 @@ document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
  
 // Explorar: ajustar al alto visible (teclado / barra del navegador) y bloquear el arrastre fuera de la lista
 const vv=window.visualViewport;
-if(vv){const alto=()=>{const kb=innerHeight-vv.height;document.documentElement.style.setProperty("--kb",(kb>150?kb:0)+"px");if(document.body.classList.contains("fijo"))window.scrollTo(0,0)};vv.addEventListener("resize",alto);alto()}
+if(vv){const alto=()=>{const kb=innerHeight-vv.height;document.documentElement.style.setProperty("--kb",(kb>150?kb:0)+"px");};vv.addEventListener("resize",alto);alto()}
 document.addEventListener("touchmove",e=>{
  if($("sh").classList.contains("on")){const sc=e.target.closest(".shc");if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();return}
- if(!document.body.classList.contains("fijo"))return;
- if(e.target.closest(".shp"))return;
- const pc=e.target.closest(".pgc");if(pc&&pc.scrollHeight>pc.clientHeight)return;
- const br=e.target.closest("#br");
- if(!br||br.scrollHeight<=br.clientHeight)e.preventDefault();
 },{passive:false});
  
 window.addEventListener("orientationchange",()=>setTimeout(()=>{
