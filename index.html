@@ -712,7 +712,6 @@ img.ok{opacity:1}
 .swb[aria-pressed="true"] .swc{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--sf)}
 .swb:active .swc{transform:scale(.92)}
 /* ---- Frame: Explorar con secciones horizontales ---- */
-.tsec+.tsec>.sech2{margin-top:22px}
 .sech2.vt .cnt{margin-left:auto}
 .sech2.vt .chv{margin-left:-4px}
 .carw{position:relative;--ch:88px}
@@ -730,6 +729,11 @@ img.ok{opacity:1}
 .cav:active{transform:scale(.92)}
 .carr.ml~.cav.l,.carr.mr~.cav.r{opacity:1;pointer-events:auto}
 .mas{display:flex;justify-content:center;padding:20px 0 4px;color:var(--ac-tx)}
+.card{animation:none}
+.ph.ph-c{background:var(--ac);color:var(--ac-on)}
+.ph-c .reel{width:32px;height:32px}
+.tsec{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;overflow:hidden}
+.tsec>.sech2{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -1302,6 +1306,7 @@ function ponerFiltro(v){ft=v;menuF(false);const i=$("bq");if(i){i.placeholder=ph
 const alDia=()=>nada("Estás al día","Los nuevos episodios de tus series aparecerán aquí.",IC.ser);
 const nada=(t,x,ic=IC.exp)=>`<div class="nada">${svg(44,ic,1.4)}<b>${t}</b>${x}</div>`;
 const inicio=()=>nada("Encuentra algo que ver",ft=="tv"?"Escribe el nombre de una serie.":ft=="movie"?"Escribe el nombre de una película.":"Escribe el nombre de una serie o película.");
+const SKEL=`<div class="card"><div class="ph ph-c">${REEL_S}</div></div>`.repeat(6);
 const TND=new Map(),LT={};
 let cat="";
 const SECX=[["tendencias","tv","Tendencias series"],["estrenos","tv","Estrenos series"],["tendencias","movie","Tendencias películas"],["estrenos","movie","Estrenos películas"]];
@@ -1315,7 +1320,7 @@ const idSec=k=>"tf-"+k.replace(/\|/g,"-");
 const pintaTnd=L=>L.length?L.map(r=>{const k=r.tipo+":"+r.id;RES[k]=RES[k]||r;return tarjeta(r,k,enListas(k))}).join(""):vacio("Sin resultados");
 const tendHTML=()=>{const V=secsVis();if(!V.length)return nada("Sin resultados","Esa categoría no está disponible en este tipo.");
  return V.map(x=>{const k=clave(x),L=TND.get(k);
-  return `<div class="tsec"><button class="sech2 vt" data-vt="${k}"><h2>${x[2]}</h2><span class="cnt">Ver todo</span><span class="chv">${CHEVRON_ICON}</span></button><div class="carw"><div class="carr" id="${idSec(k)}">${L?pintaTnd(L.slice(0,20)):'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div><button class="cav l" data-fl="-1" aria-label="Anterior">${FLE}</button><button class="cav r" data-fl="1" aria-label="Siguiente">${FLE}</button></div></div>`}).join("")};
+  return `<div class="tsec"><button class="sech2 vt" data-vt="${k}"><h2>${x[2]}</h2><span class="cnt">Ver todo</span><span class="chv">${CHEVRON_ICON}</span></button><div class="carw"><div class="carr" id="${idSec(k)}">${L?pintaTnd(L.slice(0,20)):SKEL}</div><button class="cav l" data-fl="-1" aria-label="Anterior">${FLE}</button><button class="cav r" data-fl="1" aria-label="Siguiente">${FLE}</button></div></div>`}).join("")};
 function marcaCarr(c){const m=c.scrollWidth-c.clientWidth;c.classList.toggle("ml",c.scrollLeft>6);c.classList.toggle("mr",c.scrollLeft<m-6)}
 const marcaTodos=()=>document.querySelectorAll(".carr").forEach(marcaCarr);
 document.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("carr"))marcaCarr(e.target)},true);
@@ -1328,7 +1333,7 @@ async function masTnd(k){const e=LT[k]=LT[k]||{p:0,fin:false,busy:false};if(e.bu
  pintaSec(k)}
 function pintaSec(k){const c=document.getElementById(idSec(k));
  if(c){const L=TND.get(k);c.innerHTML=L?pintaTnd(L.slice(0,20)):vacio("No se ha podido cargar");marcaCarr(c)}
- if(PG==="lt:"+k)pintarPg(true)}
+ if(PG==="lt:"+k){const d=document.querySelector("#pg .pgc>div");if(d){d.innerHTML=htmlLista(PG);vigilaLt(k)}else pintarPg(true)}}
 function cargarTnd(){requestAnimationFrame(marcaTodos);secsVis().forEach(x=>{const k=clave(x);if(!TND.has(k)&&!(LT[k]&&LT[k].busy))masTnd(k)})}
 function htmlLista(pg){const k=pg.slice(3),L=TND.get(k)||[],e=LT[k]||{};
  return (L.length?`<div class="cards">${pintaTnd(L)}</div>`:e.fin?vacio("Sin resultados"):"")+(e.fin?"":e.err?`<div class="pill2">${bot("",`data-mas="${k}"`,"Reintentar")}</div>`:`<div class="mas" id="lt-mas">${REEL_S}</div>`)}
@@ -1342,7 +1347,7 @@ function buscarExp(on){const f=document.querySelector(".tbrow");if(!f)return;
  eq="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");busqToken++;clearTimeout(bt);
  $("br").innerHTML=tendHTML();cargarTnd()}
 const HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6);
-const tarjeta=(r,k,ya)=>`<div class="card${ya?" ya":""}" data-info="${k}" tabindex="0" role="button" aria-label="${esc(r.titulo)}${ya?", en tus listas":""}"><div class="ph" style="background:${col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<span class="yab" aria-hidden="true"><span>${HECHO}</span></span></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
+const tarjeta=(r,k,ya)=>`<div class="card${ya?" ya":""}" data-info="${k}" tabindex="0" role="button" aria-label="${esc(r.titulo)}${ya?", en tus listas":""}"><div class="ph" style="background:${r.poster?"var(--ac)":col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<span class="yab" aria-hidden="true"><span>${HECHO}</span></span></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
 const caja=(id,ph,val,at="")=>`<div class="sb">${svg(18,IC.exp,2)}<input id="${id}" placeholder="${ph}" aria-label="${ph}" ${at} value="${esc(val)}"><button class="cl${val?" on":""}" data-cl="${id}" aria-label="Borrar búsqueda" tabindex="-1"><span class="xc">${XS}</span></button></div>`;
 const cuerpo=()=>`<div id="lst">${enAgenda()?agenda(tab=="pel"):listado()}</div>`;
 let bus=false;
@@ -1410,7 +1415,7 @@ async function buscar(){
  const my=++busqToken;
  if(t.length<2){const br=$("br");if(br){br.innerHTML=bus?inicio():tendHTML();if(!bus)cargarTnd()}return}
  const br=$("br");if(!br)return;
- br.innerHTML=`<div class="cards">${'<div class="card"><div class="ph skel"></div></div>'.repeat(6)}</div>`;
+ br.innerHTML=`<div class="cards">${SKEL}</div>`;
  const ck=ft+"|"+t.toLowerCase();let data=BC.get(ck),error=null;
  if(!data){({data,error}=await sb.functions.invoke("tmdb",{body:{accion:"buscar",q:t,...(ft!="all"&&{tipo:ft})}}));if(!error&&data){BC.set(ck,data);if(BC.size>30)BC.delete(BC.keys().next().value)}}
  if(my!==busqToken)return;
