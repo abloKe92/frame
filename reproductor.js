@@ -3,13 +3,56 @@ const API_DISPONIBILIDAD =
   "https://wildptuwwwrvltscrrpq.supabase.co/functions/v1/disponibilidad";
 
 // ─────────────────────────────────────────────
-// 1. Estilos (modal reproductor + botón flotante)
+// 1. Estilos (botón en ficha + modal reproductor)
 // ─────────────────────────────────────────────
 (function inyectarEstilos() {
   if (document.getElementById("estilos-reproductor")) return;
   const style = document.createElement("style");
   style.id = "estilos-reproductor";
   style.textContent = `
+    #btn-ver-espanol-inline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin: 12px 0;
+      padding: 12px 18px;
+      background: #e50914;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    #btn-ver-espanol-inline:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    #btn-flotante-espanol {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      z-index: 2147482000;
+      background: #e50914;
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    #btn-flotante-espanol.visible {
+      display: inline-flex;
+    }
     #modal-reproductor {
       position: fixed;
       inset: 0;
@@ -46,33 +89,12 @@ const API_DISPONIBILIDAD =
       cursor: pointer;
       z-index: 2147483001;
     }
-    #btn-flotante-espanol {
-      position: fixed;
-      right: 20px;
-      bottom: 24px;
-      z-index: 2147482000;
-      background: #e50914;
-      color: #fff;
-      border: 0;
-      border-radius: 999px;
-      padding: 12px 20px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0,0,0,.45);
-      display: none;
-      align-items: center;
-      gap: 8px;
-    }
-    #btn-flotante-espanol.visible {
-      display: inline-flex;
-    }
   `;
   document.head.appendChild(style);
 })();
 
 // ─────────────────────────────────────────────
-// 2. Reproductor modal
+// 2. Reproductor modal (solo ventana del player)
 // ─────────────────────────────────────────────
 function abrirReproductor(embedUrl) {
   let modal = document.getElementById("modal-reproductor");
@@ -105,8 +127,19 @@ function abrirReproductor(embedUrl) {
   };
 }
 
+// Cerrar con tecla Escape
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const modal = document.getElementById("modal-reproductor");
+    if (modal && modal.classList.contains("activo")) {
+      modal.classList.remove("activo");
+      modal.innerHTML = "";
+    }
+  }
+});
+
 // ─────────────────────────────────────────────
-// 3. Llamada a Supabase y apertura
+// 3. Llamada a Supabase y apertura del iframe
 // ─────────────────────────────────────────────
 async function verEnEspanol(tmdbId, tipo = "movie", season = 1, episode = 1) {
   try {
@@ -126,10 +159,14 @@ async function verEnEspanol(tmdbId, tipo = "movie", season = 1, episode = 1) {
 }
 
 // ─────────────────────────────────────────────
-// 4. Autodetección de TMDB ID y modal abierto
+// 4. Captura del catálogo (títulos + sinopsis + ID)
 // ─────────────────────────────────────────────
-const catalogoMap = new Map(); // titulo normalizado -> { id, tipo }
-let ultimoClick = { id: null, ts: 0 };
+const catalogoMap = new Map(); // tituloNormalizado -> { id, tipo }
+const overviewMap = new Map(); // sinopsisNormalizada(60 chars) -> { id, tipo }
+let titulosOrdenados = [];
+let overviewsOrdenados = [];
+let mapDirty = true;
+let ultimoClick = { id: null, tipo: "movie", titulo: "", ts: 0 };
 
 function normalizar(str) {
   return String(str || "")
@@ -145,6 +182,17 @@ function guardarTitulo(titulo, id, tipo) {
   if (!n || n.length < 2) return;
   if (!catalogoMap.has(n)) {
     catalogoMap.set(n, { id: Number(id), tipo: tipo || "movie" });
+    mapDirty = true;
+  }
+}
+
+function guardarOverview(overview, id, tipo) {
+  const n = normalizar(overview);
+  if (!n || n.length < 35) return;
+  const key = n.slice(0, 60);
+  if (!overviewMap.has(key)) {
+    overviewMap.set(key, { id: Number(id), tipo: tipo || "movie" });
+    mapDirty = true;
   }
 }
 
@@ -156,42 +204,44 @@ function registrarObjeto(obj, depth = 0) {
     return;
   }
 
-  const titulo = obj.title || obj.name || obj.titulo || obj.original_title || obj.original_name;
-  const tienePintaMedia =
-    obj.poster_path ||
-    obj.backdrop_path ||
-    obj.overview ||
-    obj.media_type ||
-    obj.vote_average ||
-    obj.release_date ||
-    obj.first_air_date;
+  const titulo =
+    obj.title || obj.name || obj.titulo || obj.original_title || obj.original_name;
+  const overview =
+    obj.overview || obj.sinopsis || obj.descripcion || obj.description;
 
   let id = null;
-  if (obj.tmdb_id != null && !isNaN(Number(obj.tmdb_id))) {
-    id = Number(obj.tmdb_id);
-  } else if (obj.tmdbId != null && !isNaN(Number(obj.tmdbId))) {
-    id = Number(obj.tmdbId);
-  } else if (
-    typeof obj.id === "number" &&
-    obj.id > 0 &&
-    obj.id < 3000000 &&
-    titulo &&
-    tienePintaMedia
-  ) {
-    id = obj.id;
+  if (obj.tmdb_id != null && /^\d+$/.test(String(obj.tmdb_id))) {
+    const n = Number(obj.tmdb_id);
+    if (n > 0 && n < 3000000) id = n;
+  } else if (obj.tmdbId != null && /^\d+$/.test(String(obj.tmdbId))) {
+    const n = Number(obj.tmdbId);
+    if (n > 0 && n < 3000000) id = n;
+  } else if (obj.id != null && /^\d+$/.test(String(obj.id))) {
+    const n = Number(obj.id);
+    const tienePintaMedia =
+      obj.poster_path ||
+      obj.backdrop_path ||
+      obj.overview ||
+      obj.media_type ||
+      obj.vote_average ||
+      obj.release_date ||
+      obj.first_air_date ||
+      titulo;
+    if (n > 0 && n < 3000000 && tienePintaMedia) id = n;
   }
 
   if (id && titulo) {
     let tipo = "movie";
-    const mt = obj.media_type || obj.tipo;
+    const mt = String(obj.media_type || obj.tipo || "").toLowerCase();
     if (mt === "tv" || mt === "series" || mt === "serie") {
       tipo = "tv";
-    } else if (obj.first_air_date || obj.name) {
+    } else if (obj.first_air_date || (obj.name && !obj.title)) {
       tipo = "tv";
     }
     guardarTitulo(titulo, id, tipo);
     if (obj.original_title) guardarTitulo(obj.original_title, id, tipo);
     if (obj.original_name) guardarTitulo(obj.original_name, id, tipo);
+    if (overview) guardarOverview(overview, id, tipo);
   }
 
   for (const key in obj) {
@@ -203,16 +253,21 @@ function registrarObjeto(obj, depth = 0) {
   }
 }
 
-// Interceptar fetch para capturar respuestas JSON de TMDB/Supabase
+function rebuildSorted() {
+  titulosOrdenados = Array.from(catalogoMap.entries())
+    .filter(([k]) => k.length >= 3)
+    .sort((a, b) => b[0].length - a[0].length);
+
+  overviewsOrdenados = Array.from(overviewMap.entries()).sort(
+    (a, b) => b[0].length - a[0].length
+  );
+}
+
+// Interceptar fetch para registrar todo lo que devuelva TMDB / Supabase
 const fetchOriginal = window.fetch.bind(window);
 window.fetch = async (...args) => {
   const res = await fetchOriginal(...args);
   try {
-    const urlStr = typeof args[0] === "string" ? args[0] : args[0]?.url || "";
-    const m = urlStr.match(/\/(movie|tv)\/(\d+)/i);
-    if (m) {
-      guardarTitulo("__reciente__", Number(m[2]), m[1].toLowerCase() === "tv" ? "tv" : "movie");
-    }
     const clone = res.clone();
     clone
       .json()
@@ -222,137 +277,234 @@ window.fetch = async (...args) => {
   return res;
 };
 
-// Guardar último click (por si la tarjeta tiene data-id / data-tmdb)
+// ─────────────────────────────────────────────
+// 5. Búsqueda de título/sinopsis en textos
+// ─────────────────────────────────────────────
+function buscarTituloEnTexto(textoNorm) {
+  if (!textoNorm) return null;
+  const padded = " " + textoNorm + " ";
+  for (const [titulo, info] of titulosOrdenados) {
+    if (padded.includes(" " + titulo + " ")) {
+      return { ...info, titulo, metodo: "titulo" };
+    }
+  }
+  return null;
+}
+
+// Guardar último click usando el texto de la tarjeta pulsada
 document.addEventListener(
   "click",
   (e) => {
-    try {
-      const el = e.target.closest("[data-tmdb],[data-tmdb-id],[data-id]");
-      if (el) {
-        const raw =
-          el.getAttribute("data-tmdb") ||
-          el.getAttribute("data-tmdb-id") ||
-          el.getAttribute("data-id");
-        if (raw && /^\d+$/.test(raw)) {
-          const num = Number(raw);
-          if (num > 0 && num < 3000000) {
-            ultimoClick = { id: num, ts: Date.now() };
-          }
-        }
+    if (e.target.closest("#modal-reproductor")) return;
+    let el = e.target;
+    for (let i = 0; i < 6 && el && el !== document.body; i++, el = el.parentElement) {
+      const txt = normalizar(el.innerText || el.textContent || "");
+      if (!txt) continue;
+      const found = buscarTituloEnTexto(txt);
+      if (found) {
+        ultimoClick = { ...found, ts: Date.now() };
+        return;
       }
-    } catch (_) {}
+    }
   },
   true
 );
 
-// Buscar un modal abierto grande que no sea el nuestro
-function buscarModalAbierto() {
-  const candidatos = [];
-  const all = document.querySelectorAll("body *");
+// ─────────────────────────────────────────────
+// 6. Detección de la ficha de detalle
+// ─────────────────────────────────────────────
+function encontrarPanelDetalle() {
+  const all = document.querySelectorAll("div, section, aside, article");
+  let mejor = null;
+
   for (const el of all) {
-    if (el.id === "modal-reproductor" || el.id === "btn-flotante-espanol") continue;
     if (el.closest("#modal-reproductor")) continue;
     const rect = el.getBoundingClientRect();
-    if (rect.width < 240 || rect.height < 220) continue;
-    const st = getComputedStyle(el);
-    if (st.position === "fixed" || st.position === "absolute") {
-      const z = parseInt(st.zIndex, 10) || 0;
-      if (z >= 20 || st.position === "fixed") {
-        candidatos.push({ el, area: rect.width * rect.height, z });
-      }
+    if (rect.width < 220 || rect.height < 180) continue;
+
+    const txt = normalizar(el.innerText || "");
+    if (!txt) continue;
+
+    const tieneMarcador =
+      txt.includes("donde ver") ||
+      txt.includes("reparto") ||
+      txt.includes("marcar como");
+
+    if (!tieneMarcador) continue;
+
+    const area = rect.width * rect.height;
+    if (!mejor || area < mejor.area) {
+      mejor = { el, area };
     }
   }
-  candidatos.sort((a, b) => b.z - a.z || b.area - a.area);
-  return candidatos[0]?.el || null;
+  return mejor ? mejor.el : null;
 }
 
-function buscarIdEnModal(modal) {
-  if (!modal) return null;
+function buscarIdEnPanel(panel) {
+  if (!panel) return null;
+  const panelNorm = normalizar(panel.innerText || "");
+  if (!panelNorm) return null;
 
-  // 1. Atributos con tmdb/id numérico
-  const conAtributo = modal.querySelector("[data-tmdb],[data-tmdb-id],[data-id]");
-  if (conAtributo) {
-    const raw =
-      conAtributo.getAttribute("data-tmdb") ||
-      conAtributo.getAttribute("data-tmdb-id") ||
-      conAtributo.getAttribute("data-id");
-    if (raw && /^\d+$/.test(raw)) {
-      const num = Number(raw);
-      if (num > 0 && num < 3000000) return { id: num, tipo: "movie" };
+  // 1. Por sinopsis (solo aparece en la ficha de detalle)
+  for (const [ovKey, info] of overviewsOrdenados) {
+    if (panelNorm.includes(ovKey)) {
+      return { ...info, metodo: "overview" };
     }
   }
 
-  // 2. Títulos en encabezados
-  const nodosTitulo = modal.querySelectorAll("h1,h2,h3,[class*='title'],[class*='titulo']");
-  for (const nodo of nodosTitulo) {
-    const n = normalizar(nodo.textContent);
-    if (catalogoMap.has(n)) return catalogoMap.get(n);
-  }
+  // 2. Por título dentro del panel de detalle
+  const byTitle = buscarTituloEnTexto(panelNorm);
+  if (byTitle) return byTitle;
 
-  // 3. Texto completo del modal contra nuestro catálogo
-  const textoModal = " " + normalizar(modal.textContent) + " ";
-  let mejor = null;
-  for (const [titulo, info] of catalogoMap.entries()) {
-    if (titulo === "__reciente__" || titulo.length < 3) continue;
-    if (textoModal.includes(" " + titulo + " ")) {
-      if (!mejor || titulo.length > mejor.len) {
-        mejor = { ...info, len: titulo.length };
+  // 3. Por atributos data-*
+  const conAttr = panel.querySelector("[data-tmdb],[data-tmdb-id],[data-id]");
+  if (conAttr) {
+    const raw =
+      conAttr.getAttribute("data-tmdb") ||
+      conAttr.getAttribute("data-tmdb-id") ||
+      conAttr.getAttribute("data-id");
+    if (raw && /^\d+$/.test(raw)) {
+      const num = Number(raw);
+      if (num > 0 && num < 3000000) {
+        return { id: num, tipo: "movie", metodo: "data-attr" };
       }
     }
   }
-  if (mejor) return { id: mejor.id, tipo: mejor.tipo };
 
   // 4. Último click reciente
-  if (ultimoClick.id && Date.now() - ultimoClick.ts < 5000) {
-    return { id: ultimoClick.id, tipo: "movie" };
+  if (ultimoClick.id && Date.now() - ultimoClick.ts < 10000) {
+    return {
+      id: ultimoClick.id,
+      tipo: ultimoClick.tipo || "movie",
+      metodo: "ultimoClick",
+    };
   }
 
   return null;
 }
 
-// Botón flotante
-let btnFlotante = null;
+// ─────────────────────────────────────────────
+// 7. Inserción del botón en la ficha (o flotante)
+// ─────────────────────────────────────────────
 let idActual = null;
 
 function crearBotonFlotante() {
-  if (btnFlotante) return btnFlotante;
-  btnFlotante = document.createElement("button");
-  btnFlotante.id = "btn-flotante-espanol";
-  btnFlotante.innerHTML = "▶ Ver en español";
-  btnFlotante.onclick = () => {
+  let btn = document.getElementById("btn-flotante-espanol");
+  if (btn) return btn;
+  btn = document.createElement("button");
+  btn.id = "btn-flotante-espanol";
+  btn.type = "button";
+  btn.innerHTML = "▶ Ver en español";
+  btn.onclick = () => {
     if (!idActual) return;
-    btnFlotante.classList.remove("visible");
     verEnEspanol(idActual.id, idActual.tipo);
   };
-  document.body.appendChild(btnFlotante);
-  return btnFlotante;
+  document.body.appendChild(btn);
+  return btn;
 }
 
-// Revisar DOM cada vez que cambia (con debounce)
+function actualizarBoton(info, panel) {
+  let btnInline = document.getElementById("btn-ver-espanol-inline");
+  const btnFlotante = crearBotonFlotante();
+
+  if (!info) {
+    if (btnInline) btnInline.remove();
+    btnFlotante.classList.remove("visible");
+    idActual = null;
+    return;
+  }
+
+  idActual = { id: info.id, tipo: info.tipo || "movie" };
+
+  if (panel) {
+    if (btnInline && panel.contains(btnInline)) {
+      btnInline.dataset.tmdb = String(idActual.id);
+      btnInline.dataset.tipo = idActual.tipo;
+      btnFlotante.classList.remove("visible");
+      return;
+    }
+    if (btnInline) btnInline.remove();
+
+    // Buscar el encabezado "Dónde ver" para insertar justo encima
+    let ancla = null;
+    const nodos = panel.querySelectorAll("*");
+    for (const n of nodos) {
+      const t = normalizar(n.textContent || "");
+      if (t === "donde ver" || t === "donde ver online") {
+        if (!ancla || n.textContent.length < ancla.textContent.length) {
+          ancla = n;
+        }
+      }
+    }
+
+    const btn = document.createElement("button");
+    btn.id = "btn-ver-espanol-inline";
+    btn.type = "button";
+    btn.innerHTML = "▶ Ver en español";
+    btn.dataset.tmdb = String(idActual.id);
+    btn.dataset.tipo = idActual.tipo;
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      if (!idActual) return;
+      verEnEspanol(idActual.id, idActual.tipo);
+    };
+
+    if (ancla && ancla.parentElement) {
+      ancla.parentElement.insertBefore(btn, ancla);
+    } else {
+      const eliminar = Array.from(panel.querySelectorAll("*")).find(
+        (n) => normalizar(n.textContent) === "eliminar"
+      );
+      if (eliminar && eliminar.parentElement) {
+        eliminar.parentElement.insertBefore(btn, eliminar);
+      } else {
+        panel.appendChild(btn);
+      }
+    }
+
+    btnFlotante.classList.remove("visible");
+    return;
+  }
+
+  // Fallback si no se localiza el panel
+  if (btnInline) btnInline.remove();
+  btnFlotante.classList.add("visible");
+}
+
+// ─────────────────────────────────────────────
+// 8. Revisión periódica y por cambios en el DOM
+// ─────────────────────────────────────────────
 let timer = null;
 function revisar() {
   clearTimeout(timer);
   timer = setTimeout(() => {
-    const modal = buscarModalAbierto();
-    const btn = crearBotonFlotante();
-
-    if (!modal) {
-      btn.classList.remove("visible");
-      idActual = null;
-      return;
+    if (mapDirty) {
+      rebuildSorted();
+      mapDirty = false;
     }
 
-    const encontrado = buscarIdEnModal(modal);
-    if (encontrado) {
-      idActual = encontrado;
-      btn.classList.add("visible");
-      window.__frameDebug = { modal: true, idActual };
-    } else {
-      btn.classList.remove("visible");
-      idActual = null;
-      window.__frameDebug = { modal: true, idActual: null, catalogoSize: catalogoMap.size };
+    const panel = encontrarPanelDetalle();
+    let info = null;
+    let metodo = null;
+
+    if (panel) {
+      const found = buscarIdEnPanel(panel);
+      if (found) {
+        info = found;
+        metodo = found.metodo || "panel";
+      }
     }
-  }, 250);
+
+    actualizarBoton(info, panel);
+
+    window.__frameDebug = {
+      panelEncontrado: !!panel,
+      idActual,
+      metodo,
+      catalogoSize: catalogoMap.size,
+      overviewSize: overviewMap.size,
+    };
+  }, 200);
 }
 
 new MutationObserver(revisar).observe(document.documentElement, {
@@ -362,3 +514,4 @@ new MutationObserver(revisar).observe(document.documentElement, {
 });
 
 window.addEventListener("load", revisar);
+setInterval(revisar, 700);
