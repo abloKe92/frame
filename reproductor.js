@@ -104,10 +104,7 @@ function abrirReproductor(embedUrl) {
     document.body.appendChild(modal);
   }
 
-  // Forzar HTTPS y usar la ruta directa /f/embed/ para evitar redirección mixta
-  const urlSegura = String(embedUrl || "")
-    .replace(/^http:\/\//i, "https://")
-    .replace("/play/embed/", "/f/embed/");
+  const urlSegura = String(embedUrl || "").replace(/^http:\/\//i, "https://");
 
   modal.innerHTML = `
     <button id="btn-cerrar-reproductor" title="Cerrar">✕</button>
