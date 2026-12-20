@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Frame">
+<script>try{var d=document.documentElement,t=localStorage.getItem("frame-tema"),c=localStorage.getItem("frame-color");if(t)d.dataset.tema=t;if(c)d.dataset.color=c}catch(_){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link id="fav" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='29'%20fill='none'%20stroke='%235856d6'%20stroke-width='4'/%3E%3Cg%20fill='%235856d6'%3E%3Ccircle%20cx='32'%20cy='32'%20r='4.5'/%3E%3Ccircle%20cx='32'%20cy='15'%20r='6'/%3E%3Ccircle%20cx='48.2'%20cy='26.7'%20r='6'/%3E%3Ccircle%20cx='42'%20cy='45.8'%20r='6'/%3E%3Ccircle%20cx='22'%20cy='45.8'%20r='6'/%3E%3Ccircle%20cx='15.8'%20cy='26.7'%20r='6'/%3E%3C/g%3E%3C/svg%3E">
@@ -800,7 +801,7 @@ img.ok{opacity:1}
 .carr::after{content:"";flex:none;width:4px}
 .carr .card{flex:none;width:112px;scroll-snap-align:start}
 @media(min-width:700px){.carr .card{width:128px}}
-.cav{position:absolute;top:var(--ch);width:28px;height:28px;margin-top:-14px;padding:0;border:.5px solid var(--bd);border-radius:50%;background:var(--hoja);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);color:var(--ac-tx);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .2s var(--ios);z-index:2}
+.cav{position:absolute;top:var(--ch);width:28px;height:28px;margin-top:-14px;padding:0;border:0;border-radius:50%;background:var(--ac);color:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .2s var(--ios);z-index:2}
 .cav.l{left:-30px}.cav.r{right:-30px}
 .cav::after{inset:-8px}
 .cav.l svg{transform:rotate(180deg)}
@@ -840,14 +841,21 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .rec .row.rowb{margin:0;border:0;border-radius:0;background:transparent;padding-right:56px}
 .recx{position:absolute;right:10px;top:50%;margin-top:-16px;width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .recx::after{content:"";position:absolute;inset:-6px}
-#lo{position:fixed;inset:0;z-index:120;background:#f2f2f7;color:#5856d6;transition:opacity .35s ease}
-@media(prefers-color-scheme:dark){#lo{background:#000;color:#6a68f0}}
+#lo{position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--ac-tx);transition:opacity .35s ease}
 @supports (height:100lvh){#lo{bottom:auto;height:100lvh}}
 #lo svg{position:absolute;top:50%;left:50%;width:calc(min(100vw,100lvh)*.2);height:calc(min(100vw,100lvh)*.2);transform:translate(-50%,-50%)}
-#lo .lot{position:absolute;left:0;right:0;top:calc(50% + min(100vw,100lvh)*.1 + 24px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 24px;animation:lot .6s .15s ease both}
-#lo .lot b{font-size:1.4118rem;font-weight:700;letter-spacing:-.5px}
-#lo .lot span{font-size:.8824rem;opacity:.7}
+#lo .lot{position:absolute;left:0;right:0;top:calc(50% + min(100vw,100lvh)*.1 + 24px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 24px;animation:lot .5s .7s ease both}
+#lo .lot b{font-size:1.4118rem;font-weight:700;letter-spacing:-.5px;color:var(--tx)}
+#lo .lot span{font-size:.8824rem;color:var(--mu)}
 @keyframes lot{from{opacity:0}}
+[data-color="amarillo"] .cav{color:#000}
+.tbx{display:none;align-items:center;gap:8px;margin-top:6px}
+#topbar.bus .tbx{display:flex}
+#topbar.bus .tlg{height:0;opacity:0;overflow:hidden}
+.tbrow.ex.buscando>.topbar-title{opacity:1;visibility:visible}
+.segc.mr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.segc.ml{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px);mask-image:linear-gradient(to right,transparent,#000 36px)}
+.segc.ml.mr{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 </style>
 </head>
 <body>
@@ -1335,7 +1343,7 @@ function agenda(pel){const a=addD(hoy,-90),z=addD(hoy,90),g={};
 const enAgenda=()=>(tab=="ser"||tab=="pel")&&sub[tab]=="pro";
 let ioH=null,_hoyScrollRAF=null;
 function colapsar(){if(document.body.classList.contains("bloq"))return;const tb=$("topbar");if(!tb)return;const lt=tb.dataset.lt==="1",c=lt?Math.min(1,Math.max(0,window.scrollY)/46):1;tb.style.setProperty("--c",c);tb.style.setProperty("--m",lt&&!(bus&&tab=="exp")?Math.min(1,c*4):1)}
-function medirBarra(){const tb=$("topbar");if(!tb)return;const tl=tb.querySelector(".tlg");document.documentElement.style.setProperty("--top-h",(tb.offsetHeight+(tl?46-tl.offsetHeight:0))+"px")}
+function medirBarra(){const tb=$("topbar");if(!tb)return;const tl=tb.querySelector(".tlg");document.documentElement.style.setProperty("--top-h",(tb.offsetHeight+(tl&&!tb.classList.contains("bus")?46-tl.offsetHeight:0))+"px")}
 function barraC(){const tb=$("topbar");if(!tb)return 0;const tl=tb.querySelector(".tlg");return tb.getBoundingClientRect().top+tb.offsetHeight-(tl?tl.offsetHeight:0)}
 function irHoy(suave){const h=$("hoyh");if(!h)return;const off=barraC()+10;window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+window.scrollY-off),behavior:suave?"smooth":"auto"})}
 function actualizarFlechaHoy(){
@@ -1449,8 +1457,8 @@ const tendHTML=()=>{if(sinInternet())return noRed();const V=secsVis();if(!V.leng
  return V.map(x=>{const k=clave(x),L=TND.get(k);
   return `<div class="tsec"><button class="sech2 vt" data-vt="${k}"><h2>${x[2]}</h2><span class="cnt">Ver todo</span><span class="chv">${CHEVRON_ICON}</span></button><div class="carw"><div class="carr" id="${idSec(k)}" data-n="${L?Math.min(L.length,20):-1}">${L?pintaTnd(L.slice(0,20)):SKEL}</div><button class="cav l" data-fl="-1" aria-label="Anterior">${FLE}</button><button class="cav r" data-fl="1" aria-label="Siguiente">${FLE}</button></div></div>`}).join("")};
 function marcaCarr(c){const m=c.scrollWidth-c.clientWidth;c.classList.toggle("ml",c.scrollLeft>6);c.classList.toggle("mr",c.scrollLeft<m-6)}
-const marcaTodos=()=>document.querySelectorAll(".carr").forEach(marcaCarr);
-document.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("carr"))marcaCarr(e.target)},true);
+const marcaTodos=()=>document.querySelectorAll(".carr,.segc").forEach(marcaCarr);
+document.addEventListener("scroll",e=>{if(e.target.classList&&(e.target.classList.contains("carr")||e.target.classList.contains("segc")))marcaCarr(e.target)},true);
 window.addEventListener("resize",()=>requestAnimationFrame(marcaTodos));
 // Una página más de una sección (la primera llena la fila; las siguientes, la página "Ver todo")
 async function masTnd(k){const e=LT[k]=LT[k]||{p:0,fin:false,busy:false};if(e.busy||e.fin)return;e.busy=true;e.err=false;
@@ -1471,11 +1479,11 @@ function vigilaLt(k){const m=$("lt-mas");if(!m||!("IntersectionObserver" in wind
  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();masTnd(k)}},{root:$("pg").querySelector(".pgc"),rootMargin:"400px"});io.observe(m)}
 function ponerCat(v){cat=v;document.querySelectorAll(".segc button").forEach(b=>{const on=b.dataset.ccat==v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});menuF(false);$("tb-filtros")?.classList.toggle("act",ft!="all"||!!cat);clearTimeout(bt);buscar()}
 function buscarExp(on){const f=document.querySelector(".tbrow");if(!f)return;
- bus=on;f.classList.toggle("buscando",on);f.querySelector(".tbs").inert=!on;
- const xa=document.querySelector("#topbar .exa");if(xa){xa.hidden=!on;xa.innerHTML=on?exaHTML():"";medirBarra()}colapsar();
+ bus=on;f.classList.toggle("buscando",on);document.querySelector("#topbar .tbx").inert=!on;$("topbar").classList.toggle("bus",on);
+ const xa=document.querySelector("#topbar .exa");if(xa){xa.hidden=!on;xa.innerHTML=on?exaHTML():"";medirBarra();requestAnimationFrame(marcaTodos)}colapsar();
  const i=$("bq");
  if(on){if(eq.trim().length<2)$("br").innerHTML=inicio();i.focus();return}
- eq="";i.value="";i.blur();f.querySelector(".cl").classList.remove("on");busqToken++;clearTimeout(bt);
+ eq="";i.value="";i.blur();document.querySelector("#topbar .tbx .cl").classList.remove("on");busqToken++;clearTimeout(bt);
  $("br").innerHTML=tendHTML();cargarTnd()}
 const HECHO=svg(20,'<path d="m5 12.5 4.5 4.5L19 7"/>',2.6);
 const tarjeta=(r,k,ya)=>`<div class="card${ya?" ya":""}" data-info="${k}" tabindex="0" role="button" aria-label="${esc(r.titulo)}${ya?", en tus listas":""}"><div class="ph" style="background:${r.poster?"var(--ac)":col(r.titulo)}">${r.poster?`<img loading="lazy" src="${IMG}${esc(r.poster)}" alt="">`:esc(ini(r.titulo))}<span class="yab" aria-hidden="true"><span>${HECHO}</span></span></div><div class="t">${esc(r.titulo)}</div><div class="m">${r.tipo=="tv"?"Serie":"Película"} · ${r.anio||"s/f"}</div></div>`;
@@ -1520,9 +1528,9 @@ function draw(){
  const topbar=$("topbar"),TL=t=>`<div class="tlg"><h1>${t}</h1></div>`;
   if(tab=="ser"||tab=="pel")topbar.innerHTML=cabecera(label)+TL(label)+seg(sub[tab],"sub",tab=="ser"?SS_SER:SS);
  else if(tab=="res")topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Resumen</span></div>`+TL("Resumen");
- else if(tab=="exp")topbar.innerHTML=`<div class="tbrow${bus?" buscando":""}"><span class="topbar-title" aria-hidden="true">Explorar</span><div class="tbg"><button class="tb-btn${ft!="all"||cat?" act":""}" id="tb-filtros" aria-label="Filtros" aria-haspopup="menu">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button><button class="tb-btn" id="tb-lupa" aria-label="Buscar">${svg(24,IC.exp,1.9)}</button></div><div class="tbs"${bus?"":" inert"}>${caja("bq",phF(),eq,'autocomplete="off"')}<button class="tb-btn" id="tb-canc">Cancelar</button></div></div>`+TL("Explorar")+`<div class="exa"${bus?"":" hidden"}>${bus?exaHTML():""}</div>`;
+ else if(tab=="exp")topbar.innerHTML=`<div class="tbrow ex${bus?" buscando":""}"><span class="topbar-title" aria-hidden="true">Explorar</span><div class="tbg"><button class="tb-btn${ft!="all"||cat?" act":""}" id="tb-filtros" aria-label="Filtros" aria-haspopup="menu">${svg(24,'<path d="M4 5h16l-6 7.2v5.3l-4 2v-7.3z"/>',1.8)}</button><button class="tb-btn" id="tb-lupa" aria-label="Buscar">${svg(24,IC.exp,1.9)}</button></div></div><div class="tbx"${bus?"":" inert"}>${caja("bq",phF(),eq,'autocomplete="off"')}<button class="tb-btn" id="tb-canc">Cancelar</button></div>`+TL("Explorar")+`<div class="exa"${bus?"":" hidden"}>${bus?exaHTML():""}</div>`;
  else topbar.innerHTML=`<div class="tbrow"><span class="topbar-title" aria-hidden="true">Perfil</span></div>`+TL("Perfil");
- topbar.dataset.lt="1";
+ topbar.dataset.lt="1";topbar.classList.toggle("bus",bus&&tab=="exp");
  $("main").classList.add("con-topbar");
  colapsar();medirBarra();ponOffbar();
  document.body.classList.toggle("fijo",tab=="exp");sincDos();
