@@ -4,7 +4,7 @@
 // - Todo lo demás (Supabase, funciones) no se toca.
 const V = "frame-v2";
 const IMG = "frame-img-v2";
-const MAX_IMG = 300;
+const MAX_IMG = 1500;
 
 self.addEventListener("install", () => self.skipWaiting());
 
