@@ -2,11 +2,18 @@
 // - Archivos propios (index.html, config.js, iconos): primero red, caché solo si no hay conexión.
 // - Carátulas de TMDB y supabase-js (versión fija): primero caché.
 // - Todo lo demás (Supabase, funciones) no se toca.
-const V = "frame-v2";
-const IMG = "frame-img-v2";
+const V = "frame-v3";
+const IMG = "frame-img-v3";
 const MAX_IMG = 1500;
+// Se guardan al instalar para poder abrir sin conexión desde la primera visita
+const BASE = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js?sri"];
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(V).then((c) => Promise.all(BASE.map((u) =>
+    c.add(new Request(u, { cache: "no-cache", mode: u.startsWith("https:") ? "cors" : "same-origin" })).catch(() => {})))));
+});
 
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== V && k !== IMG) await caches.delete(k);
@@ -34,7 +41,10 @@ async function cachePrimero(e, req, nombre, tope) {
   const c = await caches.open(nombre);
   const hit = await c.match(req);
   if (hit) return hit;
-  const res = await fetch(req);
+  // Las carátulas se piden con CORS: una respuesta opaca ocupa mucha más cuota
+  let res;
+  if (nombre === IMG) res = await fetch(req.url, { mode: "cors", credentials: "omit" }).catch(() => fetch(req));
+  else res = await fetch(req);
   if (res.ok || res.type === "opaque") {
     const copia = res.clone();
     e.waitUntil((async () => {
