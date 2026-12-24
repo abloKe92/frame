@@ -866,6 +866,8 @@ button.sech2::after,.sech2>.btn::after{content:"";position:absolute;inset:-9px 0
 .ojo{width:44px}
 .ojo::after{content:"";position:absolute;inset:-1px 0}
 .swb{font-size:min(.7647rem,14px)}
+.tmdb{display:block;width:120px;height:auto;margin-top:20px}
+.tmdb[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1292,7 +1294,7 @@ async function elegirColor(id){
  if(r.error&&n==PSEQ)aviso("No se ha podido guardar el tema",null,"Se aplica solo en este dispositivo")}
 const PERS_IC='<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
 const htmlPers=()=>`<div>${sec_("Apariencia")}${seg(TEMA,"ta",TA)}${sec_("Tema")}<div class="swg">${COLORES.map(([id,nom])=>`<button class="swb" data-color="${id}" aria-pressed="${id==COLOR}"><span class="swc">${id==COLOR?HECHO:""}</span><span>${nom}</span></button>`).join("")}</div></div>`;
-const htmlAcerca=()=>`<div><p>Frame es tu seguimiento personal de series y películas: lo que ves, lo que tienes pendiente y lo que se estrena.</p><div class="sech2"><h2>Información de títulos</h2></div><p class="det">Títulos, sinopsis, carátulas, imágenes, reparto, fechas de estreno y capítulos proceden de TMDB.</p><div class="sech2"><h2>Dónde ver</h2></div><p class="det">La disponibilidad en plataformas (España) procede de JustWatch, a través de TMDB.</p><div class="sech2"><h2>Tus datos</h2></div><p class="det">Tu biblioteca se guarda en tu cuenta y se sincroniza entre tus dispositivos. Puedes exportarla o importarla desde Perfil.</p><p class="pie" style="text-align:left;margin:18px 0 0">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
+const htmlAcerca=()=>`<div><p>Frame es tu seguimiento personal de series y películas: lo que ves, lo que tienes pendiente y lo que se estrena.</p><div class="sech2"><h2>Información de títulos</h2></div><p class="det">Títulos, sinopsis, carátulas, imágenes, reparto, fechas de estreno y capítulos proceden de TMDB.</p><div class="sech2"><h2>Dónde ver</h2></div><p class="det">La disponibilidad en plataformas (España) procede de JustWatch, a través de TMDB.</p><div class="sech2"><h2>Tus datos</h2></div><p class="det">Tu biblioteca se guarda en tu cuenta y se sincroniza entre tus dispositivos. Puedes exportarla o importarla desde Perfil.</p><img class="tmdb" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" data-fb="1" onerror="this.hidden=true"><p class="pie" style="text-align:left;margin:8px 0 0">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>`;
 const htmlImp=()=>`<div><p class="det" style="margin-top:0">Admite copias de Frame y archivos JSON o CSV de otros servicios que incluyan el identificador de TMDB (por ejemplo, Trakt o Simkl). Los datos se suman a los tuyos.</p><div class="pill2">${bot("pri",'data-elegir="1"',"Elegir archivo")}</div>${IMPR?`<div class="sech2"><h2>${IMPR.titulo}</h2></div><p>${esc(IMPR.resumen)}</p>${IMPR.errores.map(x=>`<div class="fallo"><b>${esc(x.t)}</b><span>${esc(x.m)}</span></div>`).join("")}`:""}</div>`;
 function informe(titulo,resumen,errores=[]){IMPR={titulo,resumen,errores};if(PG=="imp")pintarPg();else abrirPg("imp")}
 function leerCSV(t){const F=[];let f=[],v="",c=false;const sep=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":",";
