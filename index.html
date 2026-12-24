@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<style>html{background:#f2f2f7}@media(prefers-color-scheme:dark){html{background:#000}}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -819,7 +821,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #lo{--sbg:#f2f2f7;--sac:#5856d6;position:fixed;top:0;left:0;right:0;height:var(--sh,100%);z-index:120;background:var(--sbg);color:var(--sac);transition:opacity .35s ease;animation:lotema .9s .5s both;pointer-events:none}
 @media(prefers-color-scheme:dark){#lo{--sbg:#000;--sac:#6a68f0}}
 @keyframes lotema{to{background:var(--bg);color:var(--ac-tx)}}
-#lo svg{position:absolute;top:calc(50% - 36px);left:50%;width:calc(min(var(--sw,100vw),var(--sh,100lvh))*.2);height:calc(min(var(--sw,100vw),var(--sh,100lvh))*.2);transform:translate(-50%,-50%);animation:lorot 1.1s cubic-bezier(.45,0,.2,1) both,lorot 3s linear 1.1s infinite}
+#lo svg{position:absolute;top:calc(50% - 36px);left:50%;width:calc(min(var(--sw,100vw),var(--sh,100lvh))*.2);height:calc(min(var(--sw,100vw),var(--sh,100lvh))*.2);transform:translate(-50%,-50%);animation:lorot 1.1s cubic-bezier(.45,0,.2,1) .3s both,lorot 3s linear 1.4s infinite}
 #lo .lot{position:absolute;left:0;right:0;top:calc(50% - 36px + min(var(--sw,100vw),var(--sh,100lvh))*.1 + 24px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 24px;animation:lot .7s .55s ease both}
 #lo .lot b{font-size:1.4118rem;font-weight:700;letter-spacing:-.5px;color:var(--tx)}
 #lo .lot span{font-size:.8824rem;color:var(--mu)}
@@ -868,6 +870,9 @@ button.sech2::after,.sech2>.btn::after{content:"";position:absolute;inset:-9px 0
 .swb{font-size:min(.7647rem,14px)}
 .tmdb{display:block;width:120px;height:auto;margin-top:20px}
 .tmdb[hidden]{display:none}
+/* ---- Frame: sin capa de desenfoque a pantalla completa mientras no carga nada ---- */
+#ld{visibility:hidden;transition:opacity .3s ease,visibility .3s}
+#ld.on{visibility:visible;transition:opacity .3s ease}
 </style>
 </head>
 <body>
