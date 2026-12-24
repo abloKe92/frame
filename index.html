@@ -857,6 +857,15 @@ html.off #offg{transform:none}
 .segw:has(.segc.mr) .sgb.r{box-shadow:inset 1px 0 0 rgba(118,118,128,.5)}
 .cav,.sgb{display:none!important}
 @media(hover:hover) and (pointer:fine){.cav,.sgb{display:flex!important}}
+/* ---- Frame: estadísticas 2x2, selector con texto grande y 44 pt sin cambiar el aspecto ---- */
+#pg .pgc .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{padding:8px 2px;font-size:min(.8235rem,16px)}
+.seg button::after{content:"";position:absolute;inset:-6px 0}
+button.sech2,.sech2>.btn{position:relative}
+button.sech2::after,.sech2>.btn::after{content:"";position:absolute;inset:-9px 0}
+.ojo{width:44px}
+.ojo::after{content:"";position:absolute;inset:-1px 0}
+.swb{font-size:min(.7647rem,14px)}
 </style>
 </head>
 <body>
@@ -949,6 +958,10 @@ sb.auth.getSession=async()=>{const s=sesGuardada();
  if(r&&r.data.session)return r;
  // si el servidor ha anulado la sesión, supabase-js la borra: entonces no se usa
  return sesGuardada()?vieja:(r||real)};
+// Cada cambio se cuenta al pedirlo: una carga que se cruce con él se repite en vez de pisarlo
+let CAMBIOS=0,ENVIANDO=0,CARGANDO=null;
+const desde=sb.from.bind(sb);
+sb.from=t=>{const b=desde(t);for(const m of["upsert","delete"]){const f=b[m].bind(b);b[m]=(...a)=>{CAMBIOS++;return f(...a)}}return b};
 let U=null,UE="",CAT={},EB={},VIS=new Map(),PEN=new Set();
 let HK=null,PG=null,tab="res",sub={ser:"pen",pel:"pen"},q="",eq="",TS=new Set(),rs="ser",tb=null,bt=null;
 let busqToken=0;
@@ -994,8 +1007,14 @@ async function cargarUno(tipo,id){
  if(tipo=="tv"){if(e.length){e.sort((x,y)=>x.temporada-y.temporada||x.episodio-y.episodio);EB[id]=e}else delete EB[id]}
 }
 // Mi biblioteca: lo pendiente, lo visto y (al importar) los títulos que se acaban de traer
-async function cargar(extra=[]){
+function cargar(extra=[]){
+ if(extra.length)return leeBiblioteca(extra);
+ return CARGANDO||(CARGANDO=leeBiblioteca(extra).finally(()=>{CARGANDO=null}))}
+async function leeBiblioteca(extra,intento=0){
  await vaciaCola().catch(()=>{});
+ if(NCOLA)throw new Error("cambios sin enviar");
+ while(ENVIANDO)await esperar(100);
+ const antes=CAMBIOS;
  if(!(await sb.auth.getSession()).data.session)throw new Error("sin sesión");
  const[v,p]=await Promise.all([todo("visto","tipo,tmdb_id,visto_en",["tmdb_id","tipo"]),todo("pendiente","tipo,tmdb_id,anadido_en",["tmdb_id","tipo"])]);
  const mios=[...p,...v,...extra.map(x=>({tipo:x.tipo,tmdb_id:+x.id}))],ids=t=>[...new Set(mios.filter(x=>x.tipo==t).map(x=>x.tmdb_id))];
@@ -1009,12 +1028,13 @@ async function cargar(extra=[]){
  const[ct,cm]=await Promise.all([porIds("catalogo","*",["tmdb_id"],"tmdb_id",series_,r=>r.eq("tipo","tv")),pelis_]);
  const C={},E={};[...ct,...cm].forEach(x=>C[x.tipo+":"+x.tmdb_id]=x);e.forEach(x=>(E[x.serie_id]=E[x.serie_id]||[]).push(x));
  Object.values(E).forEach(a=>a.sort((x,y)=>x.temporada-y.temporada||x.episodio-y.episodio));
+ if(CAMBIOS!==antes||ENVIANDO){if(intento<4)return leeBiblioteca(extra,intento+1);throw new Error("hay cambios en curso")}
  // lo abierto en esta sesión que no es de mi biblioteca (Explorar, recién eliminado) se conserva en memoria
  for(const k in CAT)if(!C[k]){C[k]=CAT[k];const n=+k.split(":")[1];if(k.startsWith("tv:")&&EB[n])E[n]=EB[n]}
  CAT=C;EB=E;VIS=new Map(v.map(x=>[x.tipo+":"+x.tmdb_id,x.visto_en]));PEN=new Set(p.map(x=>x.tipo+":"+x.tmdb_id));
  ADD=new Map(p.map(x=>[x.tipo+":"+x.tmdb_id,x.anadido_en]));
  ultima=Date.now();
- OFFL=0;ponOffbar();snapPon({u:U,ue:UE,t:Date.now(),CAT,EB,VIS,PEN,ADD});
+ OFFL=0;ponOffbar();guardaCopia(0);
 }
 const ahoraISO=()=>new Date().toISOString();
 const guardar=(tipo,id,f)=>U?sb.from("visto").upsert({user_id:U,tipo,tmdb_id:id,visto_en:f||ahoraISO()},{onConflict:"user_id,tipo,tmdb_id"}):Promise.resolve({error:new Error("no user")});
@@ -2061,16 +2081,22 @@ async function colaLee(){const d=await idb();return new Promise(ok=>{const out=[
 async function fetchCola(u,o={}){const m=(o.method||"GET").toUpperCase(),url=String(u&&u.url||u);
  const cola_=!(m=="GET"||m=="HEAD"||SINCOLA||!url.includes("/rest/v1/")||(o.body!=null&&typeof o.body!="string"));
  const encola=async err=>{try{await colaPon({m,u:url,h:[...new Headers(o.headers).entries()],b:o.body??null,uid:U})}catch(_){throw err}
-  NCOLA++;ponOffbar();clearTimeout(gsT);gsT=setTimeout(()=>snapPon({u:U,ue:UE,t:OFFL||Date.now(),CAT,EB,VIS,PEN,ADD}),1500);
+  NCOLA++;ponOffbar();guardaCopia();
   return new Response(null,{status:m=="POST"?201:204})};
  // si hay cambios esperando, se envían antes; si no salen, este se pone detrás
  if(cola_&&NCOLA){await vaciaCola();if(NCOLA)return encola(new TypeError("cola"))}
+ if(cola_)ENVIANDO++;
  try{const r=await fetch(u,o);if(RED_MAL){RED_MAL=false;ponOffbar()}
+  if(cola_&&r.ok)guardaCopia();
   if(cola_&&r.status==401&&(sesGuardada()?.expires_at||0)*1000<Date.now())return encola(new Error("401"));
   return r}
  catch(err){if(err instanceof TypeError&&!RED_MAL){RED_MAL=true;ponOffbar()}
   if(!cola_)throw err;
-  return encola(err)}}
+  return encola(err)}
+ finally{if(cola_)ENVIANDO--}}
+// Copia para usar sin conexión: se rehace tras cargar y tras cada cambio
+function guardaCopia(ms=1500){clearTimeout(gsT);const hacer=()=>{if(U)snapPon({u:U,ue:UE,t:OFFL||Date.now(),CAT,EB,VIS,PEN,ADD})};
+ if(ms)gsT=setTimeout(hacer,ms);else hacer()}
 const colaVacia=()=>colaStore("readwrite",o=>o.clear()).then(()=>{NCOLA=0;ponOffbar()}).catch(()=>{});
 function vaciaCola(){return vaciando||(vaciando=enviaCola().finally(()=>{vaciando=null}))}
 async function enviaCola(){let n=0,mal=0;
@@ -2084,6 +2110,7 @@ async function enviaCola(){let n=0,mal=0;
   if(mal)aviso(mal==1?"Un cambio no se ha podido guardar":`${mal} cambios no se han podido guardar`,null,"El servidor los ha rechazado");
   else if(!NCOLA&&n)aviso("Cambios sincronizados",null,plural(n,"cambio enviado","cambios enviados"))
  }catch(_){}finally{ponOffbar()}return n+mal}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&U)guardaCopia(0)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&NCOLA)vaciaCola().then(n=>{if(n)cargar().then(pintar).catch(()=>{})})});
 // Estado de la red: barra en la cabecera y Explorar sin servicio cuando no hay internet
 const sinInternet=()=>!navigator.onLine||!!OFFL,sinRed=()=>sinInternet()||RED_MAL;
