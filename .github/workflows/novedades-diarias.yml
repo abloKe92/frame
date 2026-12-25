@@ -28,6 +28,21 @@ jobs:
             offset=$(echo "$resp" | jq -r '.siguiente')
           done
 
+      - name: Agrupar series repartidas en varias fichas
+        env:
+          FUNCTION_URL: ${{ secrets.FUNCTION_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          offset=0
+          while [ "$offset" != "null" ]; do
+            resp=$(curl --fail-with-body -sS -X POST "$FUNCTION_URL" \
+              -H "Content-Type: application/json" \
+              -H "x-cron-secret: $CRON_SECRET" \
+              -d "{\"accion\":\"grupos\",\"offset\":$offset,\"limite\":10}")
+            echo "$resp"
+            offset=$(echo "$resp" | jq -r '.siguiente')
+          done
+
       - name: Mantener activas las tareas programadas
         if: always()
         env:
