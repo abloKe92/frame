@@ -60,6 +60,6 @@ self.addEventListener("fetch", (e) => {
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin === location.origin) return e.respondWith(redPrimero(e, r));
-  if (u.hostname === "image.tmdb.org") return e.respondWith(cachePrimero(e, r, IMG, MAX_IMG));
+  if (u.hostname === "image.tmdb.org" || u.hostname === "artworks.thetvdb.com") return e.respondWith(cachePrimero(e, r, IMG, MAX_IMG));
   if (u.hostname === "cdn.jsdelivr.net") return e.respondWith(cachePrimero(e, r, V, 0));
 });
