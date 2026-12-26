@@ -874,6 +874,7 @@ button.sech2::after,.sech2>.btn::after{content:"";position:absolute;inset:-9px 0
 #ld{visibility:hidden;transition:opacity .3s ease,visibility .3s}
 #ld.on{visibility:visible;transition:opacity .3s ease}
 .snsub{display:block;color:var(--mu);font-weight:400;font-size:.7647rem;line-height:1.3}
+.sin{text-wrap:pretty}
 </style>
 </head>
 <body>
@@ -928,7 +929,7 @@ const GEN={"Action & Adventure":"Acción y aventura","Sci-Fi & Fantasy":"Ciencia
 const gen=g=>GEN[g]||g;
 const IMG="https://image.tmdb.org/t/p/w185",IMGL="https://image.tmdb.org/t/p/w500";
 const $=id=>document.getElementById(id);
-const txtl=s=>String(s??"").replace(/[\u00a0\u2007\u202f]/g," ").replace(/[\u2060\ufeff\u200b-\u200d]/g,"").replace(/\u2011/g,"-").replace(/\s+/g," ").trim();
+const txtl=s=>String(s??"").replace(/<[^>]*>|\\[rnt]|&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#0?39;|&apos;/gi,"'").replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,"").replace(/[\u0000-\u001f\u007f-\u009f\u00a0\u2007\u202f]/g," ").replace(/\u2011/g,"-").replace(/\s+/g," ").trim();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const col=t=>`hsl(${[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)} 42% 46%)`;
 const ini=t=>t.replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
@@ -1025,7 +1026,7 @@ function fusiona(){for(const g of new Set(GR.values())){const mk="tv:"+g.main;
  CAT[mk]={...ult,tmdb_id:g.main,titulo:g.titulo,poster:g.poster||pri.poster,anio:pri.anio,fecha_estreno:pri.fecha_estreno,temporadas:L.length,grupo:g.tvdb,sub:Object.fromEntries(L.map(x=>[x.n,x.c.titulo])),titulos:[g.titulo,...L.map(x=>x.c.titulo)]};
  if(eps.length)EB[g.main]=eps}}
 // En Explorar cada grupo sale una sola vez
-function junta(L){const v=new Set();return L.map(r=>{const g=r.tipo=="tv"&&GR.get(r.id);return g?{...r,id:g.main,titulo:g.titulo,poster:g.poster||r.poster}:r}).filter(r=>{const k=r.tipo+":"+r.id;return !v.has(k)&&v.add(k)})}
+function junta(L){const v=new Set();return L.map(r=>{const g=r.tipo=="tv"&&GR.get(r.id);return g?{...r,id:g.main,titulo:g.titulo,poster:g.poster||r.poster,anio:CAT["tv:"+g.main]?.anio||r.anio}:r}).filter(r=>{const k=r.tipo+":"+r.id;return !v.has(k)&&v.add(k)})}
 const sinAcentos=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function porTitulo(t){const q=sinAcentos(t);return [...new Set(GR.values())].filter(g=>sinAcentos(g.titulo).includes(q)).map(g=>({tipo:"tv",id:g.main,titulo:g.titulo,poster:g.poster,anio:(CAT["tv:"+g.main]||{}).anio,sinopsis:""}))}
 // Pide por lotes solo las filas cuyos identificadores interesan
@@ -1089,7 +1090,7 @@ const estadoDe=c=>ESTADO[c.estado||""]||null;
 function metaHTML(c,i){const es=estadoDe(c),nx=i.a.filter(e=>e.fecha_emision&&e.fecha_emision>hoyL()&&!vistoEp(e)).sort((a,b)=>a.fecha_emision.localeCompare(b.fecha_emision))[0];
  return esc(metaS(c,i))+(es?` · <span class="est est-${es[1]}">${es[0]}</span>`:"")+(nx?`<span class="m2 fu">Próximo episodio el ${esc(fechaE(nx.fecha_emision))}</span>`:"")}
 const setMeta=(m,c)=>{const i=info(c);m.innerHTML=metaHTML(c,i);m.style.setProperty("--p",pct(i));m.style.setProperty("--pc",i.done?"var(--ok)":"var(--ac)")};
-const datosP=(c,m)=>[c.anio,c.duracion?c.duracion+" min":"",m].filter(Boolean).join(" · ");
+const datosP=c=>[c.anio,c.duracion?c.duracion+" min":""].filter(Boolean).join(" · ");
 const porT=(a,b)=>a.titulo.localeCompare(b.titulo);
 function fila(c,extra,btns,cls,at){
  const t=c.poster?`<img class="th" loading="lazy" src="${esc(urlImg(c.poster))}" alt="">`:`<div class="th" style="background:${col(c.titulo)}">${esc(ini(c.titulo))}</div>`;
@@ -1496,7 +1497,7 @@ function listado(){
  else if(st=="pen"){L=pelis().filter(c=>PEN.has("movie:"+c.tmdb_id)&&!VIS.has("movie:"+c.tmdb_id)&&f(c));{const o=ordenAct();L.sort((a,b)=>CMP_PEL[o](a,b)||porT(a,b))}
   h=L.map(c=>fila(c,[datosP(c),futP(c)?"Estreno el "+fechaE(c.fecha_estreno):""],`<div class="bx">${chkP(c)}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
  else{L=pelis().filter(c=>VIS.has("movie:"+c.tmdb_id)&&f(c));{const o=ordenAct();L.sort((a,b)=>CMP_PEL[o](a,b)||porT(a,b))}
-  h=L.map(c=>fila(c,datosP(c,VIS.get("movie:"+c.tmdb_id)?"visto "+fechaL(dl(VIS.get("movie:"+c.tmdb_id))):""),`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,`Vista: ${c.titulo}`,"ok")}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
+  h=L.map(c=>fila(c,datosP(c),`<div class="bx">${circ(CHECK_ICON,`data-um="${c.tmdb_id}"`,`Vista: ${c.titulo}`,"ok")}</div>${quitar("movie:"+c.tmdb_id)}`)).join("")}
  if(L.length)return tab=="ser"?h:`<div class="lista">${h}</div>`;
  return q?nada("Sin resultados",`Nada coincide con «${esc(q)}».`):tab=="ser"?(st=="pen"?nada("No hay series en curso","Aquí aparecerán las que estés viendo o tengas por empezar."):nada("No hay series vistas","Aquí aparecerán las que hayas visto al 100 %.")):nada(`No hay películas ${st=="pen"?"pendientes":"vistas"}`,"Aquí aparecerán cuando las tengas.")}
  
@@ -1660,8 +1661,8 @@ async function buscar(){
 async function anadir(k,b){const[tipo,id]=k.split(":");b.disabled=true;const tx=b.querySelector("span");tx.textContent="Añadiendo…";
  const fallo=m=>{b.disabled=false;tx.textContent="Añadir a pendientes";aviso(m)};
  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"anadir",tipo,id:+id}});
- if(error)return fallo("No se ha podido añadir");
- if(data?.grupo){await leeGrupos();k=canon(k)}
+ if(error)return fallo(sinRed()?"Sin conexión":"No se ha podido añadir");
+ if(data?.grupo){await leeGrupos();k=canon(k);TND.forEach((L,s)=>{TND.set(s,junta(L));pintaSec(s)})}
  const n=+k.split(":")[1],r=await pendAdd(tipo,n);
  if(r.error)return fallo(ERR);
  PEN.add(k);ADD.set(k,new Date().toISOString());
@@ -1756,19 +1757,20 @@ async function traer(k){const id=+k.split(":")[1];if((CAT[k]&&(EB[id]||[]).lengt
   await cargarUno("tv",id);
   if(PG==k&&canon(k)!=k){TRAE.set(k,"ok");PG=canon(k);return pintarPg(true)}
   TRAE.set(k,"ok")}catch(_){TRAE.set(k,"error")}
- if(PG==k)pintarPg(true)}
+ if(PG==k){pintarPg(true);aparece()}}
 // Explorar: reparto, imagen y plataformas de un título que no está en el catálogo (no lo guarda)
 async function completar(k){const r=RES[k];if(!r||r.det)return;r.det="cargando";
  const{data,error}=await sb.functions.invoke("tmdb",{body:{accion:"detalle",tipo:r.tipo,id:r.tipo=="tv"?miembrosDe(r.id).at(-1):r.id}});
  if(error||!data){r.det="error";if(PG==k)pintarPg(true);return}
  Object.assign(r,data,{sinopsis:data.sinopsis||r.sinopsis,det:"ok"});
- if(PG==k)pintarPg(true)}
+ if(PG==k){pintarPg(true);aparece()}}
 const img_=(w,f)=>`https://image.tmdb.org/t/p/${w}${esc(f)}`;
 const sec_=t=>`<div class="sech2"><h2>${t}</h2></div>`;
 // Película: fecha de estreno en cines en España (se pide una vez si el título ya estaba en el catálogo)
 const DET={};
+const aparece=()=>document.querySelectorAll("#pg .plat,#pg .repa,#pg .sn").forEach(fundir);
 function traerDet(k){if(DET[k]!==undefined)return;DET[k]=null;
- sb.functions.invoke("tmdb",{body:{accion:"detalle",tipo:"movie",id:+k.split(":")[1]}}).then(({data,error})=>{DET[k]=!error&&data?{cine:data.cine||null}:{cine:null};if(PG==k)pintarPg(true)})}
+ sb.functions.invoke("tmdb",{body:{accion:"detalle",tipo:"movie",id:+k.split(":")[1]}}).then(({data,error})=>{if(error||!data){delete DET[k];return}DET[k]={cine:data.cine||null};if(PG==k){pintarPg(true);aparece()}})}
 function sinPlat(r,k){const tv=k.startsWith("tv:"),h=hoyL(),f=r.fecha_estreno||null,sinF=["Rumored","Planned","In Production","Post Production","Pilot"].includes(r.estado||"");
  if(!tv){let cine=r.cine;if(cine===undefined){if(DET[k]===undefined)traerDet(k);if(!DET[k])return"";cine=DET[k].cine}
   if(cine&&cine>h)return"Estreno en cines el "+fechaL(cine)+".";
@@ -2112,7 +2114,7 @@ async function snapPon(v){try{(await idb()).transaction("s","readwrite").objectS
 async function snapLee(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("s").objectStore("s").get("snap");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(_){return null}}
 async function snapBorra(){clearTimeout(gsT);await colaVacia();try{(await idb()).transaction("s","readwrite").objectStore("s").delete("snap")}catch(_){}}
 // Cola de escrituras sin conexión: si falla la red al guardar, el cambio se guarda en el dispositivo y se envía al volver
-let NCOLA=0,SINCOLA=false,vaciando=null,gsT=0,RED_MAL=false;
+let LENTA=false,NCOLA=0,SINCOLA=false,vaciando=null,gsT=0,RED_MAL=false;
 const colaStore=async(modo,fn)=>{const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction("q",modo),r=fn(t.objectStore("q"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
 const colaPon=it=>colaStore("readwrite",o=>o.add(it));
 const colaBorra=id=>colaStore("readwrite",o=>o.delete(id));
@@ -2125,11 +2127,11 @@ async function fetchCola(u,o={}){const m=(o.method||"GET").toUpperCase(),url=Str
  // si hay cambios esperando, se envían antes; si no salen, este se pone detrás
  if(cola_&&NCOLA){await vaciaCola();if(NCOLA)return encola(new TypeError("cola"))}
  if(cola_)ENVIANDO++;
- try{const r=await fetch(u,o);if(RED_MAL){RED_MAL=false;ponOffbar()}
+ try{const r=await fetch(u,o);if(RED_MAL)cambiaRed(false);
   if(cola_&&r.ok)guardaCopia();
   if(cola_&&r.status==401&&(sesGuardada()?.expires_at||0)*1000<Date.now())return encola(new Error("401"));
   return r}
- catch(err){if(err instanceof TypeError&&!RED_MAL){RED_MAL=true;ponOffbar()}
+ catch(err){if(err instanceof TypeError&&!RED_MAL)cambiaRed(true);
   if(!cola_)throw err;
   return encola(err)}
  finally{if(cola_)ENVIANDO--}}
@@ -2152,7 +2154,24 @@ async function enviaCola(){let n=0,mal=0;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&U)guardaCopia(0)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&NCOLA)vaciaCola().then(n=>{if(n)cargar().then(pintar).catch(()=>{})})});
 // Estado de la red: barra en la cabecera y Explorar sin servicio cuando no hay internet
-const sinInternet=()=>!navigator.onLine||!!OFFL,sinRed=()=>sinInternet()||RED_MAL;
+// LENTA: se ha abierto con la copia mientras la red aún responde; todavía no es "sin conexión"
+const sinInternet=()=>!navigator.onLine||RED_MAL||(!!OFFL&&!LENTA),sinRed=sinInternet;
+const ocupada=()=>window._busy||$("sh").classList.contains("on")||$("cf").classList.contains("on")||document.activeElement?.matches("input");
+// Al volver la red se envía la cola, se recarga y se reintenta lo que falló
+function recupera(){if(!U)return;
+ for(const[k,v]of TRAE)if(v=="error")TRAE.delete(k);for(const k in RES)if(RES[k].det=="error")delete RES[k].det;
+ vaciaCola().then(()=>{if(!ocupada())return cargar().then(()=>{ponOffbar();pintar()})}).catch(()=>{})}
+function cambiaRed(mal){const antes=sinInternet();RED_MAL=mal;ponOffbar();if(antes!==sinInternet()){refrescaExp();if(antes)setTimeout(recupera,0)}}
+// Comprobación ligera: cualquier respuesta del servidor vale
+let sondeando=false;
+async function sonda(){if(sondeando||document.hidden||!U||!navigator.onLine)return;sondeando=true;
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{await fetch(window.SB.url+"/auth/v1/health",{headers:{apikey:window.SB.key},cache:"no-store",signal:c.signal});
+  if(RED_MAL)cambiaRed(false);else if(OFFL&&!LENTA&&!ocupada())recupera()}
+ catch(_){if(!RED_MAL)cambiaRed(true)}
+ finally{clearTimeout(t);sondeando=false}}
+setInterval(sonda,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(sonda,500)});
 const WIFI_OFF='<path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M19 12.9a10 10 0 0 0-2-1.5"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M22 8.8A15 15 0 0 0 10.7 5.1"/><path d="m2 2 20 20"/>';
 const noRed=()=>nada("Servicio no disponible","Explorar necesita conexión a internet. Vuelve a intentarlo cuando tengas red.",WIFI_OFF);
 function animaBarra(ms){const t0=performance.now();(function f(){medirBarra();if(performance.now()-t0<ms)requestAnimationFrame(f)})()}
@@ -2161,11 +2180,11 @@ function ponOffbar(){const g=$("offg"),h=document.documentElement;if(!g)return;c
  if(h.classList.contains("off")===off)return;
  h.classList.toggle("off",off);animaBarra(420)}
 function refrescaExp(){if(tab!="exp"||!$("br"))return;if(bus){if(eq.trim().length>=2)buscar();else $("br").innerHTML=inicio()}else{$("br").innerHTML=tendHTML();cargarTnd()}}
-window.addEventListener("online",()=>{RED_MAL=false;ponOffbar();refrescaExp()});
+window.addEventListener("online",()=>{RED_MAL=false;ponOffbar();refrescaExp();setTimeout(sonda,300)});
 window.addEventListener("offline",()=>{ponOffbar();refrescaExp()});
 function aplicaSnap(s){GR=s.GR||new Map();U=s.u;UE=s.ue;CAT=s.CAT;EB=s.EB;VIS=s.VIS;PEN=s.PEN;ADD=s.ADD;OFFL=s.t;ultima=0}
 const avisoOff=()=>aviso("Sin conexión",null,"Datos guardados del "+fechaL(dstr(new Date(OFFL))));
-window.addEventListener("online",()=>{if(OFFL)location.reload();else vaciaCola().then(n=>{if(n)cargar().then(pintar).catch(()=>{})})});
+window.addEventListener("online",()=>setTimeout(recupera,800));
 function quitaLo(ya){const l=$("lo");if(!l||l._q)return;l._q=1;setTimeout(()=>{l.style.opacity=0;setTimeout(()=>l.remove(),400)},ya===true?0:Math.max(0,1800-performance.now()))}
 setTimeout(()=>quitaLo(true),15000);
 // Precarga de las carátulas de tu biblioteca para verlas sin conexión (caché de imágenes del service worker)
@@ -2176,7 +2195,7 @@ async function precargaImg(){
   if(c.poster)S.add(urlImg(c.poster));(c.plataformas||[]).forEach(p=>p&&p.l&&S.add(B+"w92"+p.l))});
  const ca=await caches.open("frame-img-v3"),L=[];
  for(const u of S)if(!await ca.match(u))L.push(u);
- for(let i=0;i<L.length&&!sinInternet();i+=4)await Promise.all(L.slice(i,i+4).map(async u=>{try{const r=await fetch(u,{mode:"cors"});if(r.ok)await ca.put(u,r)}catch(_){}}))}
+ for(let i=0;i<L.length&&!sinInternet();i+=4)await Promise.all(L.slice(i,i+4).map(async u=>{try{const r=await fetch(u,{mode:u.includes("thetvdb.com")?"no-cors":"cors"});if(r.ok||r.type=="opaque")await ca.put(u,r)}catch(_){}}))}
 let SES=null,ultima=Date.now();
 async function entrar(session){
  U=session.user.id;UE=session.user.email||"";
@@ -2188,9 +2207,9 @@ async function entrar(session){
  // con copia guardada no se espera más de 5 s a la red (nada si no la hay); si la carga llega después, se repinta
  const carga=Promise.all([cargar(),cargarPref().catch(()=>{})]),estado=carga.then(()=>1,()=>0),sn=await snapLee(),copia=sn&&sn.u==U?sn:null;
  if(copia){const r=await Promise.race([estado,esperar(navigator.onLine?5000:0).then(()=>2)]);
-  if(r!==1){NCOLA=(await colaLee().catch(()=>[])).length;aplicaSnap(copia);if(r===2)carga.then(()=>{if(U){ponOffbar();pintar()}},()=>{})}}
+  if(r!==1){NCOLA=(await colaLee().catch(()=>[])).length;aplicaSnap(copia);if(r===2){LENTA=navigator.onLine;carga.then(()=>{LENTA=false;if(U){ponOffbar();pintar()}},()=>{LENTA=false;ponOffbar();refrescaExp()})}}}
  else if(!await estado){$("ld").classList.remove("on");$("of").classList.add("on");quitaLo(true);return}
- $("lg").classList.remove("on");draw();if(!$("lo"))anim();$("ld").classList.remove("on");document.body.classList.remove("cargando");requestAnimationFrame(()=>requestAnimationFrame(()=>quitaLo()));if(OFFL)avisoOff();else setTimeout(()=>precargaImg().catch(()=>{}),5000);
+ $("lg").classList.remove("on");draw();if(!$("lo"))anim();$("ld").classList.remove("on");document.body.classList.remove("cargando");requestAnimationFrame(()=>requestAnimationFrame(()=>quitaLo()));if(OFFL&&!LENTA)avisoOff();else setTimeout(()=>precargaImg().catch(()=>{}),5000);
  reponerBarra();setTimeout(reponerBarra,500);setTimeout(reponerBarra,1500);
 }
 $("lgb").onclick=async()=>{
@@ -2204,8 +2223,6 @@ $("lgb").onclick=async()=>{
  finally{b.disabled=false;b.textContent="Entrar"}
 };
 sb.auth.onAuthStateChange(ev=>{if(ev=="SIGNED_OUT"&&U)location.reload()});
-// Abierta con la copia: se reintenta cada 30 s por si la red ha vuelto sin avisar
-setInterval(()=>{if(U&&OFFL&&navigator.onLine&&!document.hidden&&!window._busy&&!$("sh").classList.contains("on")&&!$("cf").classList.contains("on")&&!document.activeElement?.matches("input"))cargar().then(pintar).catch(()=>{})},30000);
 (async()=>{const{data}=await sb.auth.getSession();if(data.session)await entrar(data.session);else{const sn=navigator.onLine?null:await snapLee();if(sn){aplicaSnap(sn);$("lg").classList.remove("on");draw();anim();reponerBarra();avisoOff();quitaLo()}else{$("lg").classList.add("on");quitaLo(true)}}})();
 if("serviceWorker" in navigator){
  const habia=!!navigator.serviceWorker.controller;let nueva=false;
