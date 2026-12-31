@@ -660,7 +660,7 @@ html.ios-app body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}
 @media(max-width:699px){body.conpg #hoy{display:none}}
 
 /* ---- Frame: título grande en páginas, panel en móvil y botón Hoy ---- */
-.pgc{padding-left:16px;padding-right:16px}
+.pgc{padding-left:16px;padding-right:16px;background:var(--bg)}
 .pgc>div{padding:16px}
 .pgc>.pgt{margin-top:0;margin-bottom:12px;font-size:min(2.0588rem,40px);line-height:1.15;font-weight:700;letter-spacing:-.8px;overflow-wrap:anywhere}
 #hoy{right:max(16px,env(safe-area-inset-right,0px),calc((100vw - var(--sb) - 780px)/2 + 16px))}
@@ -1849,7 +1849,8 @@ function pintarPg(mantener){PG=canon(PG);const p=$("pg"),y=mantener?p.querySelec
  else c.innerHTML=`<div>${esEp?htmlEp(+PG.slice(3),false,true):htmlT(PG,tab=="exp"&&!PILA.length)}</div>`;
  if(grande)c.insertAdjacentHTML("afterbegin",`<h1 class="pgt">${esc(cabT)}</h1>`);
  if(PG.startsWith("tv:")&&!(tab=="exp"&&!PILA.length)&&!enListas(PG))traer(PG);
- c.addEventListener("scroll",()=>h.classList.toggle("s",c.scrollTop>(grande?44:24)),{passive:true});c.scrollTop=y}
+ // Si la página casi no desplaza, el umbral no se alcanza y el título se corta: la cabecera sale en cuanto se mueve
+ c.addEventListener("scroll",()=>{const t=grande?44:24;h.classList.toggle("s",c.scrollTop>(c.scrollHeight-c.clientHeight>t+40?t:4))},{passive:true});c.scrollTop=y}
 async function accion(e){const t=e.target.closest("button");
  if(!t){const r=e.target.closest(".er[data-epi]");if(r){const id=+r.dataset.epi;if(e.currentTarget.id=="pg"&&ancho())irA("ep:"+id);else abrirEp(id);return}const cd=e.target.closest(".card[data-info]");if(cd&&e.currentTarget.id=="pg")irA(cd.dataset.info);return}
  const d=t.dataset;
